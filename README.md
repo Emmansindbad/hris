@@ -1,8 +1,33 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# SindbadTech HRIS
+
+## TOC
+
+[Getting Started](#getting-started)\
+[Main Features](#main-features)\
+[Current Status](#current-status)\
+[Deployment](#deployment)
 
 ## Getting Started
 
-First, run the development server:
+First, setup the development environment and environment variable:
+
+```bash
+DATABASE_URL=***
+```
+
+if anything is changed in the database migrate using
+
+```bash
+npx prisma db migrate
+# or
+pnpm dlx prisma db migrate
+```
+
+to avoid breaking the development environment, make default values or nullable attributes if anything is changed in the prisma schema
+
+---
+
+Second, run the development server:
 
 ```bash
 npm run dev
@@ -16,21 +41,26 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Main Features
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+- Time & Attendance
+- Payroll Management
+- Employee Information Details
+- Recruitment & Onboarding
+- Compliance & Reporting
 
-## Learn More
+It should contain and admin editable dashboard for HR, and view only dashboard for employees.
+The employees should input their timesheets on a daily basis.
 
-To learn more about Next.js, take a look at the following resources:
+## Current Status
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Developing the UI for Time & Attendance and populating the database with demo data for testing the feature.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+## Workflow
 
-## Deploy on Vercel
+For each feature, create a branch with the name feature-name/flag
+the flag should be either fixbug, add, remove, update
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+After developing the feature, create a PR with to the staging branch and assign a reviewer and write a very brief explanation of the work done.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+## Deployment

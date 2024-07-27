@@ -1,0 +1,126 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+enum PayRates {
+    Monthly
+    Daily
+}
+
+enum Title {
+    Mr
+    Mrs
+    Ms
+}
+
+enum Gender {
+    Male
+    Female
+}
+
+enum MaritalStatus {
+    Single
+    Married
+    Widowed
+    Divorced
+}
+
+enum Religion {
+    Islam
+    Christianity
+    Judaism
+}
+
+enum Relation {
+    Father
+    Mother
+    Friend
+    Relative
+    Brother
+    Sister
+    Wife
+    Husband
+    Son
+    Daughter
+}
+
+enum Department {
+    Data_Science
+    HR
+    Marketing
+    Development
+    Research
+}
+
+enum EmployeeStatus {
+    Employee
+    Fired
+    Whatever
+}
+
+model Employee {
+    id             String         @id @default(cuid())
+    hiredDate      DateTime
+    payRate        PayRates
+    status         EmployeeStatus
+    jobTitle       String
+    payrolls       PayRoll[]
+    employeeInfo   EmployeeInfo   @relation(fields: [employeeInfoId], references: [id])
+    employeeInfoId String
+}
+
+model PayRoll {
+    id         String   @id @default(cuid())
+    employee   Employee @relation(fields: [employeeId], references: [id])
+    employeeId String   @unique
+    salary     Float
+    hours      Float?
+}
+
+model EmployeeInfo {
+    id             String           @id @default(cuid())
+    dateOfBirth    DateTime
+    gender         Gender
+    age            Int
+    email          String
+    mobile         String
+    localAddress   String
+    city           String
+    sss            String?
+    hdmf           String?
+    religion       Religion
+    passportNumber String
+    passportExpiry DateTime
+    martialStatus  MaritalStatus
+    nationalId     String
+    nationality    String
+    bankName       String
+    bankAccount    String
+    postalCode     String
+    phic           String?
+    country        String
+    tin            String?
+    contacts       EmergencyContact @relation(fields: [contactId], references: [id])
+    contactId      String           @unique
+    Employee       Employee[]
+}
+
+model EmergencyContact {
+    id           String        @id @default(cuid())
+    surname      String
+    firstname    String
+    mobile       String
+    relation     Relation
+    EmployeeInfo EmployeeInfo?
+}
