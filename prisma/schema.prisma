@@ -13,6 +13,51 @@ datasource db {
     url      = env("DATABASE_URL")
 }
 
+enum Activity {
+    Documentation
+    Encoding
+    Designing
+    Meeting
+    Developing
+    Testing
+    PM
+    Optimizing
+    Researching
+    Training
+}
+
+enum ProjectsAbbr {
+    seed
+    cmareq
+    wdb
+    msf
+    bl
+    csllc
+    code
+    monshaat
+    tomoh
+    ntdp
+    sft
+    msh
+    hrdf
+    leap2024
+    wupg
+    dfs2024
+    utc
+    if2024
+    wbd
+    bbm
+    drcb
+    bad
+    pb
+    ruc
+    dcsm
+    psmc
+    tscu
+    wtm
+    acm
+}
+
 enum PayRates {
     Monthly
     Daily
@@ -78,6 +123,19 @@ model Employee {
     payrolls       PayRoll[]
     employeeInfo   EmployeeInfo   @relation(fields: [employeeInfoId], references: [id])
     employeeInfoId String
+    TimeRecord     TimeRecord[]
+    department     Department
+}
+
+model TimeRecord {
+    id         String       @id @default(cuid())
+    employee   Employee     @relation(fields: [employeeId], references: [id])
+    employeeId String       @unique
+    date       DateTime
+    activity   Activity
+    project    ProjectsAbbr
+    hours      Float
+    details    String
 }
 
 model PayRoll {
@@ -90,6 +148,7 @@ model PayRoll {
 
 model EmployeeInfo {
     id             String           @id @default(cuid())
+    name           String
     dateOfBirth    DateTime
     gender         Gender
     age            Int
