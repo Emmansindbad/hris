@@ -1,1 +1,284 @@
 // TODO: ADD ENUMS HERE AS MAPS
+export const PROJECT = {
+  name: "project",
+  options: [
+    {
+      label: "Non-Project",
+      value: "non-project",
+    },
+    {
+      label: "BF1.1 P1 Seed Round Prep",
+      value: "seed",
+    },
+    {
+      label: "BF1.1 P2 CMA Requirements",
+      value: "cmareq",
+    },
+    {
+      label: "BC2.1 P2. WhatsApp Daily Bot",
+      value: "wdb",
+    },
+    {
+      label: "BC2.2 P4 Makken Saudi Fintech",
+      value: "msf",
+    },
+    {
+      label: "BI3.2 P2 Brand Book/Library ",
+      value: "bl",
+    },
+    {
+      label: "BI3.2 P4 [CMA Compliance] Convert Sindbad to LLC",
+      value: "csllc",
+    },
+    {
+      label: "BI3.2 P7 [Incubators] Code",
+      value: "code",
+    },
+    {
+      label: "BI3.2 P8 [Incubators] Monsha'at",
+      value: "monshaat",
+    },
+    {
+      label: "BI3.2 P9 [Incubators] Tomoh",
+      value: "tomoh",
+    },
+    {
+      label: "BI3.2 P10 [Incubators] NTDP",
+      value: "ntdp",
+    },
+    {
+      label: "BI3.2 P10 [Incubators] Saudi FinTech",
+      value: "sft",
+    },
+    {
+      label: "BI3.2 P11 [Incubators] Microsoft Startup Hub",
+      value: "msh",
+    },
+    {
+      label: "BI3.2 P11 [Incubators] HRDF",
+      value: "hrdf",
+    },
+    {
+      label: "BI3.2 P21 [Incubators] Leap 2024",
+      value: "leap2024",
+    },
+    {
+      label: "BI3.2 P20 Website Update & Pricing/Payment Gateway ",
+      value: "wupg",
+    },
+    {
+      label: "BI3.2 P23 [Conference] Dubai FinTech Summit 2024",
+      value: "dfs2024",
+    },
+    {
+      label: "OO4.1 P4 [CMA Compliance] Update Terms & Conditions",
+      value: "utc",
+    },
+    {
+      label: "BO4.2 P5 Internship FinTech 2024",
+      value: "if2024",
+    },
+    {
+      label: "TO4.1 P1 Whales Bot Daily",
+      value: "wbd",
+    },
+    {
+      label: "TO4.1 P2 Bears Bot Minute",
+      value: "bbm",
+    },
+    {
+      label: "TO4.2 P1 Develop Riyadh Capital Bot",
+      value: "drcb",
+    },
+    {
+      label: "TO4.2 P2 Bot Application Development",
+      value: "bad",
+    },
+    {
+      label: "OC2.2 SEO O.1 Posting Blogs",
+      value: "pb",
+    },
+    {
+      label: "OC2.2 SM O.3 Respond to User",
+      value: "ruc",
+    },
+    {
+      label: "OC2.2 SM O.2 Design Content for Social Media",
+      value: "dcsm",
+    },
+    {
+      label: "OC2.2 SM O.1 Posting Social Media Content",
+      value: "psmc",
+    },
+    {
+      label: "OC2.2 TSCU O.1 Technical Support & Contact Us",
+      value: "tscu",
+    },
+    {
+      label: "OO4.1 IW O.1 Website Technical Maintenance",
+      value: "wtm",
+    },
+    {
+      label: "OI3.1 MDA O1 Azure Cloud Maintenance",
+      value: "acm",
+    },
+  ],
+};
+
+export const PROJECT_MAPPER = {
+  seed: "BF1.1 P1 Seed Round Prep",
+  cmareq: "BF1.1 P2 CMA Requirements",
+  wdb: "BC2.1 P2. WhatsApp Daily Bot",
+  msf: "BC2.2 P4 Makken Saudi Fintech",
+  bl: "BI3.2 P2 Brand Book/Library ",
+  csllc: "[CMA Compliance] Convert Sindbad to LLC",
+  code: "[Incubators] Code",
+  monshaat: "[Incubators] Monsha'at",
+  tomoh: "[Incubators] Tomoh",
+  ntdp: "[Incubators] NTDP",
+  sft: "[Incubators] Saudi FinTech",
+  msh: "[Incubators] Microsoft Startup Hub",
+  hrdf: "[Incubators] HRDF",
+  leap2024: "[Incubators] Leap 2024",
+  wupg: "Website Update & Pricing/Payment Gateway ",
+  dfs2024: "[Conference] Dubai FinTech Summit 2024",
+  utc: "[CMA Compliance] Update Terms & Conditions",
+  if2024: "Internship FinTech 2024",
+  wbd: "Whales Bot Daily",
+  bbm: "Bears Bot Minute",
+  drcb: "Develop Riyadh Capital Bot",
+  bad: "Bot Application Development",
+  pb: "SEO O.1 Posting Blogs",
+  ruc: "SM O.3 Respond to User",
+  dcsm: "SM O.2 Design Content for Social Media",
+  psmc: "Posting Social Media Content",
+  tscu: "Technical Support & Contact Us",
+  wtm: "Website Technical Maintenance",
+  acm: "Azure Cloud Maintenance",
+};
+
+export const ACTIVITY = {
+  name: "activity",
+  options: [
+    {
+      label: "Meeting",
+      value: "meeting",
+    },
+    {
+      label: "Encoding",
+      value: "encoding",
+    },
+    {
+      label: "Designing",
+      value: "designing",
+    },
+    {
+      label: "Documentation",
+      value: "documentation",
+    },
+    {
+      label: "Development",
+      value: "development",
+    },
+    {
+      label: "Testing",
+      value: "testing",
+    },
+    {
+      label: "Project Management",
+      value: "pm",
+    },
+    {
+      label: "Optimization",
+      value: "optimization",
+    },
+    {
+      label: "Other",
+      value: "other",
+    },
+  ],
+};
+
+export const ACTIVITY_MAPPER = {
+  Documentation: "Documentation",
+  Encoding: "Encoding",
+  Designing: "Designing",
+  Meeting: "Meeting",
+  Developing: "Development",
+  Testing: "Testing",
+  PM: "Project Management",
+  Optimizing: "Optimization",
+  Researching: "Researching",
+  Training: "Training",
+};
+
+export const HOURS = {
+  name: "hours",
+  options: Array.from({ length: 9 }, (_, i) => {
+    return {
+      label: i.toString(),
+      value: i,
+    };
+  }),
+};
+export const HOURS_MAPPER = Array.from({ length: 9 }, (_, i) => {
+  return i.toString();
+});
+
+export const MINUTES = {
+  name: "minutes",
+  // from 0 to 59 all minutes
+  options: Array.from({ length: 60 }, (_, i) => {
+    return {
+      label: i.toString().padStart(2, "0"),
+      value: i,
+    };
+  }),
+};
+
+export const MINUTES_MAPPER = Array.from({ length: 60 }, (_, i) => {
+  return i.toString().padStart(2, "0");
+});
+
+export const PAYMENT_STATUS = {
+  name: "paymentStatus",
+  options: [
+    { value: "paid", label: "Paid" },
+    { value: "pending", label: "Pending" },
+    { value: "cancelled", label: "Cancelled" },
+    { value: "refunded", label: "Refunded" },
+  ],
+};
+export const PAYMENT_STATUS_MAPPER = {
+  paid: "Paid",
+  pending: "Pending",
+  cancelled: "Cancelled",
+  refunded: "Refunded",
+};
+
+export const SORT = {
+  name: "sort",
+  options: [
+    { label: "By Name", value: "alphabetically" },
+    { label: "By Hirearchy", value: "hierarchy" },
+    { label: "By Hired Date", value: "date" },
+  ],
+};
+
+export const DEPARTMENT = {
+  name: "department",
+  options: [
+    { value: "Data_Science", label: "Data Science" },
+    { value: "HR", label: "HR" },
+    { value: "Marketing", label: "Marketing" },
+    { value: "Development", label: "Development" },
+    { value: "Research", label: "Research" },
+  ],
+};
+export const DEPARTMENT_MAPPER = {
+  Data_Science: "Data Science",
+  HR: "HR",
+  Marketing: "Marketing",
+  Development: "Development",
+  Research: "Research",
+};
