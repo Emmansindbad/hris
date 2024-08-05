@@ -13,7 +13,7 @@ const Navbar = () => {
         </div>
         <div className="h-full flex items-center">
           <Link
-            href="/home"
+            href="/"
             className={buttonVariants({
               className: "text-lg font-semibold",
               variant: "ghost",
@@ -42,7 +42,7 @@ const Navbar = () => {
             Schedule
           </Link>
           <Link
-            href="/attendance"
+            href="/timesheet/new"
             className={buttonVariants({
               className: "text-lg font-semibold",
               variant: "ghost",

@@ -14,7 +14,7 @@ import {
   DEPARTMENT,
   DEPARTMENT_MAPPER,
 } from "@/validators/option-validator";
-import { Department } from "@prisma/client";
+import { Department, EmployeeInfo, Employee } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -22,16 +22,35 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ChevronsUpDown, Check } from "lucide-react";
+import { ChevronsUpDown, Check, Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { EmployeeWithInfo } from "@/models/Employee";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
+import { useQuery } from "@tanstack/react-query";
+import { getAllEmployees } from "./actions";
 
-const Page = ({ employees }: { employees: EmployeeWithInfo[] }) => {
+type EmployeeWithInfo = EmployeeInfo & { employee: Employee };
+
+const Page = () => {
   const [sortOption, setSortOption] = useState(SORT.options[0]);
-  const [filteredEmp, setFilteredEmp] = useState<EmployeeWithInfo[]>(employees);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDept, setSelectedDept] = useState<Department | null>(null);
+  const [filteredEmp, setFilteredEmp] = useState<
+    EmployeeWithInfo[] | undefined
+  >([]);
+
+  const {
+    data: employees,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["employees"],
+    queryFn: async () => {
+      const data = getAllEmployees();
+
+      setFilteredEmp(await data);
+      return data;
+    },
+  });
 
   const sortEmployees = ({
     employees,
@@ -45,12 +64,17 @@ const Page = ({ employees }: { employees: EmployeeWithInfo[] }) => {
     if (!sorted) return;
     switch (option.value) {
       case "alphabetically":
-        sorted.sort((a, b) => a.info.name.localeCompare(b.info.name, "en"));
+        sorted.sort((a, b) =>
+          a.employee.name.localeCompare(b.employee.name, "en"),
+        );
         break;
       case "hierarchy":
         break;
       case "date":
-        sorted.sort((a, b) => a.hiredDate.getTime() - b.hiredDate.getTime());
+        sorted.sort(
+          (a, b) =>
+            b.employee.hiredDate.getTime() - a.employee.hiredDate.getTime(),
+        );
         break;
     }
     return sorted;
@@ -63,10 +87,10 @@ const Page = ({ employees }: { employees: EmployeeWithInfo[] }) => {
       return;
     }
 
-    const filtered = filteredEmp.filter(
-      (emp) => emp.department === selectedDept,
+    const filtered = filteredEmp!.filter(
+      (emp) => emp.employee.department === selectedDept,
     );
-
+    console.log(filtered);
     setFilteredEmp((prev) => filtered);
   };
 
@@ -74,24 +98,36 @@ const Page = ({ employees }: { employees: EmployeeWithInfo[] }) => {
     let filtered = employees;
 
     if (searchQuery) {
-      filtered = filtered.filter(
+      filtered = filtered!.filter(
         (emp) =>
-          emp.info.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          emp.id.toString().includes(searchQuery),
+          emp.employee.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          emp.id.toString().includes(searchQuery) ||
+          emp.employee.id.toString().includes(searchQuery),
       );
     }
 
     if (selectedDept) {
-      filtered = filtered.filter((emp) => emp.department === selectedDept);
+      filtered = filtered!.filter(
+        (emp) => emp.employee.department === selectedDept,
+      );
     }
 
     setFilteredEmp(filtered);
-  }, [selectedDept, searchQuery, sortOption]);
+  }, [selectedDept, searchQuery, sortOption, employees]);
 
-  const sortedEmployees = useMemo(
-    () => sortEmployees({ employees: employees, option: sortOption }),
-    [filteredEmp, sortOption],
-  );
+  // const sortedEmployees = useMemo(
+  //   () => sortEmployees({ employees: employees!, option: sortOption }),
+  //   [filteredEmp, sortOption, selectedDept, searchQuery],
+  // );
+
+  if (!employees) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
+        <p className="text-black/80 text-2xl">Loading Employees Data</p>
+      </div>
+    );
+  }
 
   return (
     <MaxWidthWrapper>
@@ -127,7 +163,7 @@ const Page = ({ employees }: { employees: EmployeeWithInfo[] }) => {
                     },
                   )}
                   onClick={() => {
-                    setSortOption(option);
+                    sortEmployees({ employees: filteredEmp!, option });
                   }}
                 >
                   <Check
@@ -218,7 +254,25 @@ const Page = ({ employees }: { employees: EmployeeWithInfo[] }) => {
             <TableHead className="">Phone</TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody className="">{/*HERE IS SORTED EMP*/}</TableBody>
+        <TableBody className="">
+          {filteredEmp &&
+            !isLoading &&
+            filteredEmp!.map((employee) => {
+              const emp = employee.employee;
+              return (
+                <TableRow key={emp.id}>
+                  <TableCell>{emp.id}</TableCell>
+                  <TableCell>{emp.name}</TableCell>
+                  <TableCell>{emp.jobTitle}</TableCell>
+                  <TableCell>
+                    {emp.hiredDate.toISOString().substring(0, 10)}
+                  </TableCell>
+                  <TableCell>{emp.workEmail}</TableCell>
+                  <TableCell>{employee.mobile}</TableCell>
+                </TableRow>
+              );
+            })}
+        </TableBody>
       </Table>
     </MaxWidthWrapper>
   );
