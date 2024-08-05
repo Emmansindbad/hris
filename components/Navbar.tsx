@@ -42,7 +42,7 @@ const Navbar = () => {
             Schedule
           </Link>
           <Link
-            href="/timesheet"
+            href="/timesheet/new"
             className={buttonVariants({
               className: "text-lg font-semibold",
               variant: "ghost",
