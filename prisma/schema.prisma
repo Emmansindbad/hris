@@ -115,16 +115,18 @@ enum EmployeeStatus {
 }
 
 model Employee {
-    id             String         @id @default(cuid())
-    hiredDate      DateTime
-    payRate        PayRates
-    status         EmployeeStatus
-    jobTitle       String
-    payrolls       PayRoll[]
-    employeeInfo   EmployeeInfo   @relation(fields: [employeeInfoId], references: [id])
-    employeeInfoId String
-    TimeRecord     TimeRecord[]
-    department     Department
+    id               String             @id @default(cuid())
+    hiredDate        DateTime
+    payRate          PayRates
+    status           EmployeeStatus
+    jobTitle         String
+    payrolls         PayRoll[]
+    TimeRecord       TimeRecord[]
+    department       Department
+    name             String
+    workEmail        String
+    EmergencyContact EmergencyContact[]
+    EmployeeInfo     EmployeeInfo?
 }
 
 model TimeRecord {
@@ -147,8 +149,7 @@ model PayRoll {
 }
 
 model EmployeeInfo {
-    id             String           @id @default(cuid())
-    name           String
+    id             String        @id @default(cuid())
     dateOfBirth    DateTime
     gender         Gender
     age            Int
@@ -170,16 +171,16 @@ model EmployeeInfo {
     phic           String?
     country        String
     tin            String?
-    contacts       EmergencyContact @relation(fields: [contactId], references: [id])
-    contactId      String           @unique
-    Employee       Employee[]
+    employee       Employee      @relation(fields: [employeeId], references: [id])
+    employeeId     String        @unique
 }
 
 model EmergencyContact {
-    id           String        @id @default(cuid())
-    surname      String
-    firstname    String
-    mobile       String
-    relation     Relation
-    EmployeeInfo EmployeeInfo?
+    id         String   @id @default(cuid())
+    surname    String
+    firstname  String
+    mobile     String
+    relation   Relation
+    employee   Employee @relation(fields: [employeeId], references: [id])
+    employeeId String   @unique
 }
