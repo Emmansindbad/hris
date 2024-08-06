@@ -109,16 +109,17 @@ enum Department {
 }
 
 enum EmployeeStatus {
-    Employee
-    Fired
-    Whatever
+    fulltime
+    parttime
+    contractor
+    intern
 }
 
 model Employee {
     id               String             @id @default(cuid())
     hiredDate        DateTime
     payRate          PayRates
-    status           EmployeeStatus
+    status           EmployeeStatus     @default(fulltime)
     jobTitle         String
     payrolls         PayRoll[]
     TimeRecord       TimeRecord[]
@@ -132,7 +133,7 @@ model Employee {
 model TimeRecord {
     id         String       @id @default(cuid())
     employee   Employee     @relation(fields: [employeeId], references: [id])
-    employeeId String       @unique
+    employeeId String
     date       DateTime
     activity   Activity
     project    ProjectsAbbr
