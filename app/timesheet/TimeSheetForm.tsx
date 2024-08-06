@@ -38,7 +38,7 @@ import { addRecord } from "./actions";
 import { useMutation } from "@tanstack/react-query";
 import RecordSchema from "./record";
 
-const Page = () => {
+const TimeSheetForm = () => {
   const router = useRouter();
   const form = useForm<z.infer<typeof RecordSchema>>({
     resolver: zodResolver(RecordSchema),
@@ -345,4 +345,4 @@ const Page = () => {
   );
 };
 
-export default Page;
+export default TimeSheetForm;

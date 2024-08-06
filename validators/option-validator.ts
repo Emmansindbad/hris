@@ -282,3 +282,20 @@ export const DEPARTMENT_MAPPER = {
   Development: "Development",
   Research: "Research",
 };
+
+export const EMPLOYEE_STATUS = {
+  name: "status",
+  options: [
+    { value: "fulltime", label: "Full-Time" },
+    { value: "intern", label: "Intern" },
+    { value: "parttime", label: "Part-Time" },
+    { value: "contractor", label: "Contractor" },
+  ],
+};
+
+export const EMPLOYEE_STATUS_MAPPER = {
+  fulltime: "Full-Time",
+  intern: "Intern",
+  parttime: "Part-Time",
+  contractor: "Contractor",
+};
