@@ -177,8 +177,8 @@ export const ACTIVITY = {
       value: "documentation",
     },
     {
-      label: "Development",
-      value: "development",
+      label: "Developing",
+      value: "developing",
     },
     {
       label: "Testing",
@@ -193,23 +193,27 @@ export const ACTIVITY = {
       value: "optimization",
     },
     {
-      label: "Other",
-      value: "other",
+      label: "Researching",
+      value: "researching",
+    },
+    {
+      label: "Training",
+      value: "training",
     },
   ],
 };
 
 export const ACTIVITY_MAPPER = {
-  Documentation: "Documentation",
-  Encoding: "Encoding",
-  Designing: "Designing",
-  Meeting: "Meeting",
-  Developing: "Development",
-  Testing: "Testing",
-  PM: "Project Management",
-  Optimizing: "Optimization",
-  Researching: "Researching",
-  Training: "Training",
+  documentation: "Documentation",
+  encoding: "Encoding",
+  designing: "Designing",
+  meeting: "Meeting",
+  developing: "Developing",
+  testing: "Testing",
+  pm: "Project Management",
+  optimizing: "Optimization",
+  researching: "Researching",
+  training: "Training",
 };
 
 export const HOURS = {

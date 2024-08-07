@@ -1,14 +1,32 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import RecordsTable from "./RecordsTable";
 import Dashboard from "./Dashboard";
-import { getRecords } from "./actions";
+import {
+  getRecords,
+  getRecordsByActivity,
+  getRecordsByProject,
+} from "./actions";
 import { Employee, EmployeeInfo, TimeRecord } from "@prisma/client";
 
 type EmployeeRecord = TimeRecord & {
   employee: Employee & { EmployeeInfo: EmployeeInfo };
 };
+
+type GroupByProject = {
+  project: string;
+  _sum: { hours: number };
+};
+type GroupByActivity = {
+  activity: string;
+  _sum: { hours: number };
+};
+
 const RecordsViewAdmin = async () => {
   const records = (await getRecords()) as EmployeeRecord[];
+  const recordsByProject = (await getRecordsByProject()) as GroupByProject[];
+  const recordsByActivity = (await getRecordsByActivity()) as GroupByActivity[];
+
+  console.log(recordsByProject);
   return (
     <Tabs
       defaultValue="records-view"
@@ -28,7 +46,10 @@ const RecordsViewAdmin = async () => {
         value="dashboard"
         className="flex justify-center items-center w-full"
       >
-        <Dashboard />
+        <Dashboard
+          projectGroups={recordsByProject}
+          activityGroups={recordsByActivity}
+        />
       </TabsContent>
     </Tabs>
   );

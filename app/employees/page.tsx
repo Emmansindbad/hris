@@ -90,7 +90,6 @@ const Page = () => {
     const filtered = filteredEmp!.filter(
       (emp) => emp.employee.department === selectedDept,
     );
-    console.log(filtered);
     setFilteredEmp((prev) => filtered);
   };
 
