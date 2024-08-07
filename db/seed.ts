@@ -25,7 +25,7 @@ async function main() {
     data: {
       employeeId: "clzhawwl70001yjlfiha5y2ph",
       date: new Date(),
-      activity: Activity.Documentation,
+      activity: Activity.documentation,
       project: ProjectsAbbr.monshaat,
       hours: 2,
       details: "documenting",
@@ -35,7 +35,7 @@ async function main() {
     data: {
       employeeId: "clzhawweb0000yjlfyt2zc3cc",
       date: new Date(),
-      activity: Activity.Developing,
+      activity: Activity.developing,
       project: ProjectsAbbr.monshaat,
       hours: 3.5,
       details: "Developing the backend",

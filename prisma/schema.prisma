@@ -14,16 +14,16 @@ datasource db {
 }
 
 enum Activity {
-    Documentation
-    Encoding
-    Designing
-    Meeting
-    Developing
-    Testing
-    PM
-    Optimizing
-    Researching
-    Training
+    documentation
+    encoding
+    designing
+    meeting
+    developing
+    testing
+    pm
+    optimizing
+    researching
+    training
 }
 
 enum ProjectsAbbr {

@@ -15,7 +15,7 @@ const RecordsViewEmployee = async () => {
   return (
     <Tabs
       defaultValue="records-view"
-      className="flex flex-col justify-center items-center gap-8"
+      className="flex flex-col justify-center items-center"
     >
       <TabsList>
         <TabsTrigger value="records-view">Timesheet Records</TabsTrigger>

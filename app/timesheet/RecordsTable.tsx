@@ -81,7 +81,9 @@ const RecordsTable = ({ records }: { records: EmployeeRecord[] }) => {
                       width: `${(record.hours / (record.employee.status === EmployeeStatus.parttime ? 4 : 8)) * 100 <= 100 ? (record.hours / (record.employee.status === EmployeeStatus.parttime ? 4 : 8)) * 100 : 100}%`,
                     }}
                   >
-                    <p className="text-end mr-2">{record.hours} hr</p>
+                    <p className="text-end mr-2">
+                      {record.hours.toFixed(1)} hr
+                    </p>
                   </div>
                 </div>
               </TableCell>

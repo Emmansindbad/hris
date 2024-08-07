@@ -42,6 +42,10 @@ const TimeSheetForm = () => {
   const router = useRouter();
   const form = useForm<z.infer<typeof RecordSchema>>({
     resolver: zodResolver(RecordSchema),
+    defaultValues: {
+      employeeId: "clzhawwl70001yjlfiha5y2ph",
+      date: new Date(),
+    },
   });
 
   const { toast } = useToast();
@@ -57,7 +61,7 @@ const TimeSheetForm = () => {
         className: "bg-green-600 text-white",
         variant: "default",
       });
-      router.push("/");
+      router.push("/timesheet");
     },
     onError: (error) => {
       toast({
@@ -71,13 +75,20 @@ const TimeSheetForm = () => {
   function onSubmit(data: z.infer<typeof RecordSchema>) {
     addNewRecord(data);
   }
+  const onInvalid = (errors: any) => {
+    toast({
+      title: "Error",
+      description: `Error while adding record, please try again ${errors.message}`,
+      variant: "destructive",
+    });
+  };
   const date = new Date(Date.now());
 
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit(onSubmit)}
-        className="flex flex-col justify-center items-center pt-16"
+        onSubmit={form.handleSubmit(onSubmit, onInvalid)}
+        className="flex flex-col justify-center items-center"
       >
         <div className="space-y-8 flex flex-col bg-brown rounded-md items-center p-4">
           <h2 className="font-semibold text-2xl py-2 text-center">
@@ -175,7 +186,11 @@ const TimeSheetForm = () => {
                                   activity.value === form.getValues().activity,
                               },
                             )}
-                            onClick={() => field.onChange(activity.value)}
+                            onClick={() => {
+                              field.onChange(activity.value);
+                              console.log(activity.value);
+                              console.log(form.getValues().activity);
+                            }}
                           >
                             <Check
                               className={cn(
@@ -215,7 +230,9 @@ const TimeSheetForm = () => {
                           },
                         )}
                       >
-                        {HOURS_MAPPER[form.getValues().hours!] || "Hours"}
+                        {form.getValues().hours
+                          ? form.getValues().hours.toString()
+                          : "Hours"}
                         <ChevronsUpDown className="mr-4 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -231,7 +248,7 @@ const TimeSheetForm = () => {
                                   hour.value === form.getValues().hours,
                               },
                             )}
-                            onClick={() => field.onChange(hour)}
+                            onClick={() => field.onChange(hour.label)}
                           >
                             <Check
                               className={cn(
@@ -271,7 +288,9 @@ const TimeSheetForm = () => {
                           },
                         )}
                       >
-                        {MINUTES_MAPPER[form.getValues().minutes!] || "Minutes"}
+                        {form.getValues().minutes
+                          ? form.getValues().minutes.toString()
+                          : "Minutes"}
                         <ChevronsUpDown className="mr-4 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -287,7 +306,7 @@ const TimeSheetForm = () => {
                                   min.value === form.getValues().minutes,
                               },
                             )}
-                            onClick={() => field.onChange(min)}
+                            onClick={() => field.onChange(min.label)}
                           >
                             <Check
                               className={cn(

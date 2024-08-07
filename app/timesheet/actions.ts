@@ -32,7 +32,6 @@ export const getRecords = async () => {
       },
     },
   });
-  console.log();
   return res;
 };
 
@@ -73,6 +72,25 @@ export const getEmployeeRecords = async ({
     include: {
       TimeRecord: true,
       EmployeeInfo: true,
+    },
+  });
+  return res;
+};
+export const getRecordsByProject = async () => {
+  const res = await db.timeRecord.groupBy({
+    by: ["project"],
+    _sum: {
+      hours: true,
+    },
+  });
+  return res;
+};
+
+export const getRecordsByActivity = async () => {
+  const res = await db.timeRecord.groupBy({
+    by: ["activity"],
+    _sum: {
+      hours: true,
     },
   });
   return res;
