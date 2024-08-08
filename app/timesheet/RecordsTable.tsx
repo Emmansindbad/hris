@@ -21,44 +21,45 @@ import {
   TimeRecord,
   EmployeeStatus,
 } from "@prisma/client";
-import { Button } from "@/components/ui/button";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
 import { ChevronsUpDown, Check, Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 type EmployeeRecord = TimeRecord & {
   employee: Employee & { EmployeeInfo: EmployeeInfo };
 };
 
-const RecordsTable = ({ records }: { records: EmployeeRecord[] }) => {
+type GroupByEmployee = {
+  id: string;
+  employee: Employee & { EmployeeInfo: EmployeeInfo };
+  hours: number;
+  date: Date;
+};
+
+const RecordsTable = ({
+  records,
+}: {
+  records: GroupByEmployee[] | undefined;
+}) => {
   if (!records) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
-        <p className="text-black/80 text-2xl">Loading Records</p>
-      </div>
-    );
+    return <div>No records found</div>;
   }
   return (
     <Table className="font-semibold w-full">
       <TableHeader>
         <TableRow className="font-semibold">
+          <TableHead className="w-48">Date</TableHead>
           <TableHead className="w-36">Name</TableHead>
-          <TableHead className="w-64">Working Hours</TableHead>
-          <TableHead className="w-64">Project</TableHead>
-          <TableHead className="w-48">Activity</TableHead>
-          <TableHead className="">Details</TableHead>
+          <TableHead className="w-80 text-center mx-8">Working Hours</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody className="">
         {records.map((record) => {
           return (
-            <TableRow key={record.id}>
+            <TableRow key={record.id} className="hover:bg-gray-300/70">
+              <TableCell className="">
+                {record.date.toString().substring(0, 15)}
+              </TableCell>
               <TableCell className="w-36">{record.employee.name}</TableCell>
-              <TableCell className="text-center w-64">
+              <TableCell className="text-center w-80">
                 <div className="w-full bg-gray-200 rounded-full h-5 flex flex-col gap-2">
                   <div
                     className={cn(
@@ -86,22 +87,6 @@ const RecordsTable = ({ records }: { records: EmployeeRecord[] }) => {
                     </p>
                   </div>
                 </div>
-              </TableCell>
-              <TableCell className="w-64">
-                {PROJECT_MAPPER[record.project]}
-              </TableCell>
-              <TableCell className="w-48">
-                {ACTIVITY_MAPPER[record.activity]}
-              </TableCell>
-              <TableCell>
-                <HoverCard>
-                  <HoverCardTrigger>
-                    <Button>Details</Button>
-                  </HoverCardTrigger>
-                  <HoverCardContent className="text-start">
-                    {record.details}
-                  </HoverCardContent>
-                </HoverCard>
               </TableCell>
             </TableRow>
           );

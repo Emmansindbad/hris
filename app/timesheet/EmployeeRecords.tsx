@@ -40,9 +40,9 @@ const EmployeeRecords = ({ records }: { records: EmployeeRecord[] }) => {
       <TableBody className="">
         {records.map((record) => {
           return (
-            <TableRow key={record.id} className="">
+            <TableRow key={record.id} className="hover:bg-gray-300/70 h-12">
               <TableCell className="w-36">{record.employee.name}</TableCell>
-              <TableCell className="text-center w-64">
+              <TableCell className="text-center w-64 my-2">
                 <div className="w-full bg-gray-200 rounded-full h-5 flex flex-col gap-2">
                   <div
                     className={cn(

@@ -35,6 +35,34 @@ export const getRecords = async () => {
   return res;
 };
 
+export const getRecordsByEmployee = async () => {
+  const res = await db.timeRecord.groupBy({
+    by: ["employeeId", "date"],
+    _sum: {
+      hours: true,
+    },
+  });
+  const employees = await db.employee.findMany({
+    include: {
+      EmployeeInfo: true,
+    },
+  });
+
+  const summary = res.map((record) => {
+    const employee = employees.find(
+      (employee) => employee.id === record.employeeId
+    );
+    return {
+      id: `${record.employeeId}${record.date.toISOString()}`,
+      employee: employee,
+      hours: record._sum.hours,
+      date: record.date,
+    };
+  });
+
+  return summary;
+};
+
 export const getRecord = async ({ id }: { id: string }) => {
   const res = await db.timeRecord.findUnique({
     where: { id: id },
