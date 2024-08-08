@@ -4,7 +4,7 @@ export const PROJECT = {
   options: [
     {
       label: "Non-Project",
-      value: "non-project",
+      value: "non",
     },
     {
       label: "BF1.1 P1 Seed Round Prep",
@@ -126,6 +126,7 @@ export const PROJECT = {
 };
 
 export const PROJECT_MAPPER = {
+  non: "Non-Project",
   seed: "BF1.1 P1 Seed Round Prep",
   cmareq: "BF1.1 P2 CMA Requirements",
   wdb: "BC2.1 P2. WhatsApp Daily Bot",
@@ -189,8 +190,8 @@ export const ACTIVITY = {
       value: "pm",
     },
     {
-      label: "Optimization",
-      value: "optimization",
+      label: "Optimizing",
+      value: "optimizing",
     },
     {
       label: "Researching",
@@ -211,7 +212,7 @@ export const ACTIVITY_MAPPER = {
   developing: "Developing",
   testing: "Testing",
   pm: "Project Management",
-  optimizing: "Optimization",
+  optimizing: "Optimizing",
   researching: "Researching",
   training: "Training",
 };
@@ -269,6 +270,14 @@ export const SORT = {
   ],
 };
 
+export const SORT_DATES = {
+  name: "sort-dates",
+  options: [
+    { label: "Ascending", value: "ascending" },
+    { label: "Descending", value: "descending" },
+  ],
+};
+
 export const DEPARTMENT = {
   name: "department",
   options: [
@@ -302,4 +311,19 @@ export const EMPLOYEE_STATUS_MAPPER = {
   intern: "Intern",
   parttime: "Part-Time",
   contractor: "Contractor",
+};
+
+export const TIME_CATEGORIES = {
+  name: "timeCategories",
+  options: [
+    { value: "satisfactory", label: "Satisfactory" },
+    { value: "unsatisfactory", label: "Unsatisfactory" },
+    { value: "excellent", label: "Excellent" },
+  ],
+};
+
+export const TIME_CATEGORIES_MAPPER = {
+  satisfactory: "Satisfactory",
+  unsatisfactory: "Unsatisfactory",
+  excellent: "Excellent",
 };

@@ -186,11 +186,7 @@ const TimeSheetForm = () => {
                                   activity.value === form.getValues().activity,
                               },
                             )}
-                            onClick={() => {
-                              field.onChange(activity.value);
-                              console.log(activity.value);
-                              console.log(form.getValues().activity);
-                            }}
+                            onClick={() => field.onChange(activity.value)}
                           >
                             <Check
                               className={cn(
