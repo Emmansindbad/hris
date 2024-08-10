@@ -308,17 +308,17 @@ export const EMPLOYEE_STATUS = {
 
 export const EMPLOYEE_STATUS_MAPPER = {
   fulltime: "Full-Time",
-  intern: "Intern",
   parttime: "Part-Time",
   contractor: "Contractor",
+  intern: "Intern",
 };
 
 export const TIME_CATEGORIES = {
   name: "timeCategories",
   options: [
+    { value: "excellent", label: "Excellent" },
     { value: "satisfactory", label: "Satisfactory" },
     { value: "unsatisfactory", label: "Unsatisfactory" },
-    { value: "excellent", label: "Excellent" },
   ],
 };
 
