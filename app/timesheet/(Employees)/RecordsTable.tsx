@@ -1,10 +1,4 @@
-import {
-  Employee,
-  EmployeeInfo,
-  EmployeeStatus,
-  TimeRecord,
-} from "@prisma/client";
-
+"use client";
 import {
   Table,
   TableBody,
@@ -13,40 +7,44 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ACTIVITY_MAPPER, PROJECT_MAPPER } from "@/validators/option-validator";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Employee, EmployeeInfo, EmployeeStatus } from "@prisma/client";
 
-type EmployeeRecord = TimeRecord & {
+type GroupByEmployee = {
+  id: string;
   employee: Employee & { EmployeeInfo: EmployeeInfo };
+  hours: number;
+  date: Date;
 };
-const EmployeeRecords = ({ records }: { records: EmployeeRecord[] }) => {
+
+const RecordsTable = ({
+  records,
+}: {
+  records: GroupByEmployee[] | undefined;
+}) => {
+  if (!records) {
+    return <div>No records found</div>;
+  }
   return (
     <Table className="font-semibold w-full">
       <TableHeader>
         <TableRow className="font-semibold">
-          <TableHead className="w-36">Date</TableHead>
-          <TableHead className="w-64">Working Hours</TableHead>
-          <TableHead className="w-64">Project</TableHead>
-          <TableHead className="w-48">Activity</TableHead>
-          <TableHead className="">Details</TableHead>
+          <TableHead className="w-48">Date</TableHead>
+          <TableHead className="w-80 text-center mx-8">Working Hours</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody className="">
         {records.map((record) => {
           return (
-            <TableRow key={record.id} className="hover:bg-gray-300/70 h-12">
-              <TableCell className="w-36">{record.employee.name}</TableCell>
-              <TableCell className="text-center w-64 my-2">
+            <TableRow key={record.id} className="hover:bg-gray-300/70">
+              <TableCell className="">
+                {record.date.toString().substring(0, 15)}
+              </TableCell>
+              <TableCell className="text-center w-80">
                 <div className="w-full bg-gray-200 rounded-full h-5 flex flex-col gap-2">
                   <div
                     className={cn(
-                      "relative flex flex-row-reverse h-5 rounded-full",
+                      "relative flex flex-row-reverse h-5 rounded-full items-center",
                       {
                         "bg-green-500 text-white":
                           record.hours >= 8 ||
@@ -65,25 +63,11 @@ const EmployeeRecords = ({ records }: { records: EmployeeRecord[] }) => {
                       width: `${(record.hours / (record.employee.status === EmployeeStatus.parttime ? 4 : 8)) * 100 <= 100 ? (record.hours / (record.employee.status === EmployeeStatus.parttime ? 4 : 8)) * 100 : 100}%`,
                     }}
                   >
-                    <p className="text-end mr-2">{record.hours} hr</p>
+                    <p className="text-end mr-2">
+                      {record.hours.toFixed(1)} hr
+                    </p>
                   </div>
                 </div>
-              </TableCell>
-              <TableCell className="w-64">
-                {PROJECT_MAPPER[record.project]}
-              </TableCell>
-              <TableCell className="w-48">
-                {ACTIVITY_MAPPER[record.activity]}
-              </TableCell>
-              <TableCell>
-                <HoverCard>
-                  <HoverCardTrigger>
-                    <Button>Details</Button>
-                  </HoverCardTrigger>
-                  <HoverCardContent className="text-start">
-                    {record.details}
-                  </HoverCardContent>
-                </HoverCard>
               </TableCell>
             </TableRow>
           );
@@ -93,4 +77,4 @@ const EmployeeRecords = ({ records }: { records: EmployeeRecord[] }) => {
   );
 };
 
-export default EmployeeRecords;
+export default RecordsTable;

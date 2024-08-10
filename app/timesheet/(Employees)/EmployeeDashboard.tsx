@@ -1,0 +1,220 @@
+"use client";
+import * as React from "react";
+import { TrendingUp } from "lucide-react";
+import { Label, Pie, PieChart } from "recharts";
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  ChartConfig,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
+import { ACTIVITY, PROJECT } from "@/validators/option-validator";
+import { ACTIVITY_CHART, PROJECT_CHART } from "@/validators/chart-options";
+
+type GroupByProject = {
+  project: string;
+  _sum: { hours: number };
+};
+
+type GroupByActivity = {
+  activity: string;
+  _sum: { hours: number };
+};
+
+const projectChartConfig = {
+  hours: {
+    label: "Hours",
+  },
+  ...PROJECT_CHART,
+} satisfies ChartConfig;
+
+const activityChartConfig = {
+  hours: {
+    label: "Hours",
+  },
+  ...ACTIVITY_CHART,
+} satisfies ChartConfig;
+
+const Dashboard = ({
+  projectGroups,
+  activityGroups,
+}: {
+  projectGroups: GroupByProject[];
+  activityGroups: GroupByActivity[];
+}) => {
+  // get the total hours worked by project
+  const chartProjects = [
+    ...PROJECT.options.map((project) => {
+      return {
+        project: project.label,
+        hours:
+          projectGroups.find((record) => record.project === project.value)?._sum
+            .hours || 0,
+        fill: `var(--color-${project.value})`,
+      };
+    }),
+  ];
+  const projectHours = React.useMemo(() => {
+    return chartProjects.reduce((acc, curr) => acc + curr.hours, 0);
+  }, []);
+  const chartActivity = [
+    ...ACTIVITY.options.map((activity) => {
+      return {
+        activity: activity.label,
+        hours:
+          activityGroups.find((record) => record.activity === activity.value)
+            ?._sum.hours || 0,
+        fill: `var(--color-${activity.value})`,
+      };
+    }),
+  ];
+  const activityHours = React.useMemo(() => {
+    return chartActivity.reduce((acc, curr) => acc + curr.hours, 0);
+  }, []);
+
+  return (
+    <div className="grid grid-cols-2 gap-24">
+      <Card className="flex flex-col">
+        <CardHeader className="items-center pb-0">
+          <CardTitle>Worked Hours By Project</CardTitle>
+          <CardDescription>January - June 2024</CardDescription>
+        </CardHeader>
+        <CardContent className="flex-1 pb-0">
+          <ChartContainer
+            config={projectChartConfig}
+            className="mx-auto aspect-square max-h-[250px]"
+          >
+            <PieChart>
+              <ChartTooltip
+                cursor={false}
+                content={<ChartTooltipContent hideLabel />}
+              />
+              <Pie
+                data={chartProjects}
+                dataKey="hours"
+                nameKey="project"
+                innerRadius={60}
+                strokeWidth={5}
+              >
+                <Label
+                  content={({ viewBox }) => {
+                    if (viewBox && "cx" in viewBox && "cy" in viewBox) {
+                      return (
+                        <text
+                          x={viewBox.cx}
+                          y={viewBox.cy}
+                          textAnchor="middle"
+                          dominantBaseline="middle"
+                        >
+                          <tspan
+                            x={viewBox.cx}
+                            y={viewBox.cy}
+                            className="fill-foreground text-3xl font-bold"
+                          >
+                            {projectHours.toFixed(2)}
+                          </tspan>
+                          <tspan
+                            x={viewBox.cx}
+                            y={(viewBox.cy || 0) + 24}
+                            className="fill-muted-foreground"
+                          >
+                            Hours
+                          </tspan>
+                        </text>
+                      );
+                    }
+                  }}
+                />
+              </Pie>
+            </PieChart>
+          </ChartContainer>
+        </CardContent>
+        <CardFooter className="flex-col gap-2 text-sm">
+          <div className="flex items-center gap-2 font-medium leading-none">
+            Here could be a KPI to track the percent from last month{" "}
+            <TrendingUp className="h-4 w-4" />
+          </div>
+          <div className="leading-none text-muted-foreground">
+            Total Worked Hours Last Month
+          </div>
+        </CardFooter>
+      </Card>
+      <Card className="flex flex-col">
+        <CardHeader className="items-center pb-0">
+          <CardTitle>Worked Hours By Activity</CardTitle>
+          <CardDescription>January - June 2024</CardDescription>
+        </CardHeader>
+        <CardContent className="flex-1 pb-0">
+          <ChartContainer
+            config={activityChartConfig}
+            className="mx-auto aspect-square max-h-[250px]"
+          >
+            <PieChart>
+              <ChartTooltip
+                cursor={false}
+                content={<ChartTooltipContent hideLabel />}
+              />
+              <Pie
+                data={chartActivity}
+                dataKey="hours"
+                nameKey="activity"
+                innerRadius={60}
+                strokeWidth={5}
+              >
+                <Label
+                  content={({ viewBox }) => {
+                    if (viewBox && "cx" in viewBox && "cy" in viewBox) {
+                      return (
+                        <text
+                          x={viewBox.cx}
+                          y={viewBox.cy}
+                          textAnchor="middle"
+                          dominantBaseline="middle"
+                        >
+                          <tspan
+                            x={viewBox.cx}
+                            y={viewBox.cy}
+                            className="fill-foreground text-3xl font-bold"
+                          >
+                            {activityHours.toFixed(2)}
+                          </tspan>
+                          <tspan
+                            x={viewBox.cx}
+                            y={(viewBox.cy || 0) + 24}
+                            className="fill-muted-foreground"
+                          >
+                            Hours
+                          </tspan>
+                        </text>
+                      );
+                    }
+                  }}
+                />
+              </Pie>
+            </PieChart>
+          </ChartContainer>
+        </CardContent>
+        <CardFooter className="flex-col gap-2 text-sm">
+          <div className="flex items-center gap-2 font-medium leading-none">
+            Here could be a KPI to track the percent from last month{" "}
+            <TrendingUp className="h-4 w-4" />
+          </div>
+          <div className="leading-none text-muted-foreground">
+            Total Worked Hours Last Month
+          </div>
+        </CardFooter>
+      </Card>
+    </div>
+  );
+};
+
+export default Dashboard;

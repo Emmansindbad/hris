@@ -1,6 +1,5 @@
+"use client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import RecordsTable from "./RecordsTable";
-import Dashboard from "./Dashboard";
 import {
   getRecords,
   getRecordsByActivity,
@@ -8,10 +7,12 @@ import {
   getRecordsByProject,
 } from "./actions";
 import { Employee, EmployeeInfo, TimeRecord } from "@prisma/client";
-import DetailedRecordsTable from "./DetailedRecordsTable";
-import DetailedRecords from "./DetailedRecords";
+import DetailedRecords from "./(Admin)/DetailedRecords";
+import AdminDashboard from "./(Admin)/AdminDashboard";
 import TimeSheetForm from "./TimeSheetForm";
-import RecordsPage from "./RecordsPage";
+import RecordsPage from "./(Admin)/RecordsPage";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
 
 type EmployeeRecord = TimeRecord & {
   employee: Employee & { EmployeeInfo: EmployeeInfo };
@@ -33,12 +34,69 @@ type GroupByEmployee = {
   date: Date;
 };
 
-const RecordsViewAdmin = async () => {
-  const records = (await getRecords()) as EmployeeRecord[];
-  const recordsByEmployee = (await getRecordsByEmployee()) as GroupByEmployee[];
-  const recordsByProject = (await getRecordsByProject()) as GroupByProject[];
-  const recordsByActivity = (await getRecordsByActivity()) as GroupByActivity[];
-  console.log(recordsByEmployee);
+const RecordsViewAdmin = () => {
+  // const records = (await getRecords()) as EmployeeRecord[];
+  // const recordsByEmployee = (await getRecordsByEmployee()) as GroupByEmployee[];
+  // const recordsByProject = (await getRecordsByProject()) as GroupByProject[];
+  // const recordsByActivity = (await getRecordsByActivity()) as GroupByActivity[];
+  const {
+    data: records,
+    isLoading: recordsLoading,
+    isError: recordsError,
+  } = useQuery({
+    queryKey: ["records"],
+    queryFn: async () => getRecords() as Promise<EmployeeRecord[]>,
+  });
+  const {
+    data: recordsByEmployee,
+    isLoading: recordsByEmployeeLoading,
+    isError: recordsByEmployeeError,
+  } = useQuery({
+    queryKey: ["recordsByEmployee"],
+    queryFn: async () => getRecordsByEmployee() as Promise<GroupByEmployee[]>,
+  });
+  const {
+    data: recordsByProject,
+    isLoading: recordsByProjectLoading,
+    isError: recordsByProjectError,
+  } = useQuery({
+    queryKey: ["recordsByProject"],
+    queryFn: async () => getRecordsByProject() as Promise<GroupByProject[]>,
+  });
+  const {
+    data: recordsByActivity,
+    isLoading: recordsByActivityLoading,
+    isError: recordsByActivityError,
+  } = useQuery({
+    queryKey: ["recordsByActivity"],
+    queryFn: async () => getRecordsByActivity() as Promise<GroupByActivity[]>,
+  });
+
+  if (
+    recordsLoading ||
+    recordsByEmployeeLoading ||
+    recordsByProjectLoading ||
+    recordsByActivityLoading
+  ) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
+        <p className="text-black/80 text-2xl">Loading Employees Data</p>
+      </div>
+    );
+  }
+  if (
+    recordsError ||
+    recordsByEmployeeError ||
+    recordsByProjectError ||
+    recordsByActivityError
+  ) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+        <p className="text-black/80 text-2xl">Error Loading Data</p>
+      </div>
+    );
+  }
 
   return (
     <Tabs defaultValue="records-view" className="w-full">
@@ -52,21 +110,21 @@ const RecordsViewAdmin = async () => {
         value="records-view"
         className="flex justify-center items-center w-full"
       >
-        <RecordsPage records={recordsByEmployee} />
+        <RecordsPage records={recordsByEmployee!} />
       </TabsContent>
       <TabsContent
         value="detailed-records"
         className="flex justify-center items-center w-full"
       >
-        <DetailedRecords records={records} />
+        <DetailedRecords records={records!} />
       </TabsContent>
       <TabsContent
         value="dashboard"
         className="flex justify-center items-center w-full"
       >
-        <Dashboard
-          projectGroups={recordsByProject}
-          activityGroups={recordsByActivity}
+        <AdminDashboard
+          projectGroups={recordsByProject!}
+          activityGroups={recordsByActivity!}
         />
       </TabsContent>
       <TabsContent
