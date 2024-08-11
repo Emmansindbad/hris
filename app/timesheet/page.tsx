@@ -4,7 +4,6 @@ import RecordsViewAdmin from "./RecordsViewAdmin";
 import RecordsViewEmployee from "./RecordsViewEmployee";
 import { useAuthStore } from "@/store/AuthStore";
 import Error from "./error";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const Page = () => {
   const user = useAuthStore((state) => state.user);
