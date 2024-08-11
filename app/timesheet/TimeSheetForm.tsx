@@ -23,9 +23,7 @@ import {
   ACTIVITY,
   ACTIVITY_MAPPER,
   HOURS,
-  HOURS_MAPPER,
   MINUTES,
-  MINUTES_MAPPER,
   PROJECT,
   PROJECT_MAPPER,
 } from "@/validators/option-validator";
@@ -36,7 +34,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { addRecord } from "./actions";
 import { useMutation } from "@tanstack/react-query";
-import RecordSchema from "./record";
+import { RecordSchema } from "./record";
 
 const TimeSheetForm = () => {
   const router = useRouter();
@@ -75,10 +73,12 @@ const TimeSheetForm = () => {
   function onSubmit(data: z.infer<typeof RecordSchema>) {
     addNewRecord(data);
   }
+
   const onInvalid = (errors: any) => {
+    console.log(errors);
     toast({
       title: "Error",
-      description: `Error while adding record, please try again ${errors.message}`,
+      description: `Error while adding / updating record, please try again ${errors.message}`,
       variant: "destructive",
     });
   };
@@ -114,7 +114,7 @@ const TimeSheetForm = () => {
                         )}
                       >
                         {PROJECT_MAPPER[form.getValues().project] || "Project"}
-                        <ChevronsUpDown className="mr-4 h-4 w-4 shrink-0 opacity-50" />
+                        <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
@@ -171,7 +171,7 @@ const TimeSheetForm = () => {
                       >
                         {ACTIVITY_MAPPER[form.getValues().activity] ||
                           "Activity"}
-                        <ChevronsUpDown className="mr-4 h-4 w-4 shrink-0 opacity-50" />
+                        <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
@@ -229,7 +229,7 @@ const TimeSheetForm = () => {
                         {form.getValues().hours
                           ? form.getValues().hours.toString()
                           : "Hours"}
-                        <ChevronsUpDown className="mr-4 h-4 w-4 shrink-0 opacity-50" />
+                        <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
@@ -241,7 +241,7 @@ const TimeSheetForm = () => {
                               "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
                               {
                                 "bg-zinc-100":
-                                  hour.value === form.getValues().hours,
+                                  hour.label === form.getValues().hours,
                               },
                             )}
                             onClick={() => field.onChange(hour.label)}
@@ -249,7 +249,7 @@ const TimeSheetForm = () => {
                             <Check
                               className={cn(
                                 "mr-2 h-4 w-4",
-                                hour.value === form.getValues().hours
+                                hour.label === form.getValues().hours
                                   ? "opacity-100"
                                   : "opacity-0",
                               )}
@@ -287,7 +287,7 @@ const TimeSheetForm = () => {
                         {form.getValues().minutes
                           ? form.getValues().minutes.toString()
                           : "Minutes"}
-                        <ChevronsUpDown className="mr-4 h-4 w-4 shrink-0 opacity-50" />
+                        <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
@@ -299,7 +299,7 @@ const TimeSheetForm = () => {
                               "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
                               {
                                 "bg-zinc-100":
-                                  min.value === form.getValues().minutes,
+                                  min.label === form.getValues().minutes,
                               },
                             )}
                             onClick={() => field.onChange(min.label)}
@@ -307,7 +307,7 @@ const TimeSheetForm = () => {
                             <Check
                               className={cn(
                                 "mr-2 h-4 w-4",
-                                min.value === form.getValues().minutes
+                                min.label === form.getValues().minutes
                                   ? "opacity-100"
                                   : "opacity-0",
                               )}
@@ -351,6 +351,7 @@ const TimeSheetForm = () => {
               className: "text-sm w-full",
               variant: "default",
             })}
+            onClick={() => form.handleSubmit(onSubmit, onInvalid)}
           >
             Submit
           </Button>

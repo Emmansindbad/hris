@@ -8,24 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import {
-  SORT,
-  DEPARTMENT,
-  DEPARTMENT_MAPPER,
-  PROJECT_MAPPER,
-  ACTIVITY_MAPPER,
-} from "@/validators/option-validator";
-import {
-  Employee,
-  EmployeeInfo,
-  TimeRecord,
-  EmployeeStatus,
-} from "@prisma/client";
-import { ChevronsUpDown, Check, Loader2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-type EmployeeRecord = TimeRecord & {
-  employee: Employee & { EmployeeInfo: EmployeeInfo };
-};
+import { Employee, EmployeeInfo, EmployeeStatus } from "@prisma/client";
 
 type GroupByEmployee = {
   id: string;

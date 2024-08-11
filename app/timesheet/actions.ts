@@ -2,7 +2,7 @@
 
 import { db } from "@/db";
 import { z } from "zod";
-import RecordSchema from "./record";
+import { RecordSchema } from "./record";
 
 export const addRecord = async ({
   record,
@@ -14,7 +14,25 @@ export const addRecord = async ({
       employeeId: record.employeeId,
       project: record.project,
       activity: record.activity,
-      hours: record.hours + record.minutes! / 60,
+      hours: parseInt(record.hours) + parseInt(record.minutes!) / 60,
+      date: record.date!,
+      details: record.details!,
+    },
+  });
+  return res;
+};
+
+export const modifyRecord = async ({
+  record,
+}: {
+  record: z.infer<typeof RecordSchema> & { id: string };
+}) => {
+  const res = await db.timeRecord.update({
+    where: { id: record.id },
+    data: {
+      project: record.project,
+      activity: record.activity,
+      hours: parseInt(record.hours) + parseInt(record.minutes!) / 60,
       date: record.date!,
       details: record.details!,
     },
@@ -108,6 +126,7 @@ export const getRecordsByActivity = async () => {
       hours: true,
     },
   });
+  console.log(res);
   return res;
 };
 

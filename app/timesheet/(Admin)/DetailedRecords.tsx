@@ -28,6 +28,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import DetailedRecordsTable from "./DetailedRecordsTable";
+import { useQuery } from "@tanstack/react-query";
+import { getRecords } from "../actions";
 type EmployeeRecord = TimeRecord & {
   employee: Employee & { EmployeeInfo: EmployeeInfo };
 };
@@ -37,7 +39,15 @@ type SimplifiedEmployee = {
   name: string;
 };
 
-const DetailedRecords = ({ records }: { records: EmployeeRecord[] }) => {
+const DetailedRecords = () => {
+  const {
+    data: records,
+    isLoading: recordsLoading,
+    isError: recordsError,
+  } = useQuery({
+    queryKey: ["records"],
+    queryFn: async () => getRecords() as Promise<EmployeeRecord[]>,
+  });
   const [sortOption, setSortOption] = useState(SORT_DATES.options[1]);
   const [selectedDept, setSelectedDept] = useState<Department | null>(null);
   const [selectedEmployee, setSelectedEmployee] = useState<{
@@ -77,13 +87,14 @@ const DetailedRecords = ({ records }: { records: EmployeeRecord[] }) => {
   };
   const employees = useMemo(() => {
     const emps = new Map<string, SimplifiedEmployee>();
-    records.forEach((record) => {
-      const employee: SimplifiedEmployee = {
-        id: record.employee.id,
-        name: record.employee.name,
-      };
-      emps.set(employee.id, employee);
-    });
+    records &&
+      records.forEach((record) => {
+        const employee: SimplifiedEmployee = {
+          id: record.employee.id,
+          name: record.employee.name,
+        };
+        emps.set(employee.id, employee);
+      });
     return Array.from(emps.values());
   }, [records]);
 
@@ -134,6 +145,22 @@ const DetailedRecords = ({ records }: { records: EmployeeRecord[] }) => {
   const sortedRecords = useMemo(() => {
     return sortEmployees({ empRecords: filteredRecords, option: sortOption });
   }, [filteredRecords, sortOption]);
+
+  if (recordsLoading) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
+        <p className="text-black/80 text-2xl">Loading Employees Data</p>
+      </div>
+    );
+  }
+  if (recordsError) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+        <p className="text-black/80 text-2xl">Error Loading Data</p>
+      </div>
+    );
+  }
 
   if (!sortedRecords) {
     return (
@@ -411,7 +438,6 @@ const DetailedRecords = ({ records }: { records: EmployeeRecord[] }) => {
                 />
                 All Activities
               </DropdownMenuItem>
-
               {ACTIVITY.options.map((activity) => (
                 <DropdownMenuItem
                   key={activity.value}
