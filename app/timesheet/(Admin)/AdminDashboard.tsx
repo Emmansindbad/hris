@@ -68,8 +68,21 @@ const Dashboard = () => {
   const activityGroups = results[1].data as GroupByActivity[];
   const loading = results.some((result) => result.isLoading);
   const error = results.some((result) => result.isError);
-  const chartProjects = [
-    ...PROJECT.options.map((project) => {
+  // const chartProjects = [
+  //   ...PROJECT.options.map((project) => {
+  //     return {
+  //       project: project.label,
+  //       hours:
+  //         (projectGroups &&
+  //           projectGroups.find((record) => record.project === project.value)
+  //             ?._sum.hours) ||
+  //         0,
+  //       fill: `var(--color-${project.value})`,
+  //     };
+  //   }),
+  // ];
+  const chartProjects = React.useMemo(() => {
+    return PROJECT.options.map((project) => {
       return {
         project: project.label,
         hours:
@@ -79,13 +92,28 @@ const Dashboard = () => {
           0,
         fill: `var(--color-${project.value})`,
       };
-    }),
-  ];
+    });
+  }, [projectGroups]);
+
   const projectHours = React.useMemo(() => {
     return chartProjects.reduce((acc, curr) => acc + curr.hours, 0);
-  }, []);
-  const chartActivity = [
-    ...ACTIVITY.options.map((activity) => {
+  }, [chartProjects]);
+
+  // const chartActivity = [
+  //   ...ACTIVITY.options.map((activity) => {
+  //     return {
+  //       activity: activity.label,
+  //       hours:
+  //         (activityGroups &&
+  //           activityGroups.find((record) => record.activity === activity.value)
+  //             ?._sum.hours) ||
+  //         0,
+  //       fill: `var(--color-${activity.value})`,
+  //     };
+  //   }),
+  // ];
+  const chartActivity = React.useMemo(() => {
+    return ACTIVITY.options.map((activity) => {
       return {
         activity: activity.label,
         hours:
@@ -95,11 +123,11 @@ const Dashboard = () => {
           0,
         fill: `var(--color-${activity.value})`,
       };
-    }),
-  ];
+    });
+  }, [activityGroups]);
   const activityHours = React.useMemo(() => {
     return chartActivity.reduce((acc, curr) => acc + curr.hours, 0);
-  }, []);
+  }, [chartActivity]);
 
   if (loading) {
     return (

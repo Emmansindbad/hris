@@ -163,10 +163,9 @@ const DetailedRecordsTable = ({
                   </DialogTrigger>
                   <DialogContent className="sm:max-w-[425px]">
                     <DialogHeader className="hidden">
-                      <DialogTitle>Edit profile</DialogTitle>
+                      <DialogTitle>Modify Timesheet</DialogTitle>
                       <DialogDescription>
-                        Make changes to your profile here. Click save when
-                        you're done.
+                        Make Modification to Employee Timesheet Record
                       </DialogDescription>
                     </DialogHeader>
                     <ModifyForm
