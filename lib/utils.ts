@@ -6,6 +6,15 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+export const formatDate = (date: string) => {
+  const d = date;
+  d.replace("T", " ");
+  d.replace("Z", "");
+  const regex = new RegExp(/\.[0-9]{3}/);
+  d.replace(regex, "");
+  return d;
+};
+
 export function constructMetadata({
   title = "Library System",
   description = "A library system for managing books and users.",

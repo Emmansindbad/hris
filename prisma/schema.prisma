@@ -131,6 +131,14 @@ model Employee {
     EmployeeInfo     EmployeeInfo?
 }
 
+model Project {
+    id          String    @id @default(cuid())
+    name        String
+    description String
+    startDate   DateTime
+    endDate     DateTime?
+}
+
 model TimeRecord {
     id         String       @id @default(cuid())
     employee   Employee     @relation(fields: [employeeId], references: [id])
@@ -140,6 +148,8 @@ model TimeRecord {
     project    ProjectsAbbr
     hours      Float
     details    String
+    startTime  DateTime?
+    endTime    DateTime     @default(now())
 }
 
 model PayRoll {
