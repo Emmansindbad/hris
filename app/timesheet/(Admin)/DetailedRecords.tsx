@@ -1,5 +1,6 @@
 "use client";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
+import { mkConfig, generateCsv, download } from "export-to-csv";
 import {
   DEPARTMENT,
   DEPARTMENT_MAPPER,
@@ -38,6 +39,14 @@ type SimplifiedEmployee = {
   id: string;
   name: string;
 };
+
+const csvConfig = mkConfig({
+  useKeysAsHeaders: true,
+  filename: `${new Date(Date.now()).toString().substring(0, 15)} Records`,
+  decimalSeparator: ",",
+  title: `Employee Records for ${new Date(Date.now()).toString().substring(0, 15)}`,
+  showTitle: true,
+});
 
 const DetailedRecords = () => {
   const {
@@ -170,6 +179,50 @@ const DetailedRecords = () => {
       </div>
     );
   }
+
+  const formatMinutes = (minutes: number) => {
+    return ":" + minutes.toString().padStart(2, "0");
+  };
+  console.log(formatMinutes(2));
+
+  const csvRecords = sortedRecords.map((record) => {
+    return {
+      ID: record.id,
+      StartTime: record.startTime
+        ? record.startTime
+            .toISOString()
+            .replace("T", " ")
+            .replace("Z", "")
+            .replace(/\.[0-9]{3}/, "")
+        : "",
+      EndTime: record.endTime
+        .toISOString()
+        .replace("T", " ")
+        .replace("Z", "")
+        .replace(/\.[0-9]{3}/, ""),
+      Email: record.employee.EmployeeInfo.email,
+      Employee: record.employee.name,
+      Work_Type:
+        PROJECT_MAPPER[record.project] !== "Non-Project"
+          ? "Project"
+          : "Non-Project",
+      // Department: DEPARTMENT_MAPPER[record.employee.department],
+      Project: PROJECT_MAPPER[record.project],
+      Activity: ACTIVITY_MAPPER[record.activity],
+      Hours: Math.floor(record.hours),
+      // Pad the minutes to show as .00
+      Minutes: formatMinutes(
+        Math.floor((record.hours - Math.floor(record.hours)) * 60),
+      ),
+      Task_Owner:
+        PROJECT_MAPPER[record.project] === "Non-Project"
+          ? record.employee.name
+          : "",
+      Description: record.details,
+    };
+  });
+
+  const csv = generateCsv(csvConfig)(csvRecords);
 
   return (
     <MaxWidthWrapper>
@@ -466,6 +519,7 @@ const DetailedRecords = () => {
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+        <Button onClick={() => download(csvConfig)(csv)}>Downloads CSV</Button>
       </div>
       <DetailedRecordsTable records={sortedRecords} />
     </MaxWidthWrapper>

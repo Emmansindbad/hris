@@ -10,6 +10,7 @@ export const addRecord = async ({
   record: z.infer<typeof RecordSchema>;
 }) => {
   const res = db.timeRecord.create({
+    // add three hours to the start time and end time
     data: {
       employeeId: record.employeeId,
       project: record.project,
@@ -17,6 +18,19 @@ export const addRecord = async ({
       hours: parseInt(record.hours) + parseInt(record.minutes!) / 60,
       date: record.date!,
       details: record.details!,
+      endTime: (() => {
+        const endDate = new Date(Date.now());
+        endDate.setHours(endDate.getHours() + 3);
+        return endDate;
+      })(),
+      startTime: (() => {
+        const endDate = new Date(Date.now());
+        const totalMinutes =
+          parseInt(record.hours) * 60 + parseInt(record.minutes);
+        endDate.setHours(endDate.getHours() + 3);
+        endDate.setMinutes(endDate.getMinutes() - totalMinutes);
+        return endDate;
+      })(),
     },
   });
   return res;
