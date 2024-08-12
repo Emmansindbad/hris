@@ -52,14 +52,15 @@ const TimeSheetForm = () => {
     mutationKey: ["add-record"],
     mutationFn: async (data: z.infer<typeof RecordSchema>) =>
       addRecord({ record: data }),
-    onSuccess: async ({ id }) => {
+    onSuccess: async () => {
       toast({
         title: `Record Added Successfully`,
-        description: `Record Added Successfully with id ${id}`,
+        description: `Record Added Successfully with`,
         className: "bg-green-600 text-white",
         variant: "default",
       });
-      router.push("/timesheet");
+      form.reset();
+      router.push("/timesheet?tab=records");
     },
     onError: (error) => {
       toast({

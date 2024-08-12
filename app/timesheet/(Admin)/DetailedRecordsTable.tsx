@@ -16,6 +16,7 @@ import { PROJECT_MAPPER, ACTIVITY_MAPPER } from "@/validators/option-validator";
 
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -50,21 +51,19 @@ const DetailedRecordsTable = ({
   records: EmployeeRecord[] | undefined;
 }) => {
   const router = useRouter();
-  const [showPopover, setShowPopover] = useState(false);
 
   const { mutate: updateRecord } = useMutation({
     mutationKey: ["update-record"],
     mutationFn: async (data: z.infer<typeof AppliedRecord>) =>
       modifyRecord({ record: data }),
-    onSuccess: async ({ id }) => {
-      console.log("Record Updated Successfully");
+    onSuccess: async () => {
       toast({
         title: `Record Updated Successfully`,
-        description: `Record Updated Successfully with id ${id}`,
+        description: `Record Updated Successfully with`,
         className: "bg-green-600 text-white",
         variant: "default",
       });
-      router.push("/timesheet?page=detailed");
+      router.push("/timesheet?tab=detailed");
       queryClient.invalidateQueries({
         queryKey: ["records"],
       });
@@ -80,7 +79,6 @@ const DetailedRecordsTable = ({
 
   const onSubmit = (data: z.infer<typeof AppliedRecord>) => {
     updateRecord({ ...data });
-    setShowPopover(false);
   };
 
   const onInvalid = (errors: any) => {
@@ -157,24 +155,16 @@ const DetailedRecordsTable = ({
                 </Popover>
               </TableCell>
               <TableCell>
-                <Dialog key={record.id} onOpenChange={setShowPopover}>
+                <Dialog key={record.id}>
                   <DialogTrigger asChild>
                     <Button variant="default">Modify</Button>
                   </DialogTrigger>
-                  <DialogContent className="sm:max-w-[425px]">
-                    <DialogHeader className="hidden">
-                      <DialogTitle>Modify Timesheet</DialogTitle>
-                      <DialogDescription>
-                        Make Modification to Employee Timesheet Record
-                      </DialogDescription>
-                    </DialogHeader>
-                    <ModifyForm
-                      key={record.id}
-                      currRecord={currentRecord}
-                      onSubmit={onSubmit}
-                      onInvalid={onInvalid}
-                    />
-                  </DialogContent>
+                  <ModifyForm
+                    key={record.id}
+                    currRecord={currentRecord}
+                    onSubmit={onSubmit}
+                    onInvalid={onInvalid}
+                  />
                 </Dialog>
               </TableCell>
             </TableRow>
