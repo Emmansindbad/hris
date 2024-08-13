@@ -1,6 +1,5 @@
 "use client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Employee, EmployeeInfo, TimeRecord } from "@prisma/client";
 import DetailedRecords from "./(Admin)/DetailedRecords";
 import AdminDashboard from "./(Admin)/AdminDashboard";
 import TimeSheetForm from "./TimeSheetForm";
