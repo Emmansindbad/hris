@@ -17,13 +17,13 @@ import {
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { Check, ChevronsUpDown } from "lucide-react";
+import { MONTHS, MONTHS_NUM_MAPPER } from "@/validators/option-validator";
+import { useState } from "react";
 const SalaryReport = () => {
+  const [currYear, setCurrYear] = useState(new Date().getFullYear());
+  const [currMonth, setCurrMonth] = useState(new Date().getMonth());
   return (
     <MaxWidthWrapper className="my-4">
-      <div className="flex justify-center items-center gap-8">
-        <h2 className="text-3xl">Month: 8</h2>
-        <h2 className="text-3xl">Year: 2024</h2>
-      </div>
       <div className="flex flex-col md:flex-row lg:flex-row gap-1.5 justify-center items-start my-6">
         <div className="relative flex flex-col gap-3">
           <DropdownMenu>
@@ -33,7 +33,7 @@ const SalaryReport = () => {
                 role="combobox"
                 className="w-full justify-between"
               >
-                All Employees
+                Jaafar Al Muallim
                 <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
               </Button>
             </DropdownMenuTrigger>
@@ -56,7 +56,7 @@ const SalaryReport = () => {
                     // !selectedEmployee ? "opacity-100" : "opacity-0",
                   )}
                 />
-                All Employees
+                Jaafar Al Muallim
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -69,31 +69,38 @@ const SalaryReport = () => {
                 role="combobox"
                 className="w-full justify-between"
               >
-                Current Month
+                {MONTHS.options[new Date().getMonth()].label}
                 <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem
-                key={"all"}
-                className={cn(
-                  "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
-                  {
-                    // "bg-zinc-100": !selectedEmployee,
-                  },
-                )}
-                // onClick={() => {
-                //   setSelectedEmployee(null);
-                // }}
-              >
-                <Check
-                  className={cn(
-                    "mr-2 h-4 w-4",
-                    // !selectedEmployee ? "opacity-100" : "opacity-0",
-                  )}
-                />
-                Current Month
-              </DropdownMenuItem>
+              {MONTHS.options.map((month) => {
+                return (
+                  <DropdownMenuItem
+                    key={month.value}
+                    className={cn(
+                      "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
+                      {
+                        "bg-zinc-100":
+                          currMonth === MONTHS_NUM_MAPPER[month.value],
+                      },
+                    )}
+                    onClick={() => {
+                      setCurrMonth(MONTHS_NUM_MAPPER[month.value]);
+                    }}
+                  >
+                    <Check
+                      className={cn(
+                        "mr-2 h-4 w-4",
+                        currMonth === MONTHS_NUM_MAPPER[month.value]
+                          ? "opacity-100"
+                          : "opacity-0",
+                      )}
+                    />
+                    {month.label}
+                  </DropdownMenuItem>
+                );
+              })}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -105,31 +112,37 @@ const SalaryReport = () => {
                 role="combobox"
                 className="w-full justify-between"
               >
-                Current Year
+                {new Date().getFullYear()}
                 <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem
-                key={"all"}
-                className={cn(
-                  "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
-                  {
-                    // "bg-zinc-100": !selectedEmployee,
-                  },
-                )}
-                // onClick={() => {
-                //   setSelectedEmployee(null);
-                // }}
-              >
-                <Check
-                  className={cn(
-                    "mr-2 h-4 w-4",
-                    // !selectedEmployee ? "opacity-100" : "opacity-0",
-                  )}
-                />
-                Current Year
-              </DropdownMenuItem>
+              {[new Date().getFullYear() - 1, new Date().getFullYear()].map(
+                (year) => {
+                  return (
+                    <DropdownMenuItem
+                      key={year}
+                      className={cn(
+                        "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
+                        {
+                          "bg-zinc-100": currYear === year,
+                        },
+                      )}
+                      onClick={() => {
+                        setCurrYear(year);
+                      }}
+                    >
+                      <Check
+                        className={cn(
+                          "mr-2 h-4 w-4",
+                          currYear === year ? "opacity-100" : "opacity-0",
+                        )}
+                      />
+                      {year}
+                    </DropdownMenuItem>
+                  );
+                },
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -153,7 +166,7 @@ const SalaryReport = () => {
             <TableCell className="">0 SAR</TableCell>
             <TableCell className="">400 SAR</TableCell>
             <TableCell className="">
-              <Button>Receipt</Button>
+              <Button>Details</Button>
             </TableCell>
           </TableRow>
         </TableBody>

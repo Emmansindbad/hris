@@ -327,3 +327,84 @@ export const TIME_CATEGORIES_MAPPER = {
   unsatisfactory: "Unsatisfactory",
   excellent: "Excellent",
 };
+
+export const MONTHS = {
+  name: "months",
+  options: [
+    { value: "jan", label: "January" },
+    { value: "feb", label: "February" },
+    { value: "mar", label: "March" },
+    { value: "apr", label: "April" },
+    { value: "may", label: "May" },
+    { value: "jun", label: "June" },
+    { value: "jul", label: "July" },
+    { value: "aug", label: "August" },
+    { value: "sep", label: "September" },
+    { value: "oct", label: "October" },
+    { value: "nov", label: "November" },
+    { value: "dec", label: "December" },
+  ] as const,
+};
+
+export const MONTHS_MAPPER = {
+  jan: "January",
+  feb: "February",
+  mar: "March",
+  apr: "April",
+  may: "May",
+  jun: "June",
+  jul: "July",
+  aug: "August",
+  sep: "September",
+  oct: "October",
+  nov: "November",
+  dec: "December",
+};
+
+export const MONTHS_NUM_MAPPER = {
+  jan: 1,
+  feb: 2,
+  mar: 3,
+  apr: 4,
+  may: 5,
+  jun: 6,
+  jul: 7,
+  aug: 8,
+  sep: 9,
+  oct: 10,
+  nov: 11,
+  dec: 12,
+};
+
+export const NUM_MONTHS = {
+  name: "numMonths",
+  options: [
+    { value: 1, label: "January" },
+    { value: 2, label: "February" },
+    { value: 3, label: "March" },
+    { value: 4, label: "April" },
+    { value: 5, label: "May" },
+    { value: 6, label: "June" },
+    { value: 7, label: "July" },
+    { value: 8, label: "August" },
+    { value: 9, label: "September" },
+    { value: 10, label: "October" },
+    { value: 11, label: "November" },
+    { value: 12, label: "December" },
+  ],
+};
+
+export const NUM_MONTHS_MAPPER = {
+  "1": "jan",
+  "2": "feb",
+  "3": "mar",
+  "4": "apr",
+  "5": "may",
+  "6": "jun",
+  "7": "jul",
+  "8": "aug",
+  "9": "sep",
+  "10": "oct",
+  "11": "nov",
+  "12": "dec",
+};
