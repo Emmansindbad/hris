@@ -188,6 +188,7 @@ const DetailedRecords = () => {
   const csvRecords = sortedRecords.map((record) => {
     return {
       ID: record.id,
+      order: record.incremental,
       StartTime: record.startTime
         ? record.startTime
             .toISOString()

@@ -16,10 +16,10 @@ const Page = () => {
     return <Error />;
   }
   return (
-    <MaxWidthWrapper className="flex flex-col md:flex-row lg:flex-row gap-1.5 py-4 justify-center items-center my-5">
+    <div className="flex flex-col md:flex-row lg:flex-row gap-1.5 py-4 justify-center items-center my-5">
       {user.isAdmin && <PayrollAdminView />}
       {!user.isAdmin && <PayrollEmployeeView />}
-    </MaxWidthWrapper>
+    </div>
   );
 };
 

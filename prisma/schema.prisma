@@ -140,24 +140,34 @@ model Project {
 }
 
 model TimeRecord {
-    id         String       @id @default(cuid())
-    employee   Employee     @relation(fields: [employeeId], references: [id])
-    employeeId String
-    date       DateTime
-    activity   Activity
-    project    ProjectsAbbr
-    hours      Float
-    details    String
-    startTime  DateTime?
-    endTime    DateTime     @default(now())
+    id          String       @id @default(cuid())
+    incremental Int          @default(autoincrement())
+    employee    Employee     @relation(fields: [employeeId], references: [id])
+    employeeId  String
+    date        DateTime
+    activity    Activity
+    project     ProjectsAbbr
+    hours       Float
+    details     String
+    startTime   DateTime?
+    endTime     DateTime     @default(now())
 }
 
 model PayRoll {
-    id         String   @id @default(cuid())
-    employee   Employee @relation(fields: [employeeId], references: [id])
-    employeeId String   @unique
-    salary     Float
-    hours      Float?
+    id              String   @id @default(cuid())
+    employee        Employee @relation(fields: [employeeId], references: [id])
+    employeeId      String   @unique
+    salary          Float
+    hours           Float?
+    days            Int?
+    advances        Float?
+    remaining       Float?
+    otherDeductions Float?
+    overtime        Float?
+    gosi            Float?
+    accumalatedCost Float?
+    commitedEquity  Float?
+    vestedEquity    Float?
 }
 
 model EmployeeInfo {

@@ -101,9 +101,10 @@ const DetailedRecordsTable = ({
     <Table className="font-semibold w-full">
       <TableHeader>
         <TableRow className="font-semibold">
-          <TableHead className="w-48">Date</TableHead>
+          <TableHead className="">ID</TableHead>
+          <TableHead className="w-72">Date</TableHead>
           <TableHead className="w-36">Name</TableHead>
-          <TableHead className="w-36">Working Hours</TableHead>
+          <TableHead className="w-48">Working Hours</TableHead>
           <TableHead className="w-64">Project</TableHead>
           <TableHead className="w-48">Activity</TableHead>
           <TableHead className="">Notes</TableHead>
@@ -111,65 +112,68 @@ const DetailedRecordsTable = ({
         </TableRow>
       </TableHeader>
       <TableBody className="">
-        {records!.map((record) => {
-          const currentRecord: z.infer<typeof AppliedRecord> = {
-            id: record.id,
-            employeeId: record.employeeId,
-            date: record.date,
-            hours: Math.floor(record.hours).toString(),
-            project: record.project as ProjectsAbbr,
-            minutes: Math.floor(
-              record.hours * 60 - Math.floor(record.hours) * 60,
-            ).toString(),
-            activity: record.activity as Activity,
-            details: record.details,
-          };
-          return (
-            <TableRow key={record.id} className="hover:bg-gray-300/70 h-12">
-              <TableCell className="w-48">
-                {record.date.toString().substring(0, 15)}
-              </TableCell>
-              <TableCell className="w-36">{record.employee.name}</TableCell>
-              <TableCell className="w-36">
-                {record.hours.toFixed(1)} hr
-              </TableCell>
-              <TableCell className="w-64">
-                {PROJECT_MAPPER[record.project]}
-              </TableCell>
-              <TableCell className="w-48">
-                {ACTIVITY_MAPPER[record.activity]}
-              </TableCell>
-              <TableCell>
-                <Popover>
-                  <PopoverTrigger
-                    className={buttonVariants({
-                      variant: "outline",
-                      className: "flex justify-center items-center my-2",
-                    })}
-                  >
-                    Details
-                  </PopoverTrigger>
-                  <PopoverContent className="text-start">
-                    {record.details}
-                  </PopoverContent>
-                </Popover>
-              </TableCell>
-              <TableCell>
-                <Dialog key={record.id}>
-                  <DialogTrigger asChild>
-                    <Button variant="default">Modify</Button>
-                  </DialogTrigger>
-                  <ModifyForm
-                    key={record.id}
-                    currRecord={currentRecord}
-                    onSubmit={onSubmit}
-                    onInvalid={onInvalid}
-                  />
-                </Dialog>
-              </TableCell>
-            </TableRow>
-          );
-        })}
+        {records!
+          .sort((a, b) => b.incremental - a.incremental)
+          .map((record) => {
+            const currentRecord: z.infer<typeof AppliedRecord> = {
+              id: record.id,
+              employeeId: record.employeeId,
+              date: record.date,
+              hours: Math.floor(record.hours).toString(),
+              project: record.project as ProjectsAbbr,
+              minutes: Math.floor(
+                record.hours * 60 - Math.floor(record.hours) * 60,
+              ).toString(),
+              activity: record.activity as Activity,
+              details: record.details,
+            };
+            return (
+              <TableRow key={record.id} className="hover:bg-gray-300/70 h-12">
+                <TableCell className="w-36">{record.incremental}</TableCell>
+                <TableCell className="w-48">
+                  {record.date.toString().substring(0, 15)}
+                </TableCell>
+                <TableCell className="w-36">{record.employee.name}</TableCell>
+                <TableCell className="w-36">
+                  {record.hours.toFixed(1)} hr
+                </TableCell>
+                <TableCell className="w-64">
+                  {PROJECT_MAPPER[record.project]}
+                </TableCell>
+                <TableCell className="w-48">
+                  {ACTIVITY_MAPPER[record.activity]}
+                </TableCell>
+                <TableCell>
+                  <Popover>
+                    <PopoverTrigger
+                      className={buttonVariants({
+                        variant: "outline",
+                        className: "flex justify-center items-center my-2",
+                      })}
+                    >
+                      Details
+                    </PopoverTrigger>
+                    <PopoverContent className="text-start">
+                      {record.details}
+                    </PopoverContent>
+                  </Popover>
+                </TableCell>
+                <TableCell>
+                  <Dialog key={record.id}>
+                    <DialogTrigger asChild>
+                      <Button variant="default">Modify</Button>
+                    </DialogTrigger>
+                    <ModifyForm
+                      key={record.id}
+                      currRecord={currentRecord}
+                      onSubmit={onSubmit}
+                      onInvalid={onInvalid}
+                    />
+                  </Dialog>
+                </TableCell>
+              </TableRow>
+            );
+          })}
       </TableBody>
     </Table>
   );
