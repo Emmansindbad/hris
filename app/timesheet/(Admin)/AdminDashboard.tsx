@@ -68,19 +68,7 @@ const Dashboard = () => {
   const activityGroups = results[1].data as GroupByActivity[];
   const loading = results.some((result) => result.isLoading);
   const error = results.some((result) => result.isError);
-  // const chartProjects = [
-  //   ...PROJECT.options.map((project) => {
-  //     return {
-  //       project: project.label,
-  //       hours:
-  //         (projectGroups &&
-  //           projectGroups.find((record) => record.project === project.value)
-  //             ?._sum.hours) ||
-  //         0,
-  //       fill: `var(--color-${project.value})`,
-  //     };
-  //   }),
-  // ];
+
   const chartProjects = React.useMemo(() => {
     return PROJECT.options.map((project) => {
       return {
@@ -99,19 +87,6 @@ const Dashboard = () => {
     return chartProjects.reduce((acc, curr) => acc + curr.hours, 0);
   }, [chartProjects]);
 
-  // const chartActivity = [
-  //   ...ACTIVITY.options.map((activity) => {
-  //     return {
-  //       activity: activity.label,
-  //       hours:
-  //         (activityGroups &&
-  //           activityGroups.find((record) => record.activity === activity.value)
-  //             ?._sum.hours) ||
-  //         0,
-  //       fill: `var(--color-${activity.value})`,
-  //     };
-  //   }),
-  // ];
   const chartActivity = React.useMemo(() => {
     return ACTIVITY.options.map((activity) => {
       return {
@@ -125,6 +100,7 @@ const Dashboard = () => {
       };
     });
   }, [activityGroups]);
+
   const activityHours = React.useMemo(() => {
     return chartActivity.reduce((acc, curr) => acc + curr.hours, 0);
   }, [chartActivity]);
@@ -137,6 +113,7 @@ const Dashboard = () => {
       </div>
     );
   }
+
   if (error) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">

@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { TrendingUp } from "lucide-react";
+import { Loader2, TrendingUp } from "lucide-react";
 import { Label, Pie, PieChart } from "recharts";
 
 import {
@@ -19,6 +19,11 @@ import {
 } from "@/components/ui/chart";
 import { ACTIVITY, PROJECT } from "@/validators/option-validator";
 import { ACTIVITY_CHART, PROJECT_CHART } from "@/validators/chart-options";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import {
+  getRecordsByActivityEmployee,
+  getRecordsByProjectEmployee,
+} from "../actions";
 
 type GroupByProject = {
   project: string;
@@ -44,25 +49,31 @@ const activityChartConfig = {
   ...ACTIVITY_CHART,
 } satisfies ChartConfig;
 
-const Dashboard = ({
-  projectGroups,
-  activityGroups,
-}: {
-  projectGroups: GroupByProject[];
-  activityGroups: GroupByActivity[];
-}) => {
-  // get the total hours worked by project
-  // const chartProjects = [
-  //   ...PROJECT.options.map((project) => {
-  //     return {
-  //       project: project.label,
-  //       hours:
-  //         projectGroups.find((record) => record.project === project.value)?._sum
-  //           .hours || 0,
-  //       fill: `var(--color-${project.value})`,
-  //     };
-  //   }),
-  // ];
+const Dashboard = () => {
+  const results = useQueries({
+    queries: [
+      {
+        queryKey: ["recordsByProject"],
+        queryFn: async () =>
+          getRecordsByProjectEmployee({
+            employeeId: "clzhawwl70001yjlfiha5y2ph",
+          }) as Promise<GroupByProject[]>,
+      },
+      {
+        queryKey: ["recordsByActivity"],
+        queryFn: async () =>
+          getRecordsByActivityEmployee({
+            employeeId: "clzhawwl70001yjlfiha5y2ph",
+          }) as Promise<GroupByActivity[]>,
+      },
+    ],
+  });
+
+  const projectGroups = results[0].data as GroupByProject[];
+  const activityGroups = results[1].data as GroupByActivity[];
+  const loading = results.some((result) => result.isLoading);
+  const error = results.some((result) => result.isError);
+
   const chartProjects = React.useMemo(() => {
     return PROJECT.options.map((project) => {
       return {
@@ -78,17 +89,7 @@ const Dashboard = ({
   const projectHours = React.useMemo(() => {
     return chartProjects.reduce((acc, curr) => acc + curr.hours, 0);
   }, [chartProjects]);
-  // const chartActivity = [
-  //   ...ACTIVITY.options.map((activity) => {
-  //     return {
-  //       activity: activity.label,
-  //       hours:
-  //         activityGroups.find((record) => record.activity === activity.value)
-  //           ?._sum.hours || 0,
-  //       fill: `var(--color-${activity.value})`,
-  //     };
-  //   }),
-  // ];
+
   const chartActivity = React.useMemo(() => {
     return ACTIVITY.options.map((activity) => {
       return {
@@ -103,6 +104,23 @@ const Dashboard = ({
   const activityHours = React.useMemo(() => {
     return chartActivity.reduce((acc, curr) => acc + curr.hours, 0);
   }, [chartActivity]);
+
+  if (loading) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
+        <p className="text-black/80 text-2xl">Loading Employees Data</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+        <p className="text-black/80 text-2xl">Error Loading Data</p>
+      </div>
+    );
+  }
 
   return (
     <div className="grid grid-cols-2 gap-24">
