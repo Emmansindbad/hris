@@ -19,6 +19,7 @@ import {
 import RecordsTable from "./RecordsTable";
 import { useQuery } from "@tanstack/react-query";
 import { getRecordsEmployeeGroupByDate } from "../actions";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 type GroupByEmployee = {
   id: string;
@@ -30,6 +31,10 @@ type GroupByEmployee = {
 type TimeCategories = "satisfactory" | "unsatisfactory" | "excellent";
 
 const RecordsPage = () => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
   const {
     data: records,
     isLoading: recordsByEmployeeLoading,
@@ -42,9 +47,15 @@ const RecordsPage = () => {
       }) as Promise<GroupByEmployee[]>,
   });
 
-  const [sortOption, setSortOption] = useState(SORT_DATES.options[1]);
+  const [sortOption, setSortOption] = useState(
+    SORT_DATES.options.find(
+      (option) => option.value === searchParams.get("sort"),
+    ) || SORT_DATES.options[1],
+  );
   const [selectedTimeStatus, setSelectedTimeStatus] =
-    useState<TimeCategories | null>(null);
+    useState<TimeCategories | null>(
+      (searchParams.get("time_status") as TimeCategories) || null,
+    );
   const [filteredRecords, setFilteredRecords] = useState<
     GroupByEmployee[] | undefined
   >(records);
@@ -73,8 +84,12 @@ const RecordsPage = () => {
 
   useEffect(() => {
     let filtered = records;
+    const queryParams: { [key: string]: string } = {};
+    queryParams["tab"] = "record-view";
+    queryParams["sort"] = sortOption.value;
 
     if (selectedTimeStatus) {
+      queryParams["time_status"] = selectedTimeStatus;
       switch (selectedTimeStatus) {
         case "satisfactory":
           filtered = filtered!.filter(
@@ -102,6 +117,9 @@ const RecordsPage = () => {
           break;
       }
     }
+
+    const queries = new URLSearchParams(queryParams);
+    router.replace(pathname + "?" + queries.toString());
 
     setFilteredRecords((prev) => filtered);
   }, [sortOption, records, selectedTimeStatus]);

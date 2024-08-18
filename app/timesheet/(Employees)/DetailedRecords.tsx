@@ -1,8 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
 import {
-  DEPARTMENT,
-  DEPARTMENT_MAPPER,
   PROJECT_MAPPER,
   ACTIVITY_MAPPER,
   SORT_DATES,
@@ -13,7 +11,6 @@ import {
   Employee,
   EmployeeInfo,
   TimeRecord,
-  Department,
   ProjectsAbbr,
   Activity,
 } from "@prisma/client";
@@ -30,16 +27,16 @@ import {
 import DetailedRecordsTable from "./DetailedRecordsTable";
 import { useQuery } from "@tanstack/react-query";
 import { getEmpRecords } from "../actions";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 type EmployeeRecord = TimeRecord & {
   employee: Employee & { EmployeeInfo: EmployeeInfo };
 };
 
-type SimplifiedEmployee = {
-  id: string;
-  name: string;
-};
-
 const DetailedRecords = () => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
   const {
     data: records,
     isLoading: recordsLoading,
@@ -52,12 +49,16 @@ const DetailedRecords = () => {
       }) as Promise<EmployeeRecord[]>,
   });
 
-  const [sortOption, setSortOption] = useState(SORT_DATES.options[1]);
+  const [sortOption, setSortOption] = useState(
+    SORT_DATES.options.find(
+      (option) => option.value === searchParams.get("sort"),
+    ) || SORT_DATES.options[1],
+  );
   const [selectedProject, setSelectedProject] = useState<ProjectsAbbr | null>(
-    null,
+    (searchParams.get("project") as ProjectsAbbr) || null,
   );
   const [selectedActivity, setSelectedActivity] = useState<Activity | null>(
-    null,
+    (searchParams.get("activity") as Activity) || null,
   );
   const [filteredRecords, setFilteredRecords] = useState<
     EmployeeRecord[] | undefined
@@ -87,14 +88,20 @@ const DetailedRecords = () => {
 
   useEffect(() => {
     let filtered = records;
+    const queries: { [key: string]: string } = {};
+    queries["tab"] = "detailed-records";
+    queries["sort"] = sortOption.value;
 
     if (selectedProject) {
-      console.log(selectedProject);
       filtered = filtered!.filter((emp) => emp.project === selectedProject);
+      queries["project"] = selectedProject;
     }
     if (selectedActivity) {
       filtered = filtered!.filter((emp) => emp.activity === selectedActivity);
+      queries["activity"] = selectedActivity;
     }
+    const query = new URLSearchParams(queries).toString();
+    router.replace(pathname + "?" + query);
 
     setFilteredRecords((prev) => filtered);
   }, [sortOption, records, selectedProject, selectedActivity]);

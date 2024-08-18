@@ -1,6 +1,4 @@
 "use client";
-import { Employee, EmployeeInfo, TimeRecord } from "@prisma/client";
-
 import * as React from "react";
 import { Loader2, TrendingUp } from "lucide-react";
 import { Label, Pie, PieChart } from "recharts";
@@ -23,6 +21,8 @@ import { ACTIVITY, PROJECT } from "@/validators/option-validator";
 import { ACTIVITY_CHART, PROJECT_CHART } from "@/validators/chart-options";
 import { useQueries } from "@tanstack/react-query";
 import { getRecordsByActivity, getRecordsByProject } from "../actions";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 type GroupByProject = {
   project: string;
@@ -49,7 +49,12 @@ const activityChartConfig = {
 } satisfies ChartConfig;
 
 const Dashboard = () => {
-  // get the total hours worked by project
+  const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    router.replace(pathname + "?tab=dashboard");
+  }, [pathname]);
 
   const results = useQueries({
     queries: [

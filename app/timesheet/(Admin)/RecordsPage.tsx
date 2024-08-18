@@ -28,6 +28,7 @@ import {
 import RecordsTable from "./RecordsTable";
 import { getRecordsByEmployee } from "../actions";
 import { useQuery } from "@tanstack/react-query";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 type GroupByEmployee = {
   id: string;
@@ -42,9 +43,12 @@ type SimplifiedEmployee = {
 };
 
 type TimeCategories = "satisfactory" | "unsatisfactory" | "excellent";
-const x = Object.keys(TIME_CATEGORIES_MAPPER).map((key) => key);
 
 const RecordsPage = () => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
   const {
     data: records,
     isLoading: recordsLoading,
@@ -53,17 +57,34 @@ const RecordsPage = () => {
     queryKey: ["recordsByEmployee"],
     queryFn: async () => getRecordsByEmployee() as Promise<GroupByEmployee[]>,
   });
-  const [sortOption, setSortOption] = useState(SORT_DATES.options[1]);
-  const [selectedDept, setSelectedDept] = useState<Department | null>(null);
+
+  const [sortOption, setSortOption] = useState(
+    SORT_DATES.options.find(
+      (option) => option.value === searchParams.get("sort"),
+    ) || SORT_DATES.options[1],
+  );
+  const [selectedDept, setSelectedDept] = useState<Department | null>(
+    (searchParams.get("dept") as Department) || null,
+  );
   const [selectedStatus, setSelectedStatus] = useState<EmployeeStatus | null>(
-    null,
+    (searchParams.get("emp_status") as EmployeeStatus) || null,
   );
   const [selectedTimeStatus, setSelectedTimeStatus] =
-    useState<TimeCategories | null>(null);
+    useState<TimeCategories | null>(
+      searchParams.get("time_status") as TimeCategories,
+    );
   const [selectedEmployee, setSelectedEmployee] = useState<{
     id: string;
     name: string;
-  } | null>(null);
+  } | null>(
+    (searchParams.get("emp_id") &&
+      records && {
+        id: searchParams.get("emp_id")!,
+        name: records!.find((emp) => emp.id === searchParams.get("emp_id"))!
+          .employee.name!,
+      }) ||
+      null,
+  );
   const [filteredRecords, setFilteredRecords] = useState<
     GroupByEmployee[] | undefined
   >(records);
@@ -117,23 +138,33 @@ const RecordsPage = () => {
 
   useEffect(() => {
     let filtered = records;
+    const queryParams: { [key: string]: string } = {};
+    queryParams["tab"] = "records-view";
 
     if (selectedDept) {
       filtered = filtered!.filter(
         (emp) => emp.employee.department === selectedDept,
       );
+      queryParams["dept"] = selectedDept;
+      console.log(searchParams);
     }
+
     if (selectedEmployee) {
       filtered = filtered!.filter(
         (emp) => emp.employee.id === selectedEmployee.id,
       );
+      queryParams["emp_id"] = selectedEmployee.id;
     }
+
     if (selectedStatus) {
       filtered = filtered!.filter(
         (emp) => emp.employee.status === selectedStatus,
       );
+      queryParams["emp_status"] = selectedStatus;
     }
+
     if (selectedTimeStatus) {
+      queryParams["time_status"] = selectedTimeStatus;
       switch (selectedTimeStatus) {
         case "satisfactory":
           filtered = filtered!.filter(
@@ -161,6 +192,10 @@ const RecordsPage = () => {
           break;
       }
     }
+    queryParams["sort"] = sortOption.value;
+
+    const queries = new URLSearchParams(queryParams).toString();
+    router.replace(pathname + "?" + queries);
 
     setFilteredRecords((prev) => filtered);
   }, [

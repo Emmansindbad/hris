@@ -63,7 +63,7 @@ const DetailedRecordsTable = ({
         className: "bg-green-600 text-white",
         variant: "default",
       });
-      router.push("/timesheet?tab=detailed");
+      router.push("/timesheet?tab=detailed-records");
       queryClient.invalidateQueries({
         queryKey: ["records"],
       });

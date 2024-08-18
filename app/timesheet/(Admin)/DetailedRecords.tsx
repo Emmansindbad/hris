@@ -1,5 +1,5 @@
 "use client";
-import { cn, formatDate } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { mkConfig, generateCsv, download } from "export-to-csv";
 import {
   DEPARTMENT,
@@ -31,6 +31,7 @@ import {
 import DetailedRecordsTable from "./DetailedRecordsTable";
 import { useQuery } from "@tanstack/react-query";
 import { getRecords } from "../actions";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 type EmployeeRecord = TimeRecord & {
   employee: Employee & { EmployeeInfo: EmployeeInfo };
 };
@@ -49,6 +50,10 @@ const csvConfig = mkConfig({
 });
 
 const DetailedRecords = () => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
   const {
     data: records,
     isLoading: recordsLoading,
@@ -57,17 +62,31 @@ const DetailedRecords = () => {
     queryKey: ["records"],
     queryFn: async () => getRecords() as Promise<EmployeeRecord[]>,
   });
-  const [sortOption, setSortOption] = useState(SORT_DATES.options[1]);
-  const [selectedDept, setSelectedDept] = useState<Department | null>(null);
+  const [sortOption, setSortOption] = useState(
+    SORT_DATES.options.find(
+      (option) => option.value === searchParams.get("sort"),
+    ) || SORT_DATES.options[1],
+  );
+  const [selectedDept, setSelectedDept] = useState<Department | null>(
+    searchParams.get("dept") as Department | null,
+  );
   const [selectedEmployee, setSelectedEmployee] = useState<{
     id: string;
     name: string;
-  } | null>(null);
+  } | null>(
+    (searchParams.get("emp_id") &&
+      records && {
+        id: searchParams.get("emp_id")!,
+        name: records!.find((emp) => emp.id === searchParams.get("emp_id"))!
+          .employee.name!,
+      }) ||
+      null,
+  );
   const [selectedProject, setSelectedProject] = useState<ProjectsAbbr | null>(
-    null,
+    searchParams.get("proj") as ProjectsAbbr | null,
   );
   const [selectedActivity, setSelectedActivity] = useState<Activity | null>(
-    null,
+    searchParams.get("act") as Activity | null,
   );
   const [filteredRecords, setFilteredRecords] = useState<
     EmployeeRecord[] | undefined
@@ -121,25 +140,36 @@ const DetailedRecords = () => {
   };
 
   useEffect(() => {
+    const queryParams: { [key: string]: string } = {};
+    queryParams["tab"] = "detailed-records";
+
     let filtered = records;
 
     if (selectedDept) {
       filtered = filtered!.filter(
         (emp) => emp.employee.department === selectedDept,
       );
+      queryParams["dept"] = selectedDept;
     }
     if (selectedEmployee) {
       filtered = filtered!.filter(
         (emp) => emp.employee.id === selectedEmployee.id,
       );
+      queryParams["emp"] = selectedEmployee.id;
     }
     if (selectedProject) {
       console.log(selectedProject);
       filtered = filtered!.filter((emp) => emp.project === selectedProject);
+      queryParams["proj"] = selectedProject;
     }
     if (selectedActivity) {
       filtered = filtered!.filter((emp) => emp.activity === selectedActivity);
+      queryParams["act"] = selectedActivity;
     }
+    queryParams["sort"] = sortOption.value;
+
+    const queries = new URLSearchParams(queryParams).toString();
+    router.replace(pathname + "?" + queries);
 
     setFilteredRecords((prev) => filtered);
   }, [
@@ -150,6 +180,10 @@ const DetailedRecords = () => {
     selectedProject,
     selectedActivity,
   ]);
+
+  const sortedOnly = useMemo(() => {
+    return sortEmployees({ empRecords: records, option: sortOption });
+  }, [filteredRecords, sortOption]);
 
   const sortedRecords = useMemo(() => {
     return sortEmployees({ empRecords: filteredRecords, option: sortOption });
@@ -184,45 +218,46 @@ const DetailedRecords = () => {
   const formatMinutes = (minutes: number) => {
     return ":" + minutes.toString().padStart(2, "0");
   };
-  console.log(formatMinutes(2));
 
-  const csvRecords = sortedRecords.map((record) => {
-    return {
-      ID: record.id,
-      order: record.incremental,
-      StartTime: record.startTime
-        ? record.startTime
+  const csvRecords = sortedOnly
+    ? sortedOnly.map((record) => {
+        return {
+          ID: record.id,
+          order: record.incremental,
+          StartTime: record.startTime
+            ? record.startTime
+                .toISOString()
+                .replace("T", " ")
+                .replace("Z", "")
+                .replace(/\.[0-9]{3}/, "")
+            : "",
+          EndTime: record.endTime
             .toISOString()
             .replace("T", " ")
             .replace("Z", "")
-            .replace(/\.[0-9]{3}/, "")
-        : "",
-      EndTime: record.endTime
-        .toISOString()
-        .replace("T", " ")
-        .replace("Z", "")
-        .replace(/\.[0-9]{3}/, ""),
-      Email: record.employee.EmployeeInfo.email,
-      Employee: record.employee.name,
-      Work_Type:
-        PROJECT_MAPPER[record.project] !== "Non-Project"
-          ? "Project"
-          : "Non-Project",
-      // Department: DEPARTMENT_MAPPER[record.employee.department],
-      Project: PROJECT_MAPPER[record.project],
-      Activity: ACTIVITY_MAPPER[record.activity],
-      Hours: Math.floor(record.hours),
-      // Pad the minutes to show as .00
-      Minutes: formatMinutes(
-        Math.floor((record.hours - Math.floor(record.hours)) * 60),
-      ),
-      Task_Owner:
-        PROJECT_MAPPER[record.project] === "Non-Project"
-          ? record.employee.name
-          : "",
-      Description: record.details,
-    };
-  });
+            .replace(/\.[0-9]{3}/, ""),
+          Email: record.employee.EmployeeInfo.email,
+          Employee: record.employee.name,
+          Work_Type:
+            PROJECT_MAPPER[record.project] !== "Non-Project"
+              ? "Project"
+              : "Non-Project",
+          // Department: DEPARTMENT_MAPPER[record.employee.department],
+          Project: PROJECT_MAPPER[record.project],
+          Activity: ACTIVITY_MAPPER[record.activity],
+          Hours: Math.floor(record.hours),
+          // Pad the minutes to show as .00
+          Minutes: formatMinutes(
+            Math.floor((record.hours - Math.floor(record.hours)) * 60),
+          ),
+          Task_Owner:
+            PROJECT_MAPPER[record.project] === "Non-Project"
+              ? record.employee.name
+              : "",
+          Description: record.details,
+        };
+      })
+    : [];
 
   const csv = generateCsv(csvConfig)(csvRecords);
 
