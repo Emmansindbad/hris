@@ -18,11 +18,19 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { MONTHS, MONTHS_NUM_MAPPER } from "@/validators/option-validator";
 import { Check, ChevronsUpDown } from "lucide-react";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 const PaySlip = () => {
   const [editMode, setEditMode] = useState(false);
   const [currYear, setCurrYear] = useState(new Date().getFullYear());
   const [currMonth, setCurrMonth] = useState(new Date().getMonth());
+  const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    router.replace(`${pathname}?tab=payslip`);
+  }, [pathname]);
+
   return (
     <div className="">
       <div className="flex flex-col md:flex-row lg:flex-row gap-1.5 justify-center items-start my-6">
