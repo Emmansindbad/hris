@@ -29,15 +29,22 @@ import {
 } from "@/validators/option-validator";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, ChevronsUpDown } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { addRecord } from "./actions";
 import { useMutation } from "@tanstack/react-query";
 import { RecordSchema } from "./record";
+import { useEffect } from "react";
 
 const TimeSheetForm = () => {
+  const pathname = usePathname();
   const router = useRouter();
+
+  useEffect(() => {
+    router.replace(pathname + "?tab=form");
+  }, []);
+
   const form = useForm<z.infer<typeof RecordSchema>>({
     resolver: zodResolver(RecordSchema),
     defaultValues: {

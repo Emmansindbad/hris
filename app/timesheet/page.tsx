@@ -7,7 +7,6 @@ import Error from "./error";
 
 const Page = () => {
   const user = useAuthStore((state) => state.user);
-  console.log(user);
   if (!user) {
     return <Error />;
   }

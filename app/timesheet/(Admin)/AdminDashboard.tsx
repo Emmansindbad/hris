@@ -1,6 +1,4 @@
 "use client";
-import { Employee, EmployeeInfo, TimeRecord } from "@prisma/client";
-
 import * as React from "react";
 import { Loader2, TrendingUp } from "lucide-react";
 import { Label, Pie, PieChart } from "recharts";
@@ -23,6 +21,8 @@ import { ACTIVITY, PROJECT } from "@/validators/option-validator";
 import { ACTIVITY_CHART, PROJECT_CHART } from "@/validators/chart-options";
 import { useQueries } from "@tanstack/react-query";
 import { getRecordsByActivity, getRecordsByProject } from "../actions";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 type GroupByProject = {
   project: string;
@@ -49,7 +49,12 @@ const activityChartConfig = {
 } satisfies ChartConfig;
 
 const Dashboard = () => {
-  // get the total hours worked by project
+  const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    router.replace(pathname + "?tab=dashboard");
+  }, [pathname]);
 
   const results = useQueries({
     queries: [
@@ -68,19 +73,7 @@ const Dashboard = () => {
   const activityGroups = results[1].data as GroupByActivity[];
   const loading = results.some((result) => result.isLoading);
   const error = results.some((result) => result.isError);
-  // const chartProjects = [
-  //   ...PROJECT.options.map((project) => {
-  //     return {
-  //       project: project.label,
-  //       hours:
-  //         (projectGroups &&
-  //           projectGroups.find((record) => record.project === project.value)
-  //             ?._sum.hours) ||
-  //         0,
-  //       fill: `var(--color-${project.value})`,
-  //     };
-  //   }),
-  // ];
+
   const chartProjects = React.useMemo(() => {
     return PROJECT.options.map((project) => {
       return {
@@ -99,19 +92,6 @@ const Dashboard = () => {
     return chartProjects.reduce((acc, curr) => acc + curr.hours, 0);
   }, [chartProjects]);
 
-  // const chartActivity = [
-  //   ...ACTIVITY.options.map((activity) => {
-  //     return {
-  //       activity: activity.label,
-  //       hours:
-  //         (activityGroups &&
-  //           activityGroups.find((record) => record.activity === activity.value)
-  //             ?._sum.hours) ||
-  //         0,
-  //       fill: `var(--color-${activity.value})`,
-  //     };
-  //   }),
-  // ];
   const chartActivity = React.useMemo(() => {
     return ACTIVITY.options.map((activity) => {
       return {
@@ -125,6 +105,7 @@ const Dashboard = () => {
       };
     });
   }, [activityGroups]);
+
   const activityHours = React.useMemo(() => {
     return chartActivity.reduce((acc, curr) => acc + curr.hours, 0);
   }, [chartActivity]);
@@ -137,6 +118,7 @@ const Dashboard = () => {
       </div>
     );
   }
+
   if (error) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">

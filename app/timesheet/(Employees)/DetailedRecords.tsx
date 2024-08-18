@@ -1,8 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
 import {
-  DEPARTMENT,
-  DEPARTMENT_MAPPER,
   PROJECT_MAPPER,
   ACTIVITY_MAPPER,
   SORT_DATES,
@@ -13,7 +11,6 @@ import {
   Employee,
   EmployeeInfo,
   TimeRecord,
-  Department,
   ProjectsAbbr,
   Activity,
 } from "@prisma/client";
@@ -28,27 +25,40 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import DetailedRecordsTable from "./DetailedRecordsTable";
+import { useQuery } from "@tanstack/react-query";
+import { getEmpRecords } from "../actions";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 type EmployeeRecord = TimeRecord & {
   employee: Employee & { EmployeeInfo: EmployeeInfo };
 };
 
-type SimplifiedEmployee = {
-  id: string;
-  name: string;
-};
+const DetailedRecords = () => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
-const DetailedRecords = ({ records }: { records: EmployeeRecord[] }) => {
-  const [sortOption, setSortOption] = useState(SORT_DATES.options[1]);
-  const [selectedDept, setSelectedDept] = useState<Department | null>(null);
-  const [selectedEmployee, setSelectedEmployee] = useState<{
-    id: string;
-    name: string;
-  } | null>(null);
+  const {
+    data: records,
+    isLoading: recordsLoading,
+    isError: recordsError,
+  } = useQuery({
+    queryKey: ["records"],
+    queryFn: async () =>
+      getEmpRecords({
+        employeeId: "clzhawwl70001yjlfiha5y2ph",
+      }) as Promise<EmployeeRecord[]>,
+  });
+
+  const [sortOption, setSortOption] = useState(
+    SORT_DATES.options.find(
+      (option) => option.value === searchParams.get("sort"),
+    ) || SORT_DATES.options[1],
+  );
   const [selectedProject, setSelectedProject] = useState<ProjectsAbbr | null>(
-    null,
+    (searchParams.get("project") as ProjectsAbbr) || null,
   );
   const [selectedActivity, setSelectedActivity] = useState<Activity | null>(
-    null,
+    (searchParams.get("activity") as Activity) || null,
   );
   const [filteredRecords, setFilteredRecords] = useState<
     EmployeeRecord[] | undefined
@@ -75,71 +85,52 @@ const DetailedRecords = ({ records }: { records: EmployeeRecord[] }) => {
     }
     return sorted;
   };
-  const employees = useMemo(() => {
-    const emps = new Map<string, SimplifiedEmployee>();
-    records.forEach((record) => {
-      const employee: SimplifiedEmployee = {
-        id: record.employee.id,
-        name: record.employee.name,
-      };
-      emps.set(employee.id, employee);
-    });
-    return Array.from(emps.values());
-  }, [records]);
-
-  const filterByDept = (selectedDept: Department | null) => {
-    setSelectedDept(selectedDept);
-    if (!selectedDept) {
-      setFilteredRecords((_) => filteredRecords);
-      return;
-    }
-
-    const filtered = filteredRecords!.filter(
-      (emp) => emp.employee.department === selectedDept,
-    );
-    setFilteredRecords((prev) => filtered);
-  };
 
   useEffect(() => {
     let filtered = records;
+    const queries: { [key: string]: string } = {};
+    queries["tab"] = "detailed-records";
+    queries["sort"] = sortOption.value;
 
-    if (selectedDept) {
-      filtered = filtered!.filter(
-        (emp) => emp.employee.department === selectedDept,
-      );
-    }
-    if (selectedEmployee) {
-      filtered = filtered!.filter(
-        (emp) => emp.employee.id === selectedEmployee.id,
-      );
-    }
     if (selectedProject) {
-      console.log(selectedProject);
       filtered = filtered!.filter((emp) => emp.project === selectedProject);
+      queries["project"] = selectedProject;
     }
     if (selectedActivity) {
       filtered = filtered!.filter((emp) => emp.activity === selectedActivity);
+      queries["activity"] = selectedActivity;
     }
+    const query = new URLSearchParams(queries).toString();
+    router.replace(pathname + "?" + query);
 
     setFilteredRecords((prev) => filtered);
-  }, [
-    selectedDept,
-    sortOption,
-    records,
-    selectedEmployee,
-    selectedProject,
-    selectedActivity,
-  ]);
+  }, [sortOption, records, selectedProject, selectedActivity]);
 
   const sortedRecords = useMemo(() => {
     return sortEmployees({ empRecords: filteredRecords, option: sortOption });
   }, [filteredRecords, sortOption]);
+  if (recordsLoading) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
+        <p className="text-black/80 text-2xl">Loading Employees Data</p>
+      </div>
+    );
+  }
 
   if (!sortedRecords) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
         <p className="text-black/80 text-2xl">Loading Employees Data</p>
+      </div>
+    );
+  }
+
+  if (recordsError) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+        <p className="text-black/80 text-2xl">Error Loading Data</p>
       </div>
     );
   }

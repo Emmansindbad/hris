@@ -1,20 +1,11 @@
 "use client";
 import { cn } from "@/lib/utils";
 import {
-  DEPARTMENT,
-  DEPARTMENT_MAPPER,
   SORT_DATES,
-  EMPLOYEE_STATUS,
-  EMPLOYEE_STATUS_MAPPER,
   TIME_CATEGORIES,
   TIME_CATEGORIES_MAPPER,
 } from "@/validators/option-validator";
-import {
-  Employee,
-  EmployeeInfo,
-  Department,
-  EmployeeStatus,
-} from "@prisma/client";
+import { Employee, EmployeeInfo, EmployeeStatus } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { ChevronsUpDown, Check, Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -26,6 +17,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import RecordsTable from "./RecordsTable";
+import { useQuery } from "@tanstack/react-query";
+import { getRecordsEmployeeGroupByDate } from "../actions";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 type GroupByEmployee = {
   id: string;
@@ -34,26 +28,34 @@ type GroupByEmployee = {
   date: Date;
 };
 
-type SimplifiedEmployee = {
-  id: string;
-  name: string;
-};
-
 type TimeCategories = "satisfactory" | "unsatisfactory" | "excellent";
-const x = Object.keys(TIME_CATEGORIES_MAPPER).map((key) => key);
 
-const RecordsPage = ({ records }: { records: GroupByEmployee[] }) => {
-  const [sortOption, setSortOption] = useState(SORT_DATES.options[1]);
-  const [selectedDept, setSelectedDept] = useState<Department | null>(null);
-  const [selectedStatus, setSelectedStatus] = useState<EmployeeStatus | null>(
-    null,
+const RecordsPage = () => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const {
+    data: records,
+    isLoading: recordsByEmployeeLoading,
+    isError: recordsByEmployeeError,
+  } = useQuery({
+    queryKey: ["recordsByEmployee"],
+    queryFn: async () =>
+      getRecordsEmployeeGroupByDate({
+        employeeId: "clzhawwl70001yjlfiha5y2ph",
+      }) as Promise<GroupByEmployee[]>,
+  });
+
+  const [sortOption, setSortOption] = useState(
+    SORT_DATES.options.find(
+      (option) => option.value === searchParams.get("sort"),
+    ) || SORT_DATES.options[1],
   );
   const [selectedTimeStatus, setSelectedTimeStatus] =
-    useState<TimeCategories | null>(null);
-  const [selectedEmployee, setSelectedEmployee] = useState<{
-    id: string;
-    name: string;
-  } | null>(null);
+    useState<TimeCategories | null>(
+      (searchParams.get("time_status") as TimeCategories) || null,
+    );
   const [filteredRecords, setFilteredRecords] = useState<
     GroupByEmployee[] | undefined
   >(records);
@@ -79,50 +81,15 @@ const RecordsPage = ({ records }: { records: GroupByEmployee[] }) => {
     }
     return sorted;
   };
-  const employees = useMemo(() => {
-    const emps = new Map<string, SimplifiedEmployee>();
-    records.forEach((record) => {
-      const employee: SimplifiedEmployee = {
-        id: record.employee.id,
-        name: record.employee.name,
-      };
-      emps.set(employee.id, employee);
-    });
-    return Array.from(emps.values());
-  }, [records]);
-
-  const filterByDept = (selectedDept: Department | null) => {
-    setSelectedDept(selectedDept);
-    if (!selectedDept) {
-      setFilteredRecords((_) => filteredRecords);
-      return;
-    }
-
-    const filtered = filteredRecords!.filter(
-      (emp) => emp.employee.department === selectedDept,
-    );
-    setFilteredRecords((prev) => filtered);
-  };
 
   useEffect(() => {
     let filtered = records;
+    const queryParams: { [key: string]: string } = {};
+    queryParams["tab"] = "record-view";
+    queryParams["sort"] = sortOption.value;
 
-    if (selectedDept) {
-      filtered = filtered!.filter(
-        (emp) => emp.employee.department === selectedDept,
-      );
-    }
-    if (selectedEmployee) {
-      filtered = filtered!.filter(
-        (emp) => emp.employee.id === selectedEmployee.id,
-      );
-    }
-    if (selectedStatus) {
-      filtered = filtered!.filter(
-        (emp) => emp.employee.status === selectedStatus,
-      );
-    }
     if (selectedTimeStatus) {
+      queryParams["time_status"] = selectedTimeStatus;
       switch (selectedTimeStatus) {
         case "satisfactory":
           filtered = filtered!.filter(
@@ -151,25 +118,38 @@ const RecordsPage = ({ records }: { records: GroupByEmployee[] }) => {
       }
     }
 
+    const queries = new URLSearchParams(queryParams);
+    router.replace(pathname + "?" + queries.toString());
+
     setFilteredRecords((prev) => filtered);
-  }, [
-    selectedDept,
-    sortOption,
-    records,
-    selectedEmployee,
-    selectedStatus,
-    selectedTimeStatus,
-  ]);
+  }, [sortOption, records, selectedTimeStatus]);
 
   const sortedRecords = useMemo(() => {
     return sortEmployees({ empRecords: filteredRecords, option: sortOption });
   }, [filteredRecords, sortOption]);
+
+  if (recordsByEmployeeLoading) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
+        <p className="text-black/80 text-2xl">Loading Employees Data</p>
+      </div>
+    );
+  }
 
   if (!filteredRecords) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
         <p className="text-black/80 text-2xl">Loading Employees Data</p>
+      </div>
+    );
+  }
+
+  if (recordsByEmployeeError) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+        <p className="text-black/80 text-2xl">Error Loading Data</p>
       </div>
     );
   }

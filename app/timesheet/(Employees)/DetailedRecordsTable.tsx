@@ -30,7 +30,7 @@ const DetailedRecordsTable = ({ records }: { records: EmployeeRecord[] }) => {
     <Table className="font-semibold">
       <TableHeader>
         <TableRow className="font-semibold">
-          <TableHead className="w-36">Date</TableHead>
+          <TableHead className="w-64">Date</TableHead>
           <TableHead className="w-64">Working Hours</TableHead>
           <TableHead className="w-64">Project</TableHead>
           <TableHead className="w-48">Activity</TableHead>
@@ -44,34 +44,8 @@ const DetailedRecordsTable = ({ records }: { records: EmployeeRecord[] }) => {
               <TableCell className="w-36">
                 {record.date.toString().substring(0, 15)}
               </TableCell>
-              <TableCell className="text-center w-64 my-2">
-                <div className="w-full bg-gray-200 rounded-full h-5 flex flex-col gap-2">
-                  <div
-                    className={cn(
-                      "relative flex flex-row-reverse h-5 rounded-full",
-                      {
-                        "bg-green-500 text-white":
-                          record.hours >= 8 ||
-                          (record.hours >= 4 &&
-                            record.employee.status === EmployeeStatus.parttime),
-                        "bg-yellow-400 text-black":
-                          record.hours >= 4 &&
-                          record.hours < 8 &&
-                          record.employee.status === EmployeeStatus.fulltime,
-                        "bg-red-500 text-white":
-                          record.hours < 4 &&
-                          record.employee.status === EmployeeStatus.fulltime,
-                      },
-                    )}
-                    style={{
-                      width: `${(record.hours / (record.employee.status === EmployeeStatus.parttime ? 4 : 8)) * 100 <= 100 ? (record.hours / (record.employee.status === EmployeeStatus.parttime ? 4 : 8)) * 100 : 100}%`,
-                    }}
-                  >
-                    <p className="text-end mr-2">
-                      {record.hours.toFixed(1)} hr
-                    </p>
-                  </div>
-                </div>
+              <TableCell className="w-64">
+                {record.hours.toFixed(1)} hr
               </TableCell>
               <TableCell className="w-64">
                 {PROJECT_MAPPER[record.project]}
