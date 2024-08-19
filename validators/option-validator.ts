@@ -408,3 +408,20 @@ export const NUM_MONTHS_MAPPER = {
   "11": "nov",
   "12": "dec",
 };
+
+export const PROJECT_STATUS = {
+  name: "status",
+  options: [
+    { value: "initiation", label: "Initiation" },
+    { value: "progress", label: "In-Progress" },
+    { value: "inactive", label: "Inactive" },
+    { value: "completed", label: "Completed" },
+  ],
+};
+
+export const PROJECT_STATUS_MAPPER = {
+  initiation: "Initiation",
+  progress: "In-Progress",
+  inactive: "Inactive",
+  completed: "Completed",
+} as const;

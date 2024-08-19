@@ -10,7 +10,6 @@ export const addRecord = async ({
   record: z.infer<typeof RecordSchema>;
 }) => {
   const res = db.timeRecord.create({
-    // add three hours to the start time and end time
     data: {
       employeeId: record.employeeId,
       project: record.project,
@@ -140,7 +139,6 @@ export const getRecordsByActivity = async () => {
       hours: true,
     },
   });
-  console.log(res);
   return res;
 };
 

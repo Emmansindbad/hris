@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/chart";
 import { ACTIVITY, PROJECT } from "@/validators/option-validator";
 import { ACTIVITY_CHART, PROJECT_CHART } from "@/validators/chart-options";
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { getRecordsByActivity, getRecordsByProject } from "../actions";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -59,13 +59,12 @@ const Dashboard = () => {
   const results = useQueries({
     queries: [
       {
-        queryKey: ["recordsByProject"],
-        queryFn: async () => getRecordsByProject() as Promise<GroupByProject[]>,
+        queryKey: ["recordsByProjectAdmin"],
+        queryFn: async () => getRecordsByProject(),
       },
       {
-        queryKey: ["recordsByActivity"],
-        queryFn: async () =>
-          getRecordsByActivity() as Promise<GroupByActivity[]>,
+        queryKey: ["recordsByActivityAdmin"],
+        queryFn: async () => getRecordsByActivity(),
       },
     ],
   });

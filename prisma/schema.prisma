@@ -116,6 +116,13 @@ enum EmployeeStatus {
     intern
 }
 
+enum ProjectStatus {
+    initiation
+    progress
+    inactive
+    completed
+}
+
 model Employee {
     id               String             @id @default(cuid())
     hiredDate        DateTime
@@ -132,11 +139,12 @@ model Employee {
 }
 
 model Project {
-    id          String    @id @default(cuid())
+    id          String        @id @default(cuid())
     name        String
     description String
     startDate   DateTime
     endDate     DateTime?
+    status      ProjectStatus
 }
 
 model TimeRecord {

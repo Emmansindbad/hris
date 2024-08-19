@@ -153,6 +153,17 @@ const Navbar = () => {
           >
             Compliance & Reporting
           </Link>
+          {user.isAdmin && (
+            <Link
+              href="/projects"
+              className={buttonVariants({
+                className: "text-lg font-semibold",
+                variant: "ghost",
+              })}
+            >
+              Projects
+            </Link>
+          )}
           <Link
             href="/"
             onClick={() => {
