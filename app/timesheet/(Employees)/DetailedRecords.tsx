@@ -11,8 +11,8 @@ import {
   Employee,
   EmployeeInfo,
   TimeRecord,
-  ProjectsAbbr,
   Activity,
+  Project,
 } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { ChevronsUpDown, Check, Loader2 } from "lucide-react";
@@ -25,9 +25,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import DetailedRecordsTable from "./DetailedRecordsTable";
-import { useQuery } from "@tanstack/react-query";
-import { getEmpRecords } from "../actions";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import { getEmpRecords, getProjects } from "../actions";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { ScrollArea } from "@/components/ui/scroll-area";
 type EmployeeRecord = TimeRecord & {
   employee: Employee & { EmployeeInfo: EmployeeInfo };
 };
@@ -37,32 +38,46 @@ const DetailedRecords = () => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const {
-    data: records,
-    isLoading: recordsLoading,
-    isError: recordsError,
-  } = useQuery({
-    queryKey: ["records"],
-    queryFn: async () =>
-      getEmpRecords({
-        employeeId: "clzhawwl70001yjlfiha5y2ph",
-      }) as Promise<EmployeeRecord[]>,
+  useEffect(() => {
+    const initialParams = new URLSearchParams(searchParams.toString());
+    if (
+      !initialParams.has("tab") ||
+      initialParams.get("tab") !== "detailed-records"
+    ) {
+      initialParams.delete("tab");
+      initialParams.delete("sort");
+      initialParams.delete("emp");
+      initialParams.delete("dept");
+      initialParams.delete("proj");
+      initialParams.delete("act");
+      initialParams.set("tab", "detailed-records");
+    }
+    if (!initialParams.has("sort")) {
+      initialParams.set("sort", "descending");
+    }
+    router.replace(pathname + "?" + initialParams.toString());
+  }, []);
+
+  const queries = useQueries({
+    queries: [
+      {
+        queryKey: ["records"],
+        queryFn: async () =>
+          getEmpRecords({
+            employeeId: "clzhawwl70001yjlfiha5y2ph",
+          }) as Promise<EmployeeRecord[]>,
+      },
+      {
+        queryKey: ["projects-all"],
+        queryFn: async () => getProjects() as Promise<Project[]>,
+      },
+    ],
   });
 
-  const [sortOption, setSortOption] = useState(
-    SORT_DATES.options.find(
-      (option) => option.value === searchParams.get("sort"),
-    ) || SORT_DATES.options[1],
-  );
-  const [selectedProject, setSelectedProject] = useState<ProjectsAbbr | null>(
-    (searchParams.get("project") as ProjectsAbbr) || null,
-  );
-  const [selectedActivity, setSelectedActivity] = useState<Activity | null>(
-    (searchParams.get("activity") as Activity) || null,
-  );
-  const [filteredRecords, setFilteredRecords] = useState<
-    EmployeeRecord[] | undefined
-  >(records);
+  const records = queries[0].data;
+  const projects = queries[1].data;
+  const loading = queries.some((query) => query.isLoading);
+  const error = queries.some((query) => query.isError);
 
   const sortEmployees = ({
     empRecords,
@@ -71,7 +86,6 @@ const DetailedRecords = () => {
     empRecords: EmployeeRecord[] | undefined;
     option: { label: string; value: string };
   }) => {
-    setSortOption(option);
     if (!empRecords) return;
     let sorted = empRecords;
     if (!sorted) return;
@@ -86,30 +100,41 @@ const DetailedRecords = () => {
     return sorted;
   };
 
-  useEffect(() => {
-    let filtered = records;
-    const queries: { [key: string]: string } = {};
-    queries["tab"] = "detailed-records";
-    queries["sort"] = sortOption.value;
-
-    if (selectedProject) {
-      filtered = filtered!.filter((emp) => emp.project === selectedProject);
-      queries["project"] = selectedProject;
+  const updateSearchParams = (key: string, value: string | null) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (value) {
+      newParams.set(key, value);
+    } else {
+      newParams.delete(key);
     }
-    if (selectedActivity) {
-      filtered = filtered!.filter((emp) => emp.activity === selectedActivity);
-      queries["activity"] = selectedActivity;
+    router.replace(pathname + "?" + newParams.toString());
+  };
+
+  const filterRecords = () => {
+    let filteredRecords = records;
+    if (!filteredRecords) return [];
+    if (searchParams.get("proj")) {
+      filteredRecords = filteredRecords.filter(
+        (record) => record.projectId === searchParams.get("proj"),
+      );
     }
-    const query = new URLSearchParams(queries).toString();
-    router.replace(pathname + "?" + query);
+    if (searchParams.get("act")) {
+      filteredRecords = filteredRecords.filter(
+        (record) => record.activity === searchParams.get("act"),
+      );
+    }
+    if (searchParams.get("sort")) {
+      filteredRecords = sortEmployees({
+        empRecords: filteredRecords,
+        option: SORT_DATES.options.find(
+          (option) => option.value === searchParams.get("sort"),
+        )!,
+      });
+    }
+    return filteredRecords;
+  };
 
-    setFilteredRecords((prev) => filtered);
-  }, [sortOption, records, selectedProject, selectedActivity]);
-
-  const sortedRecords = useMemo(() => {
-    return sortEmployees({ empRecords: filteredRecords, option: sortOption });
-  }, [filteredRecords, sortOption]);
-  if (recordsLoading) {
+  if (loading) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
@@ -118,19 +143,18 @@ const DetailedRecords = () => {
     );
   }
 
-  if (!sortedRecords) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
-        <p className="text-black/80 text-2xl">Loading Employees Data</p>
-      </div>
-    );
-  }
-
-  if (recordsError) {
+  if (error) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <p className="text-black/80 text-2xl">Error Loading Data</p>
+      </div>
+    );
+  }
+
+  if (!records) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+        <p className="text-black/80 text-2xl">No Data Found</p>
       </div>
     );
   }
@@ -146,7 +170,9 @@ const DetailedRecords = () => {
                 role="combobox"
                 className="w-full justify-between"
               >
-                {sortOption.label}
+                {[null, "descending"].includes(searchParams.get("sort"))
+                  ? "Descending"
+                  : "Ascending"}
                 <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
               </Button>
             </DropdownMenuTrigger>
@@ -157,17 +183,17 @@ const DetailedRecords = () => {
                   className={cn(
                     "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100 justify-start",
                     {
-                      "bg-zinc-100": sortOption.label === option.label,
+                      "bg-zinc-100": option.value === searchParams.get("sort"),
                     },
                   )}
                   onClick={() => {
-                    sortEmployees({ empRecords: filteredRecords!, option });
+                    updateSearchParams("sort", option.value);
                   }}
                 >
                   <Check
                     className={cn(
                       "mr-2 h-4 w-4",
-                      sortOption.label === option.label
+                      option.value === searchParams.get("sort")
                         ? "opacity-100"
                         : "opacity-0",
                     )}
@@ -186,59 +212,64 @@ const DetailedRecords = () => {
                 role="combobox"
                 className="w-full justify-between"
               >
-                {selectedProject
-                  ? PROJECT_MAPPER[selectedProject]
+                {searchParams.get("proj")
+                  ? projects!
+                      .find(
+                        (project) => project.id === searchParams.get("proj"),
+                      )
+                      ?.name.substring(0, 25) + "..."
                   : "All Projects"}
                 <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem
-                key={"all"}
-                className={cn(
-                  "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
-                  {
-                    "bg-zinc-100": !selectedProject,
-                  },
-                )}
-                onClick={() => {
-                  setSelectedProject(null);
-                }}
-              >
-                <Check
-                  className={cn(
-                    "mr-2 h-4 w-4",
-                    !selectedProject ? "opacity-100" : "opacity-0",
-                  )}
-                />
-                All Projects
-              </DropdownMenuItem>
-
-              {PROJECT.options.map((project) => (
+              <ScrollArea className="w-[200px] h-[180px]">
                 <DropdownMenuItem
-                  key={project.value}
+                  key={"all"}
                   className={cn(
-                    "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100 justify-start",
+                    "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
                     {
-                      "bg-zinc-100":
-                        selectedProject && selectedProject === project.value,
+                      "bg-zinc-100": !searchParams.get("proj"),
                     },
                   )}
                   onClick={() => {
-                    setSelectedProject(project.value as ProjectsAbbr);
+                    updateSearchParams("proj", null);
                   }}
                 >
                   <Check
                     className={cn(
                       "mr-2 h-4 w-4",
-                      selectedProject && selectedProject === project.value
-                        ? "opacity-100"
-                        : "opacity-0",
+                      !searchParams.get("proj") ? "opacity-100" : "opacity-0",
                     )}
                   />
-                  {PROJECT_MAPPER[project.value as ProjectsAbbr]}
+                  All Projects
                 </DropdownMenuItem>
-              ))}
+
+                {projects!.map((project) => (
+                  <DropdownMenuItem
+                    key={project.id}
+                    className={cn(
+                      "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100 justify-start",
+                      {
+                        "bg-zinc-100": project.id === searchParams.get("proj"),
+                      },
+                    )}
+                    onClick={() => {
+                      updateSearchParams("proj", project.id);
+                    }}
+                  >
+                    <Check
+                      className={cn(
+                        "mr-2 h-4 w-4",
+                        searchParams.get("proj") === project.id
+                          ? "opacity-100"
+                          : "opacity-0",
+                      )}
+                    />
+                    {project.name}
+                  </DropdownMenuItem>
+                ))}
+              </ScrollArea>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -250,8 +281,8 @@ const DetailedRecords = () => {
                 role="combobox"
                 className="w-full justify-between"
               >
-                {selectedActivity
-                  ? ACTIVITY_MAPPER[selectedActivity]
+                {searchParams.get("act")
+                  ? ACTIVITY_MAPPER[searchParams.get("act") as Activity]
                   : "All Activities"}
                 <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
               </Button>
@@ -262,40 +293,38 @@ const DetailedRecords = () => {
                 className={cn(
                   "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
                   {
-                    "bg-zinc-100": !selectedActivity,
+                    "bg-zinc-100": !searchParams.get("act"),
                   },
                 )}
                 onClick={() => {
-                  setSelectedActivity(null);
+                  updateSearchParams("act", null);
                 }}
               >
                 <Check
                   className={cn(
                     "mr-2 h-4 w-4",
-                    !selectedActivity ? "opacity-100" : "opacity-0",
+                    !searchParams.get("act") ? "opacity-100" : "opacity-0",
                   )}
                 />
                 All Activities
               </DropdownMenuItem>
-
               {ACTIVITY.options.map((activity) => (
                 <DropdownMenuItem
                   key={activity.value}
                   className={cn(
                     "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100 justify-start",
                     {
-                      "bg-zinc-100":
-                        selectedActivity && selectedActivity === activity.value,
+                      "bg-zinc-100": searchParams.get("act") === activity.value,
                     },
                   )}
                   onClick={() => {
-                    setSelectedActivity(activity.value as Activity);
+                    updateSearchParams("act", activity.value);
                   }}
                 >
                   <Check
                     className={cn(
                       "mr-2 h-4 w-4",
-                      selectedActivity && selectedActivity === activity.value
+                      searchParams.get("act") === activity.value
                         ? "opacity-100"
                         : "opacity-0",
                     )}
@@ -307,7 +336,7 @@ const DetailedRecords = () => {
           </DropdownMenu>
         </div>
       </div>
-      <DetailedRecordsTable records={sortedRecords} />
+      <DetailedRecordsTable records={filterRecords()} projects={projects!} />
     </MaxWidthWrapper>
   );
 };

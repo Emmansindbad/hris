@@ -2,6 +2,7 @@ import {
   Employee,
   EmployeeInfo,
   EmployeeStatus,
+  Project,
   TimeRecord,
 } from "@prisma/client";
 
@@ -25,7 +26,20 @@ import {
 type EmployeeRecord = TimeRecord & {
   employee: Employee & { EmployeeInfo: EmployeeInfo };
 };
-const DetailedRecordsTable = ({ records }: { records: EmployeeRecord[] }) => {
+const DetailedRecordsTable = ({
+  records,
+  projects,
+}: {
+  records: EmployeeRecord[] | undefined;
+  projects: Project[];
+}) => {
+  if (!records) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+        <p className="text-black/80 text-2xl">No Data Found</p>
+      </div>
+    );
+  }
   return (
     <Table className="font-semibold">
       <TableHeader>
@@ -48,7 +62,7 @@ const DetailedRecordsTable = ({ records }: { records: EmployeeRecord[] }) => {
                 {record.hours.toFixed(1)} hr
               </TableCell>
               <TableCell className="w-64">
-                {PROJECT_MAPPER[record.project]}
+                {projects.find((p) => p.id === record.projectId)?.name}
               </TableCell>
               <TableCell className="w-48">
                 {ACTIVITY_MAPPER[record.activity]}
