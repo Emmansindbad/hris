@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { Activity, ProjectsAbbr } from "@prisma/client";
+import { Activity } from "@prisma/client";
 
 const RecordSchema = z.object({
-  project: z.nativeEnum(ProjectsAbbr),
+  project: z.string(),
   activity: z.nativeEnum(Activity),
   details: z
     .string()
@@ -24,7 +24,7 @@ const RecordSchema = z.object({
 });
 
 const AppliedRecord = z.object({
-  project: z.nativeEnum(ProjectsAbbr),
+  project: z.string(),
   activity: z.nativeEnum(Activity),
   details: z
     .string()

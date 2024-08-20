@@ -145,20 +145,22 @@ model Project {
     startDate   DateTime
     endDate     DateTime?
     status      ProjectStatus
+    timeRecords TimeRecord[]
 }
 
 model TimeRecord {
-    id          String       @id @default(cuid())
-    incremental Int          @default(autoincrement())
-    employee    Employee     @relation(fields: [employeeId], references: [id])
+    id          String    @id @default(cuid())
+    incremental Int       @default(autoincrement())
+    employee    Employee  @relation(fields: [employeeId], references: [id])
     employeeId  String
     date        DateTime
     activity    Activity
-    project     ProjectsAbbr
+    project     Project   @relation(fields: [projectId], references: [id])
+    projectId   String
     hours       Float
     details     String
     startTime   DateTime?
-    endTime     DateTime     @default(now())
+    endTime     DateTime  @default(now())
 }
 
 model PayRoll {

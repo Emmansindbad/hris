@@ -4,6 +4,11 @@ import { db } from "@/db";
 import { z } from "zod";
 import { RecordSchema } from "./record";
 
+export const getProjects = async () => {
+  const res = await db.project.findMany();
+  return res;
+};
+
 export const addRecord = async ({
   record,
 }: {
@@ -12,7 +17,7 @@ export const addRecord = async ({
   const res = db.timeRecord.create({
     data: {
       employeeId: record.employeeId,
-      project: record.project,
+      projectId: record.project,
       activity: record.activity,
       hours: parseInt(record.hours) + parseInt(record.minutes!) / 60,
       date: record.date!,
@@ -43,7 +48,7 @@ export const modifyRecord = async ({
   const res = await db.timeRecord.update({
     where: { id: record.id },
     data: {
-      project: record.project,
+      projectId: record.project,
       activity: record.activity,
       hours: parseInt(record.hours) + parseInt(record.minutes!) / 60,
       date: record.date!,
@@ -124,7 +129,7 @@ export const getRecordsByEmployee = async () => {
 
 export const getRecordsByProject = async () => {
   const res = await db.timeRecord.groupBy({
-    by: ["project"],
+    by: ["projectId"],
     _sum: {
       hours: true,
     },
@@ -200,7 +205,7 @@ export const getRecordsByProjectEmployee = async ({
   employeeId: string;
 }) => {
   const res = await db.timeRecord.groupBy({
-    by: ["project"],
+    by: ["projectId"],
     where: {
       employeeId: employeeId,
     },

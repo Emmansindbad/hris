@@ -49,45 +49,34 @@ const RecordsPage = () => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
+  useEffect(() => {
+    const initialParams = new URLSearchParams(searchParams.toString());
+    if (
+      !initialParams.has("tab") ||
+      initialParams.get("tab") !== "records-view"
+    ) {
+      initialParams.delete("tab");
+      initialParams.delete("sort");
+      initialParams.delete("emp");
+      initialParams.delete("dept");
+      initialParams.delete("proj");
+      initialParams.delete("act");
+      initialParams.set("tab", "records-view");
+    }
+    if (!initialParams.has("sort")) {
+      initialParams.set("sort", "descending");
+    }
+    router.replace(pathname + "?" + initialParams.toString());
+  }, []);
+
   const {
     data: records,
     isLoading: recordsLoading,
     isError: recordsError,
   } = useQuery({
-    queryKey: ["recordsByEmployee"],
+    queryKey: ["recordsByEmployeeXX"],
     queryFn: async () => getRecordsByEmployee() as Promise<GroupByEmployee[]>,
   });
-
-  const [sortOption, setSortOption] = useState(
-    SORT_DATES.options.find(
-      (option) => option.value === searchParams.get("sort"),
-    ) || SORT_DATES.options[1],
-  );
-  const [selectedDept, setSelectedDept] = useState<Department | null>(
-    (searchParams.get("dept") as Department) || null,
-  );
-  const [selectedStatus, setSelectedStatus] = useState<EmployeeStatus | null>(
-    (searchParams.get("emp_status") as EmployeeStatus) || null,
-  );
-  const [selectedTimeStatus, setSelectedTimeStatus] =
-    useState<TimeCategories | null>(
-      searchParams.get("time_status") as TimeCategories,
-    );
-  const [selectedEmployee, setSelectedEmployee] = useState<{
-    id: string;
-    name: string;
-  } | null>(
-    (searchParams.get("emp_id") &&
-      records && {
-        id: searchParams.get("emp_id")!,
-        name: records!.find((emp) => emp.id === searchParams.get("emp_id"))!
-          .employee.name!,
-      }) ||
-      null,
-  );
-  const [filteredRecords, setFilteredRecords] = useState<
-    GroupByEmployee[] | undefined
-  >(records);
 
   const sortEmployees = ({
     empRecords,
@@ -96,7 +85,6 @@ const RecordsPage = () => {
     empRecords: GroupByEmployee[] | undefined;
     option: { label: string; value: string };
   }) => {
-    setSortOption(option);
     if (!empRecords) return;
     let sorted = empRecords;
     if (!sorted) return;
@@ -110,6 +98,7 @@ const RecordsPage = () => {
     }
     return sorted;
   };
+
   const employees = useMemo(() => {
     const emps = new Map<string, SimplifiedEmployee>();
     records &&
@@ -123,93 +112,67 @@ const RecordsPage = () => {
     return Array.from(emps.values());
   }, [records]);
 
-  const filterByDept = (selectedDept: Department | null) => {
-    setSelectedDept(selectedDept);
-    if (!selectedDept) {
-      setFilteredRecords((_) => filteredRecords);
-      return;
+  const filterRecords = () => {
+    let filteredRecords = records;
+    if (!filteredRecords) return [];
+    if (searchParams.get("emp")) {
+      filteredRecords = filteredRecords.filter(
+        (record) => record.employee.id === searchParams.get("emp"),
+      );
+    }
+    if (searchParams.get("dept")) {
+      filteredRecords = filteredRecords.filter(
+        (record) => record.employee.department === searchParams.get("dept"),
+      );
+    }
+    if (searchParams.get("status")) {
+      filteredRecords = filteredRecords.filter(
+        (record) => record.employee.status === searchParams.get("status"),
+      );
+    }
+    if (searchParams.get("time")) {
+      filteredRecords = filteredRecords.filter((record) => {
+        const time = record.hours;
+        switch (searchParams.get("time")) {
+          case "satisfactory":
+            return (
+              (time >= 6 && record.employee.status === "fulltime") ||
+              (time >= 3 && record.employee.status === "parttime")
+            );
+          case "unsatisfactory":
+            return (
+              (time < 6 && record.employee.status === "fulltime") ||
+              (time < 3 && record.employee.status === "parttime")
+            );
+          case "excellent":
+            return (
+              (time >= 8 && record.employee.status === "fulltime") ||
+              (time >= 4 && record.employee.status === "parttime")
+            );
+        }
+      });
     }
 
-    const filtered = filteredRecords!.filter(
-      (emp) => emp.employee.department === selectedDept,
-    );
-    setFilteredRecords((prev) => filtered);
+    if (searchParams.get("sort")) {
+      filteredRecords = sortEmployees({
+        empRecords: filteredRecords,
+        option: SORT_DATES.options.find(
+          (option) => option.value === searchParams.get("sort"),
+        )!,
+      });
+    }
+    return filteredRecords;
   };
 
-  useEffect(() => {
-    let filtered = records;
-    const queryParams: { [key: string]: string } = {};
-    queryParams["tab"] = "records-view";
-
-    if (selectedDept) {
-      filtered = filtered!.filter(
-        (emp) => emp.employee.department === selectedDept,
-      );
-      queryParams["dept"] = selectedDept;
-      console.log(searchParams);
+  const updateSearchParams = (key: string, value: string | null) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (value) {
+      newParams.set(key, value);
+    } else {
+      newParams.delete(key);
     }
-
-    if (selectedEmployee) {
-      filtered = filtered!.filter(
-        (emp) => emp.employee.id === selectedEmployee.id,
-      );
-      queryParams["emp_id"] = selectedEmployee.id;
-    }
-
-    if (selectedStatus) {
-      filtered = filtered!.filter(
-        (emp) => emp.employee.status === selectedStatus,
-      );
-      queryParams["emp_status"] = selectedStatus;
-    }
-
-    if (selectedTimeStatus) {
-      queryParams["time_status"] = selectedTimeStatus;
-      switch (selectedTimeStatus) {
-        case "satisfactory":
-          filtered = filtered!.filter(
-            (emp) =>
-              (emp.hours >= 2 &&
-                emp.employee.status === EmployeeStatus.parttime) ||
-              emp.hours >= 4,
-          );
-          break;
-        case "unsatisfactory":
-          filtered = filtered!.filter(
-            (emp) =>
-              (emp.hours < 2 &&
-                emp.employee.status === EmployeeStatus.parttime) ||
-              emp.hours < 4,
-          );
-          break;
-        case "excellent":
-          filtered = filtered!.filter(
-            (emp) =>
-              (emp.hours >= 4 &&
-                emp.employee.status === EmployeeStatus.parttime) ||
-              emp.hours >= 8,
-          );
-          break;
-      }
-    }
-    queryParams["sort"] = sortOption.value;
-
-    const queries = new URLSearchParams(queryParams).toString();
-    router.replace(pathname + "?" + queries);
-
-    setFilteredRecords((prev) => filtered);
-  }, [
-    selectedDept,
-    sortOption,
-    records,
-    selectedEmployee,
-    selectedStatus,
-    selectedTimeStatus,
-  ]);
-
-  const sortedRecords = useMemo(() => {
-    return sortEmployees({ empRecords: filteredRecords, option: sortOption });
-  }, [filteredRecords, sortOption]);
+    router.replace(pathname + "?" + newParams.toString());
+  };
 
   if (recordsLoading) {
     return (
@@ -220,11 +183,10 @@ const RecordsPage = () => {
     );
   }
 
-  if (!sortedRecords) {
+  if (!records) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
-        <p className="text-black/80 text-2xl">Loading Employees Data</p>
+        <p className="text-black/80 text-2xl">No Data Found</p>
       </div>
     );
   }
@@ -248,7 +210,9 @@ const RecordsPage = () => {
                 role="combobox"
                 className="w-full justify-between"
               >
-                {selectedEmployee ? selectedEmployee.name : "All Employees"}
+                {records.find(
+                  (record) => record.employee.id === searchParams.get("emp"),
+                )?.employee.name || "All Employees"}
                 <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
               </Button>
             </DropdownMenuTrigger>
@@ -258,17 +222,17 @@ const RecordsPage = () => {
                 className={cn(
                   "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
                   {
-                    "bg-zinc-100": !selectedEmployee,
+                    "bg-zinc-100": !searchParams.get("emp"),
                   },
                 )}
                 onClick={() => {
-                  setSelectedEmployee(null);
+                  updateSearchParams("emp", null);
                 }}
               >
                 <Check
                   className={cn(
                     "mr-2 h-4 w-4",
-                    !selectedEmployee ? "opacity-100" : "opacity-0",
+                    !searchParams.get("emp") ? "opacity-100" : "opacity-0",
                   )}
                 />
                 All Employees
@@ -280,19 +244,17 @@ const RecordsPage = () => {
                   className={cn(
                     "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100 justify-start",
                     {
-                      "bg-zinc-100":
-                        selectedEmployee &&
-                        selectedEmployee!.id === employee.id,
+                      "bg-zinc-100": searchParams.get("emp") === employee.id,
                     },
                   )}
                   onClick={() => {
-                    setSelectedEmployee(employee);
+                    updateSearchParams("emp", employee.id);
                   }}
                 >
                   <Check
                     className={cn(
                       "mr-2 h-4 w-4",
-                      selectedEmployee && selectedEmployee!.id === employee.id
+                      searchParams.get("emp") === employee.id
                         ? "opacity-100"
                         : "opacity-0",
                     )}
@@ -311,7 +273,9 @@ const RecordsPage = () => {
                 role="combobox"
                 className="w-full justify-between"
               >
-                {sortOption.label}
+                {[null, "descending"].includes(searchParams.get("sort"))
+                  ? "Descending"
+                  : "Ascending"}
                 <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
               </Button>
             </DropdownMenuTrigger>
@@ -322,17 +286,17 @@ const RecordsPage = () => {
                   className={cn(
                     "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100 justify-start",
                     {
-                      "bg-zinc-100": sortOption.label === option.label,
+                      "bg-zinc-100": searchParams.get("sort") === option.value,
                     },
                   )}
                   onClick={() => {
-                    sortEmployees({ empRecords: filteredRecords!, option });
+                    updateSearchParams("sort", option.value);
                   }}
                 >
                   <Check
                     className={cn(
                       "mr-2 h-4 w-4",
-                      sortOption.label === option.label
+                      searchParams.get("sort") === option.value
                         ? "opacity-100"
                         : "opacity-0",
                     )}
@@ -351,8 +315,8 @@ const RecordsPage = () => {
                 role="combobox"
                 className="w-full justify-between"
               >
-                {selectedDept
-                  ? DEPARTMENT_MAPPER[selectedDept]
+                {searchParams.get("dept")
+                  ? DEPARTMENT_MAPPER[searchParams.get("dept") as Department]
                   : "All Departments"}
                 <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
               </Button>
@@ -363,17 +327,17 @@ const RecordsPage = () => {
                 className={cn(
                   "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
                   {
-                    "bg-zinc-100": !selectedDept,
+                    "bg-zinc-100": !searchParams.get("dept"),
                   },
                 )}
                 onClick={() => {
-                  filterByDept(null);
+                  updateSearchParams("dept", null);
                 }}
               >
                 <Check
                   className={cn(
                     "mr-2 h-4 w-4",
-                    !selectedDept ? "opacity-100" : "opacity-0",
+                    !searchParams.get("dept") ? "opacity-100" : "opacity-0",
                   )}
                 />
                 All Departments
@@ -384,17 +348,18 @@ const RecordsPage = () => {
                   className={cn(
                     "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
                     {
-                      "bg-zinc-100": department.value === selectedDept,
+                      "bg-zinc-100":
+                        department.value === searchParams.get("dept"),
                     },
                   )}
                   onClick={() => {
-                    filterByDept(department.value as Department);
+                    updateSearchParams("dept", department.value);
                   }}
                 >
                   <Check
                     className={cn(
                       "mr-2 h-4 w-4",
-                      department.value === selectedDept
+                      department.value === searchParams.get("dept")
                         ? "opacity-100"
                         : "opacity-0",
                     )}
@@ -413,8 +378,10 @@ const RecordsPage = () => {
                 role="combobox"
                 className="w-full justify-between"
               >
-                {selectedStatus
-                  ? EMPLOYEE_STATUS_MAPPER[selectedStatus]
+                {searchParams.get("status")
+                  ? EMPLOYEE_STATUS_MAPPER[
+                      searchParams.get("status") as EmployeeStatus
+                    ]
                   : "All Statuses"}
                 <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
               </Button>
@@ -425,17 +392,17 @@ const RecordsPage = () => {
                 className={cn(
                   "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
                   {
-                    "bg-zinc-100": !selectedStatus,
+                    "bg-zinc-100": !searchParams.get("status"),
                   },
                 )}
                 onClick={() => {
-                  setSelectedStatus(null);
+                  updateSearchParams("status", null);
                 }}
               >
                 <Check
                   className={cn(
                     "mr-2 h-4 w-4",
-                    !selectedStatus ? "opacity-100" : "opacity-0",
+                    !searchParams.get("status") ? "opacity-100" : "opacity-0",
                   )}
                 />
                 All Statuses
@@ -446,17 +413,18 @@ const RecordsPage = () => {
                   className={cn(
                     "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
                     {
-                      "bg-zinc-100": status.value === selectedStatus,
+                      "bg-zinc-100":
+                        status.value === searchParams.get("status"),
                     },
                   )}
                   onClick={() => {
-                    setSelectedStatus(status.value as EmployeeStatus);
+                    updateSearchParams("status", status.value);
                   }}
                 >
                   <Check
                     className={cn(
                       "mr-2 h-4 w-4",
-                      status.value === selectedStatus
+                      status.value === searchParams.get("status")
                         ? "opacity-100"
                         : "opacity-0",
                     )}
@@ -475,8 +443,10 @@ const RecordsPage = () => {
                 role="combobox"
                 className="w-full justify-between"
               >
-                {selectedTimeStatus
-                  ? TIME_CATEGORIES_MAPPER[selectedTimeStatus]
+                {searchParams.get("time")
+                  ? TIME_CATEGORIES_MAPPER[
+                      searchParams.get("time") as TimeCategories
+                    ]
                   : "All Time Categories"}
                 <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
               </Button>
@@ -487,17 +457,17 @@ const RecordsPage = () => {
                 className={cn(
                   "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
                   {
-                    "bg-zinc-100": !selectedTimeStatus,
+                    "bg-zinc-100": !searchParams.get("time"),
                   },
                 )}
                 onClick={() => {
-                  setSelectedTimeStatus(null);
+                  updateSearchParams("time", null);
                 }}
               >
                 <Check
                   className={cn(
                     "mr-2 h-4 w-4",
-                    !selectedTimeStatus ? "opacity-100" : "opacity-0",
+                    !searchParams.get("time") ? "opacity-100" : "opacity-0",
                   )}
                 />
                 All Time Categories
@@ -508,17 +478,18 @@ const RecordsPage = () => {
                   className={cn(
                     "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
                     {
-                      "bg-zinc-100": category.value === selectedTimeStatus,
+                      "bg-zinc-100":
+                        category.value === searchParams.get("time"),
                     },
                   )}
                   onClick={() => {
-                    setSelectedTimeStatus(category.value as TimeCategories);
+                    updateSearchParams("time", category.value);
                   }}
                 >
                   <Check
                     className={cn(
                       "mr-2 h-4 w-4",
-                      category.value === selectedTimeStatus
+                      category.value === searchParams.get("time")
                         ? "opacity-100"
                         : "opacity-0",
                     )}
@@ -530,7 +501,7 @@ const RecordsPage = () => {
           </DropdownMenu>
         </div>
       </div>
-      <RecordsTable records={sortedRecords} />
+      <RecordsTable records={filterRecords()} />
     </MaxWidthWrapper>
   );
 };
