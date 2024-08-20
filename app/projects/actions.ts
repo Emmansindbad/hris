@@ -3,14 +3,17 @@
 import { db } from "@/db";
 import { Project, ProjectStatus } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { ProjectSchema } from "./project";
+import { z } from "zod";
 
-export const createProject = async ({ project }: { project: Project }) => {
+export const createProject = async (data: z.infer<typeof ProjectSchema>) => {
   const res = await db.project.create({
     data: {
-      name: project.name,
-      startDate: project.startDate,
-      status: project.status,
-      description: project.description,
+      name: data.name,
+      startDate: data.startDate,
+      status: data.status,
+      description: data.description,
+      endDate: data.endDate,
     },
   });
   return res;
