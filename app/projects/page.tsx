@@ -1,7 +1,15 @@
 "use client";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Dialog, DialogTrigger, DialogContent } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogClose,
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,9 +32,10 @@ import {
 } from "@/validators/option-validator";
 import { ProjectStatus } from "@prisma/client";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
-import { getAllProjects, updateProjectStatus } from "./actions";
+import { CalendarIcon, Check, ChevronsUpDown, Loader2 } from "lucide-react";
+import { createProject, getAllProjects, updateProjectStatus } from "./actions";
 import { toast } from "@/components/ui/use-toast";
+import { format } from "date-fns";
 import {
   Popover,
   PopoverContent,
@@ -35,6 +44,21 @@ import {
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { queryClient } from "@/components/Provider";
+import { useForm } from "react-hook-form";
+import { ProjectSchema } from "./project";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Calendar } from "@/components/ui/calendar";
 
 type StatusUpdate = {
   id: string;
@@ -53,13 +77,42 @@ const Page = () => {
 
   const searchParams = useSearchParams();
 
+  const form = useForm<z.infer<typeof ProjectSchema>>({
+    resolver: zodResolver(ProjectSchema),
+    defaultValues: {
+      startDate: new Date(),
+    },
+  });
+
   const {
     data: projects,
     isLoading: isProjectsLoading,
     isError: error,
   } = useQuery({
-    queryKey: ["projects"],
+    queryKey: ["all-projects"],
     queryFn: async () => getAllProjects(),
+  });
+
+  const { mutate: addProject } = useMutation({
+    mutationKey: ["add-project"],
+    mutationFn: async (data: z.infer<typeof ProjectSchema>) =>
+      createProject(data),
+    onSuccess: async (data) => {
+      toast({
+        title: "Project Added Successfully",
+        description: `Project ${data.name} Added Successfully`,
+        className: "bg-green-600 text-white",
+        variant: "default",
+      });
+      queryClient.invalidateQueries({ queryKey: ["all-projects"] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Error while adding record, please try again",
+        variant: "destructive",
+      });
+    },
   });
 
   const { mutate: updateStatus } = useMutation({
@@ -73,7 +126,7 @@ const Page = () => {
         className: "bg-green-600 text-white",
         variant: "default",
       });
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      queryClient.invalidateQueries({ queryKey: ["all-projects"] });
     },
     onError: (error) => {
       toast({
@@ -117,8 +170,18 @@ const Page = () => {
       </div>
     );
   }
-  console.log(newParams);
-  console.log(projects);
+
+  const onSubmit = async (data: z.infer<typeof ProjectSchema>) => {
+    addProject(data);
+  };
+
+  const onInvalid = (errors: any) => {
+    toast({
+      title: "Error",
+      description: "Please fill all the required fields",
+      variant: "destructive",
+    });
+  };
 
   return (
     <MaxWidthWrapper className="flex flex-col gap-2">
@@ -262,7 +325,225 @@ const Page = () => {
           <DialogTrigger asChild>
             <Button variant="default">Add New Project</Button>
           </DialogTrigger>
-          <DialogContent>{/* TODO: FORM*/}</DialogContent>
+
+          <DialogContent className="sm:max-w-[425px] z-[999]">
+            <DialogHeader className="hidden">
+              <DialogTitle>New Project</DialogTitle>
+              <DialogDescription>Add New Project</DialogDescription>
+            </DialogHeader>
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit, onInvalid)}
+                className="flex flex-col justify-center items-center z-[9999]"
+              >
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row gap-2 items-center justify-center w-80">
+                      <FormLabel className="w-32 font-semibold">Name</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Project Name"
+                          {...field}
+                          className="w-full bg-white/80"
+                          onChange={field.onChange}
+                          value={field.value}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="status"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row gap-2 items-center justify-center w-80">
+                      <FormLabel className="w-32 font-semibold">
+                        Status
+                      </FormLabel>
+                      <FormControl>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="outline"
+                              role="combobox"
+                              className={cn(
+                                "justify-between bg-white/80 w-full text-muted-foreground",
+                                {
+                                  "text-black": form.getValues().status,
+                                },
+                              )}
+                            >
+                              {PROJECT_STATUS_MAPPER[form.getValues().status] ||
+                                "Status"}
+                              <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="z-[9999]">
+                            <ScrollArea className="w-[200px] h-[130px]">
+                              {PROJECT_STATUS.options.map((status) => (
+                                <DropdownMenuItem
+                                  key={status.value}
+                                  className={cn(
+                                    "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
+                                    {
+                                      "bg-zinc-100":
+                                        status.value ===
+                                        form.getValues().status,
+                                    },
+                                  )}
+                                  onClick={() => field.onChange(status.value)}
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      status.value === form.getValues().status
+                                        ? "opacity-100"
+                                        : "opacity-0",
+                                    )}
+                                  />
+                                  {status.label}
+                                </DropdownMenuItem>
+                              ))}
+                            </ScrollArea>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="startDate"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row gap-2 items-center justify-center w-80">
+                      <FormLabel className="w-32 font-semibold">
+                        Start Date
+                      </FormLabel>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={"outline"}
+                              className={cn(
+                                "justify-between bg-white/80 w-full text-muted-foreground",
+                                !field.value && "text-muted-foreground",
+                              )}
+                            >
+                              {field.value ? (
+                                format(field.value, "PPP")
+                              ) : (
+                                <span>Pick a date</span>
+                              )}
+                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent
+                          className="w-auto p-0 z-[9999]"
+                          align="start"
+                        >
+                          <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            disabled={(date) =>
+                              date > new Date() || date < new Date("1900-01-01")
+                            }
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="endDate"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row gap-2 items-center justify-center w-80">
+                      <FormLabel className="w-32 font-semibold flex">
+                        End Date <sup>[*]</sup>
+                      </FormLabel>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={"outline"}
+                              className={cn(
+                                "justify-between bg-white/80 w-full text-muted-foreground",
+                                !field.value && "text-muted-foreground",
+                              )}
+                            >
+                              {field.value ? (
+                                format(field.value, "PPP")
+                              ) : (
+                                <span>Pick a date</span>
+                              )}
+                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent
+                          className="w-auto p-0 z-[9999]"
+                          align="start"
+                        >
+                          <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            disabled={(date) =>
+                              date > new Date() || date < new Date("1900-01-01")
+                            }
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row gap-2 justify-center items-center w-80">
+                      <FormLabel className="w-32 font-semibold">
+                        Description
+                      </FormLabel>
+                      <FormControl>
+                        <Textarea
+                          placeholder="Description of the project"
+                          {...field}
+                          className={cn(
+                            "justify-between bg-white/80 w-full text-muted-foreground grow font-bolder",
+                            {
+                              "text-black": form.getValues().description,
+                            },
+                          )}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormMessage className="text-black text-left w-full px-8 my-4">
+                  [*] - Optional Field
+                </FormMessage>
+                <DialogClose
+                  type="submit"
+                  className={buttonVariants({
+                    className: "text-sm w-full my-4",
+                    variant: "default",
+                  })}
+                >
+                  Submit
+                </DialogClose>
+              </form>
+            </Form>
+          </DialogContent>
         </Dialog>
       </div>
       <MaxWidthWrapper>
