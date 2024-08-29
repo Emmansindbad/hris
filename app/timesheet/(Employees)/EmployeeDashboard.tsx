@@ -16,18 +16,20 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import { ACTIVITY, PROJECT } from "@/validators/option-validator";
+import { ACTIVITY } from "@/validators/option-validator";
 import { ACTIVITY_CHART, PROJECT_CHART } from "@/validators/chart-options";
 import { useQueries } from "@tanstack/react-query";
 import {
+  getProjects,
   getRecordsByActivityEmployee,
   getRecordsByProjectEmployee,
 } from "../actions";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { Project } from "@prisma/client";
 
 type GroupByProject = {
-  project: string;
+  projectId: string;
   _sum: { hours: number };
 };
 
@@ -54,43 +56,52 @@ const Dashboard = () => {
   const router = useRouter();
   const pathname = usePathname();
 
-  console.log("Dashboard");
-  useEffect(() => {
-    router.replace(pathname + "?tab=dashboard");
-  }, [pathname]);
-
   const results = useQueries({
     queries: [
       {
-        queryKey: ["recordsByProject"],
+        queryKey: ["recordsByProject-Emp"],
         queryFn: async () =>
           getRecordsByProjectEmployee({
             employeeId: "clzhawwl70001yjlfiha5y2ph",
           }) as Promise<GroupByProject[]>,
+        staleTime: 0,
       },
       {
-        queryKey: ["recordsByActivity"],
+        queryKey: ["recordsByActivity-Emp"],
         queryFn: async () =>
           getRecordsByActivityEmployee({
             employeeId: "clzhawwl70001yjlfiha5y2ph",
           }) as Promise<GroupByActivity[]>,
+        staleTime: 0,
+      },
+      {
+        queryKey: ["allProjects-dashboard"],
+        queryFn: async () => getProjects(),
+        staleTime: 0,
       },
     ],
   });
 
+  useEffect(() => {
+    router.replace(pathname + "?tab=dashboard");
+  }, [pathname]);
+
   const projectGroups = results[0].data as GroupByProject[];
   const activityGroups = results[1].data as GroupByActivity[];
+  const projects = results[2].data as Project[];
   const loading = results.some((result) => result.isLoading);
   const error = results.some((result) => result.isError);
 
   const chartProjects = React.useMemo(() => {
-    return PROJECT.options.map((project) => {
+    let increments = -1;
+    return projects.map((project) => {
+      increments++;
       return {
-        project: project.label,
+        project: project.name,
         hours:
-          projectGroups.find((record) => record.project === project.value)?._sum
-            .hours || 0,
-        fill: `var(--color-${project.value})`,
+          projectGroups.find((record) => record.projectId === project.name)
+            ?._sum.hours || 0,
+        fill: `var(--color-${increments})`,
       };
     });
   }, [projectGroups]);

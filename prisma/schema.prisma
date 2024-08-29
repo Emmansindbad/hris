@@ -57,6 +57,9 @@ enum ProjectsAbbr {
     tscu
     wtm
     acm
+    hris
+    webseo
+    implds
 }
 
 enum PayRates {
@@ -140,13 +143,14 @@ model Employee {
 }
 
 model Project {
-    id          String        @id @default(cuid())
-    name        String
-    description String
-    startDate   DateTime
-    endDate     DateTime?
-    status      ProjectStatus
-    timeRecords TimeRecord[]
+    id           String        @id @default(cuid())
+    name         String
+    description  String
+    startDate    DateTime
+    endDate      DateTime?
+    status       ProjectStatus
+    timeRecords  TimeRecord[]
+    abbreviation ProjectsAbbr?
 }
 
 model TimeRecord {
@@ -177,7 +181,7 @@ model PayRoll {
     overtime        Float?
     gosi            Float?
     accumulatedCost Float?
-    committedEquity  Float?
+    committedEquity Float?
     vestedEquity    Float?
     month           Int
     year            Int

@@ -43,13 +43,14 @@ const Page = () => {
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ["employees"],
+    queryKey: ["employeesPage"],
     queryFn: async () => {
       const data = getAllEmployees();
 
       setFilteredEmp(await data);
       return data;
     },
+    staleTime: 0,
   });
 
   const sortEmployees = ({

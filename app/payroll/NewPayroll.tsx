@@ -11,7 +11,6 @@ import { MONTHS, MONTHS_NUM_MAPPER } from "@/validators/option-validator";
 import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
 import { Employee, EmployeeInfo } from "@prisma/client";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import PayrollDetails from "./PayrollDetails";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createPayroll, getEmployees } from "./actions";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -57,6 +56,18 @@ const NewPayroll = () => {
     },
   });
 
+  const {
+    data: employees,
+    isLoading: employeesLoading,
+    isError: employeeError,
+  } = useQuery({
+    queryKey: ["employees-payrolls-admin"],
+    queryFn: async () => {
+      return getEmployees() as Promise<EmployeeWithInfo[]>;
+    },
+    staleTime: 0,
+  });
+
   useEffect(() => {
     const initialParams = new URLSearchParams(searchParams.toString());
     if (!initialParams.has("tab") || initialParams.get("tab") !== "new") {
@@ -68,17 +79,6 @@ const NewPayroll = () => {
     }
   }, []);
 
-  const {
-    data: employees,
-    isLoading: employeesLoading,
-    isError: employeeError,
-  } = useQuery({
-    queryKey: ["employees"],
-    queryFn: async () => {
-      return getEmployees() as Promise<EmployeeWithInfo[]>;
-    },
-  });
-
   const { mutate: newPayroll } = useMutation({
     mutationKey: ["createPayroll"],
     mutationFn: async (data: z.infer<typeof PayrollSchema>) => {
@@ -88,10 +88,6 @@ const NewPayroll = () => {
       router.push(`${pathname}?tab=payslip`);
     },
   });
-
-  useEffect(() => {
-    console.log(form.getValues());
-  }, [form.getValues()]);
 
   const onSubmit = (data: z.infer<typeof PayrollSchema>) => {
     newPayroll(data);
@@ -113,6 +109,7 @@ const NewPayroll = () => {
       </div>
     );
   }
+
   if (employeeError) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
@@ -125,7 +122,7 @@ const NewPayroll = () => {
     <div className="">
       <Form {...form}>
         <form
-          onSubmit={form.handleSubmit(onSubmit)}
+          onSubmit={form.handleSubmit(onSubmit, onInvalid)}
           className="flex flex-col justify-center items-center"
         >
           <div className="space-y-8 flex flex-col bg-brown rounded-md items-center p-4">
@@ -766,139 +763,5 @@ const NewPayroll = () => {
     </div>
   );
 };
-// <div className="flex flex-col md:flex-row lg:flex-row gap-1.5 justify-center items-start my-6">
-//   <div className="relative flex flex-col gap-3">
-//     <DropdownMenu>
-//       <DropdownMenuTrigger asChild>
-//         <Button
-//           variant="outline"
-//           role="combobox"
-//           className="w-full justify-between"
-//         >
-//           {employees?.find((emp) => emp.id === searchParams.get("emp"))!
-//             .name || "Select Employee"}
-//           <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
-//         </Button>
-//       </DropdownMenuTrigger>
-//       <DropdownMenuContent>
-//         <ScrollArea className="w-[200px] h-[150px]">
-//           {employees?.map((employee) => {
-//             return (
-//               <DropdownMenuItem
-//                 key={employee.id}
-//                 className={cn(
-//                   "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
-//                   {
-//                     "bg-zinc-100":
-//                       employee.id === searchParams.get("emp"),
-//                   },
-//                 )}
-//                 onClick={() => {
-//                   updateSearchParams("emp", employee.id);
-//                 }}
-//               >
-//                 <Check
-//                   className={cn(
-//                     "mr-2 h-4 w-4",
-//                     employee.id === searchParams.get("emp")
-//                       ? "opacity-100"
-//                       : "opacity-0",
-//                   )}
-//                 />
-//                 {employee.name}
-//               </DropdownMenuItem>
-//             );
-//           })}
-//         </ScrollArea>
-//       </DropdownMenuContent>
-//     </DropdownMenu>
-//   </div>
-//   <div className="relative flex flex-col gap-3">
-//     <DropdownMenu>
-//       <DropdownMenuTrigger asChild>
-//         <Button
-//           variant="outline"
-//           role="combobox"
-//           className="w-full justify-between"
-//         >
-//           {MONTHS.options[new Date().getMonth()].label}
-//           <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
-//         </Button>
-//       </DropdownMenuTrigger>
-//       <DropdownMenuContent>
-//         {MONTHS.options.map((month) => {
-//           return (
-//             <DropdownMenuItem
-//               key={month.value}
-//               className={cn(
-//                 "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
-//                 {
-//                   "bg-zinc-100":
-//                     searchParams.get("month") ===
-//                     MONTHS_NUM_MAPPER[month.value].toString(),
-//                 },
-//               )}
-//               onClick={() => {}}
-//             >
-//               <Check
-//                 className={cn(
-//                   "mr-2 h-4 w-4",
-//                   searchParams.get("month") ===
-//                     MONTHS_NUM_MAPPER[month.value].toString()
-//                     ? "opacity-100"
-//                     : "opacity-0",
-//                 )}
-//               />
-//               {month.label}
-//             </DropdownMenuItem>
-//           );
-//         })}
-//       </DropdownMenuContent>
-//     </DropdownMenu>
-//   </div>
-//   <div className="relative flex flex-col gap-3">
-//     <DropdownMenu>
-//       <DropdownMenuTrigger asChild>
-//         <Button
-//           variant="outline"
-//           role="combobox"
-//           className="w-full justify-between"
-//         >
-//           {new Date().getFullYear()}
-//           <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
-//         </Button>
-//       </DropdownMenuTrigger>
-//       <DropdownMenuContent>
-//         {[new Date().getFullYear() - 1, new Date().getFullYear()].map(
-//           (year) => {
-//             return (
-//               <DropdownMenuItem
-//                 key={year}
-//                 className={cn(
-//                   "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
-//                   {
-//                     "bg-zinc-100":
-//                       searchParams.get("year") === year.toString(),
-//                   },
-//                 )}
-//                 onClick={() => {}}
-//               >
-//                 <Check
-//                   className={cn(
-//                     "mr-2 h-4 w-4",
-//                     searchParams.get("year") === year.toString()
-//                       ? "opacity-100"
-//                       : "opacity-0",
-//                   )}
-//                 />
-//                 {year}
-//               </DropdownMenuItem>
-//             );
-//           },
-//         )}
-//       </DropdownMenuContent>
-//     </DropdownMenu>
-//   </div>
-// </div>
 
 export default NewPayroll;

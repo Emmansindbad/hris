@@ -11,7 +11,15 @@ export const getEmployees = async () => {
 };
 
 export const getPayrolls = async () => {
-  const res = await db.payRoll.findMany();
+  const res = await db.payRoll.findMany({
+    include: {
+      employee: {
+        include: {
+          EmployeeInfo: true,
+        },
+      },
+    },
+  });
   return res;
 };
 
@@ -20,8 +28,21 @@ export const getPayslip = async (id: string) => {
   return res;
 };
 
-export const getPayrollByEmployee = async (employeeId: string) => {
-  const res = await db.payRoll.findMany({ where: { employeeId } });
+export const getPayrollByEmployee = async ({
+  employeeId,
+}: {
+  employeeId: string;
+}) => {
+  const res = await db.payRoll.findMany({
+    where: { employeeId },
+    include: {
+      employee: {
+        include: {
+          EmployeeInfo: true,
+        },
+      },
+    },
+  });
   return res;
 };
 

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import PaySlip from "./PaySlip";
 import SalaryReport from "./SalaryReport";
 import NewPayroll from "./NewPayroll";
+
 const PayrollAdminView = () => {
   const searchParams = useSearchParams();
   const tab = searchParams.get("tab");
@@ -28,7 +29,6 @@ const PayrollAdminView = () => {
         >
           <SalaryReport />
         </TabsContent>
-
         <TabsContent
           value="new"
           className="flex justify-center items-center w-full"

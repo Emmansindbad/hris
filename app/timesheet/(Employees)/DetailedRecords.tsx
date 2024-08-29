@@ -1,10 +1,8 @@
 "use client";
 import { cn } from "@/lib/utils";
 import {
-  PROJECT_MAPPER,
   ACTIVITY_MAPPER,
   SORT_DATES,
-  PROJECT,
   ACTIVITY,
 } from "@/validators/option-validator";
 import {
@@ -16,7 +14,7 @@ import {
 } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { ChevronsUpDown, Check, Loader2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect } from "react";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import {
   DropdownMenu,
@@ -38,6 +36,24 @@ const DetailedRecords = () => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
+  const queries = useQueries({
+    queries: [
+      {
+        queryKey: ["recordsDetailed-TS-Emp"],
+        queryFn: async () =>
+          getEmpRecords({
+            employeeId: "clzhawwl70001yjlfiha5y2ph",
+          }) as Promise<EmployeeRecord[]>,
+        staleTime: 0,
+      },
+      {
+        queryKey: ["projects-all-TS-Emp"],
+        queryFn: async () => getProjects() as Promise<Project[]>,
+        staleTime: 0,
+      },
+    ],
+  });
+
   useEffect(() => {
     const initialParams = new URLSearchParams(searchParams.toString());
     if (
@@ -57,22 +73,6 @@ const DetailedRecords = () => {
     }
     router.replace(pathname + "?" + initialParams.toString());
   }, []);
-
-  const queries = useQueries({
-    queries: [
-      {
-        queryKey: ["records"],
-        queryFn: async () =>
-          getEmpRecords({
-            employeeId: "clzhawwl70001yjlfiha5y2ph",
-          }) as Promise<EmployeeRecord[]>,
-      },
-      {
-        queryKey: ["projects-all"],
-        queryFn: async () => getProjects() as Promise<Project[]>,
-      },
-    ],
-  });
 
   const records = queries[0].data;
   const projects = queries[1].data;

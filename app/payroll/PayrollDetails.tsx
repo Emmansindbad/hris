@@ -1,3 +1,4 @@
+"use client";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -440,22 +441,6 @@ const PayrollDetails = ({
               Edit
             </Button>
           )}
-          <Button
-            className={buttonVariants({
-              className: "w-full bg-blue-600",
-              variant: "default",
-            })}
-          >
-            New
-          </Button>
-          <Button
-            className={buttonVariants({
-              className: "w-full",
-              variant: "default",
-            })}
-          >
-            Generate Pay Slip
-          </Button>
         </CardFooter>
       </Card>
     </div>

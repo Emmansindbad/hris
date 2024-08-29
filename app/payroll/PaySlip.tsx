@@ -13,7 +13,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { getEmployees, getPayrolls } from "./actions";
 import { Employee, EmployeeInfo, PayRoll } from "@prisma/client";
-import { useQueries } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import PayrollDetails from "./PayrollDetails";
 
@@ -26,27 +26,27 @@ const PaySlip = () => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const queries = useQueries({
-    queries: [
-      {
-        queryKey: ["employees"],
-        queryFn: async () => {
-          return getEmployees() as Promise<EmployeeWithInfo[]>;
-        },
-      },
-      {
-        queryKey: ["payrolls"],
-        queryFn: async () => {
-          return getPayrolls() as Promise<PayRoll[]>;
-        },
-      },
-    ],
+  const {
+    data: employees,
+    isLoading: employeesLoading,
+    isError: employeesError,
+    fetchStatus: employeesFetchStatus,
+  } = useQuery({
+    queryKey: ["emp-list-admins-pays"],
+    queryFn: async () => getEmployees() as Promise<EmployeeWithInfo[]>,
+    staleTime: 0,
   });
 
-  const employees = queries[0].data;
-  const payrolls = queries[1].data;
-  const loading = queries.some((query) => query.isLoading);
-  const error = queries.some((query) => query.isError);
+  const {
+    data: payrolls,
+    isLoading: payrollsLoading,
+    isError: payrollsError,
+    fetchStatus: payrollsFetchStatus,
+  } = useQuery({
+    queryKey: ["payrolls-all-list-admins-pays"],
+    queryFn: async () => getPayrolls() as Promise<PayRoll[]>,
+    staleTime: 0,
+  });
 
   useEffect(() => {
     const initialParams = new URLSearchParams(searchParams.toString());
@@ -81,32 +81,24 @@ const PaySlip = () => {
     router.replace(pathname + "?" + newParams.toString());
   };
 
-  if (loading) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
-        <p className="text-black/80 text-2xl">Loading Payroll Data</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <p className="text-black/80 text-2xl">Error Loading Data</p>
-      </div>
-    );
-  }
-
   if (
-    !searchParams.get("emp") ||
-    !searchParams.get("month") ||
-    !searchParams.get("year")
+    employeesLoading ||
+    payrollsLoading ||
+    !employees ||
+    !searchParams.get("emp")
   ) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
         <p className="text-black/80 text-2xl">Loading Payroll Data</p>
+      </div>
+    );
+  }
+
+  if (employeesError || payrollsError) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+        <p className="text-black/80 text-2xl">Error Loading Data</p>
       </div>
     );
   }

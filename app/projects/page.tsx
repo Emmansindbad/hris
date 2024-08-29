@@ -89,8 +89,9 @@ const Page = () => {
     isLoading: isProjectsLoading,
     isError: error,
   } = useQuery({
-    queryKey: ["all-projects"],
+    queryKey: ["all-projects-payrolls"],
     queryFn: async () => getAllProjects(),
+    staleTime: 0,
   });
 
   const { mutate: addProject } = useMutation({

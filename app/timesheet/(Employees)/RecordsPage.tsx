@@ -35,6 +35,19 @@ const RecordsPage = () => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
+  const {
+    data: records,
+    isLoading: recordsByEmployeeLoading,
+    isError: recordsByEmployeeError,
+  } = useQuery({
+    queryKey: ["employeeRecordsPage-Emp"],
+    queryFn: async () =>
+      getRecordsEmployeeGroupByDate({
+        employeeId: "clzhawwl70001yjlfiha5y2ph",
+      }) as Promise<GroupByEmployee[]>,
+    staleTime: 0,
+  });
+
   useEffect(() => {
     const initialParams = new URLSearchParams(searchParams.toString());
     if (
@@ -54,18 +67,6 @@ const RecordsPage = () => {
     }
     router.replace(pathname + "?" + initialParams.toString());
   }, []);
-
-  const {
-    data: records,
-    isLoading: recordsByEmployeeLoading,
-    isError: recordsByEmployeeError,
-  } = useQuery({
-    queryKey: ["recordsByEmployee"],
-    queryFn: async () =>
-      getRecordsEmployeeGroupByDate({
-        employeeId: "clzhawwl70001yjlfiha5y2ph",
-      }) as Promise<GroupByEmployee[]>,
-  });
 
   const sortEmployees = ({
     empRecords,

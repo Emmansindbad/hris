@@ -27,7 +27,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import DetailedRecordsTable from "./DetailedRecordsTable";
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { getProjects, getRecords } from "../actions";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -53,43 +53,26 @@ const DetailedRecords = () => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  useEffect(() => {
-    const initialParams = new URLSearchParams(searchParams.toString());
-    if (
-      !initialParams.has("tab") ||
-      initialParams.get("tab") !== "detailed-records"
-    ) {
-      initialParams.delete("tab");
-      initialParams.delete("sort");
-      initialParams.delete("emp");
-      initialParams.delete("dept");
-      initialParams.delete("proj");
-      initialParams.delete("act");
-      initialParams.set("tab", "detailed-records");
-    }
-    if (!initialParams.has("sort")) {
-      initialParams.set("sort", "descending");
-    }
-    router.replace(pathname + "?" + initialParams.toString());
-  }, []);
+  const {
+    data: records,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["detailed-records-admin"],
+    queryFn: async () => getRecords() as Promise<EmployeeRecord[]>,
 
-  const queries = useQueries({
-    queries: [
-      {
-        queryKey: ["detailed-records"],
-        queryFn: async () => getRecords() as Promise<EmployeeRecord[]>,
-      },
-      {
-        queryKey: ["projects-all"],
-        queryFn: async () => getProjects() as Promise<Project[]>,
-      },
-    ],
+    staleTime: 0,
   });
 
-  const records = queries[0].data;
-  const projects = queries[1].data;
-  const loading = queries.some((query) => query.isLoading);
-  const error = queries.some((query) => query.isError);
+  const {
+    data: projects,
+    isLoading: projLoading,
+    isError: projError,
+  } = useQuery({
+    queryKey: ["projects-all-detailed-admin"],
+    queryFn: async () => getProjects() as Promise<Project[]>,
+    staleTime: 0,
+  });
 
   const sortEmployees = ({
     empRecords,
@@ -124,7 +107,7 @@ const DetailedRecords = () => {
     return Array.from(emps.values());
   }, [records]);
 
-  if (loading) {
+  if (isLoading || projLoading) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
@@ -133,7 +116,7 @@ const DetailedRecords = () => {
     );
   }
 
-  if (error) {
+  if (isError || projError) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <p className="text-black/80 text-2xl">Error Loading Data</p>
