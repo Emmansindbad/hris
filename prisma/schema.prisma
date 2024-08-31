@@ -127,7 +127,7 @@ enum ProjectStatus {
 }
 
 model Employee {
-    id               String             @id @default(dbgenerated("generate_custom_id('SK'::text,1:smallint, 7::smallint)"))
+    id               String             @id @default(dbgenerated("generate_custom_id('S'::text, 1::smallint, 7::smallint)"))
     hiredDate        DateTime
     payRate          Float              @default(400)
     payFrequency     PayRates           @default(Monthly)
@@ -154,18 +154,17 @@ model Project {
 }
 
 model TimeRecord {
-    id          String    @id @default(cuid())
-    incremental Int       @default(autoincrement())
-    employee    Employee  @relation(fields: [employeeId], references: [id])
-    employeeId  String
-    date        DateTime
-    activity    Activity
-    project     Project   @relation(fields: [projectId], references: [id])
-    projectId   String
-    hours       Float
-    details     String
-    startTime   DateTime?
-    endTime     DateTime  @default(now())
+    id         String    @id @default(cuid())
+    employee   Employee  @relation(fields: [employeeId], references: [id])
+    employeeId String
+    date       DateTime
+    activity   Activity
+    project    Project   @relation(fields: [projectId], references: [id])
+    projectId  String
+    hours      Float
+    details    String
+    startTime  DateTime?
+    endTime    DateTime  @default(now())
 }
 
 model PayRoll {

@@ -30,22 +30,20 @@ const PaySlip = () => {
     data: employees,
     isLoading: employeesLoading,
     isError: employeesError,
-    fetchStatus: employeesFetchStatus,
   } = useQuery({
-    queryKey: ["emp-list-admins-pays"],
+    queryKey: ["emp-list-admins-payrolls"],
     queryFn: async () => getEmployees() as Promise<EmployeeWithInfo[]>,
-    staleTime: 0,
+    refetchInterval: 1000,
   });
 
   const {
     data: payrolls,
     isLoading: payrollsLoading,
     isError: payrollsError,
-    fetchStatus: payrollsFetchStatus,
   } = useQuery({
-    queryKey: ["payrolls-all-list-admins-payrolls"],
+    queryKey: ["payrolls-all-list-admins-pays"],
     queryFn: async () => getPayrolls() as Promise<PayRoll[]>,
-    staleTime: 0,
+    refetchInterval: 1000,
   });
 
   useEffect(() => {
@@ -81,9 +79,8 @@ const PaySlip = () => {
     router.replace(pathname + "?" + newParams.toString());
   };
 
-  if (employeesLoading || payrollsLoading || !searchParams.get("emp")) {
-    console.log(employeesFetchStatus, payrollsFetchStatus);
-
+  if (employeesLoading || payrollsLoading) {
+    console.log(employeesLoading, payrollsLoading);
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <Loader2 className="w-10 h-10 text-black/80 animate-spin" />

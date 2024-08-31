@@ -60,8 +60,7 @@ const DetailedRecords = () => {
   } = useQuery({
     queryKey: ["detailed-records-admin"],
     queryFn: async () => getRecords() as Promise<EmployeeRecord[]>,
-
-    staleTime: 0,
+    refetchInterval: 1000,
   });
 
   const {
@@ -71,7 +70,7 @@ const DetailedRecords = () => {
   } = useQuery({
     queryKey: ["projects-all-detailed-admin"],
     queryFn: async () => getProjects() as Promise<Project[]>,
-    staleTime: 0,
+    refetchInterval: 1000,
   });
 
   const sortEmployees = ({
@@ -86,10 +85,10 @@ const DetailedRecords = () => {
     if (!sorted) return;
     switch (option.value) {
       case "descending":
-        sorted.sort((a, b) => b.incremental - a.incremental);
+        sorted.sort((a, b) => b.date.getTime() - a.date.getTime());
         break;
       case "ascending":
-        sorted.sort((a, b) => a.incremental - b.incremental);
+        sorted.sort((a, b) => a.date.getTime() - b.date.getTime());
         break;
     }
     return sorted;
@@ -181,11 +180,10 @@ const DetailedRecords = () => {
   }
 
   const csvRecords = records
-    .sort((a, b) => b.incremental - a.incremental)
+    .sort((a, b) => b.date.getTime() - a.date.getTime())
     .map((record) => {
       return {
         ID: record.id,
-        order: record.incremental,
         StartTime: record.startTime
           ? record.startTime
               .toISOString()

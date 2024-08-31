@@ -58,7 +58,12 @@ const DetailedRecordsTable = ({
       });
       router.push("/timesheet?tab=detailed-records");
       queryClient.invalidateQueries({
-        queryKey: ["records"],
+        queryKey: [
+          "detailed-records-admin",
+          "recordsPageEmployee-Admin",
+          "recordsDetailed-TS-Emp",
+          "employeeRecordsPage-Emp",
+        ],
       });
     },
     onError: (error) => {
@@ -94,11 +99,10 @@ const DetailedRecordsTable = ({
     <Table className="font-semibold w-full">
       <TableHeader>
         <TableRow className="font-semibold">
-          <TableHead className="">ID</TableHead>
           <TableHead className="w-72">Date</TableHead>
           <TableHead className="w-36">Name</TableHead>
           <TableHead className="w-48">Working Hours</TableHead>
-          <TableHead className="w-64">Project</TableHead>
+          <TableHead className="w-80">Project</TableHead>
           <TableHead className="w-48">Activity</TableHead>
           <TableHead className="">Notes</TableHead>
           <TableHead className="">Action</TableHead>
@@ -120,7 +124,6 @@ const DetailedRecordsTable = ({
           };
           return (
             <TableRow key={record.id} className="hover:bg-gray-300/70 h-12">
-              <TableCell className="w-36">{record.incremental}</TableCell>
               <TableCell className="w-48">
                 {record.date.toString().substring(0, 15)}
               </TableCell>

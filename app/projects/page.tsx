@@ -89,9 +89,9 @@ const Page = () => {
     isLoading: isProjectsLoading,
     isError: error,
   } = useQuery({
-    queryKey: ["all-projects-payrolls"],
+    queryKey: ["all-projects-projects-page"],
     queryFn: async () => getAllProjects(),
-    staleTime: 0,
+    refetchInterval: 1000,
   });
 
   const { mutate: addProject } = useMutation({
@@ -105,7 +105,9 @@ const Page = () => {
         className: "bg-green-600 text-white",
         variant: "default",
       });
-      queryClient.invalidateQueries({ queryKey: ["all-projects"] });
+      queryClient.invalidateQueries({
+        queryKey: ["all-projects-projects-page", "projects-list"],
+      });
     },
     onError: (error) => {
       toast({
@@ -496,9 +498,7 @@ const Page = () => {
                             mode="single"
                             selected={field.value}
                             onSelect={field.onChange}
-                            disabled={(date) =>
-                              date > new Date() || date < new Date("1900-01-01")
-                            }
+                            disabled={(date) => date < new Date()}
                             initialFocus
                           />
                         </PopoverContent>

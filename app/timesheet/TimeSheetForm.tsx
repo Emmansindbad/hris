@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ProjectStatus } from "@prisma/client";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,18 +25,18 @@ import {
   ACTIVITY_MAPPER,
   HOURS,
   MINUTES,
-  PROJECT,
-  PROJECT_MAPPER,
 } from "@/validators/option-validator";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { addRecord } from "./actions";
-import { useMutation } from "@tanstack/react-query";
+import { addRecord, getProjects } from "./actions";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { RecordSchema } from "./record";
 import { useEffect } from "react";
+import { queryClient } from "@/components/Provider";
+import { Project } from "@prisma/client";
 
 const TimeSheetForm = () => {
   const pathname = usePathname();
@@ -48,9 +49,19 @@ const TimeSheetForm = () => {
   const form = useForm<z.infer<typeof RecordSchema>>({
     resolver: zodResolver(RecordSchema),
     defaultValues: {
-      employeeId: "clzhawwl70001yjlfiha5y2ph",
+      employeeId: "S0000002",
       date: new Date(),
     },
+  });
+
+  const {
+    data: projects,
+    isLoading: projectsLoading,
+    isError: projectsError,
+  } = useQuery({
+    queryKey: ["project-list"],
+    queryFn: async () => getProjects() as Promise<Project[]>,
+    refetchInterval: 1000,
   });
 
   const { toast } = useToast();
@@ -67,6 +78,14 @@ const TimeSheetForm = () => {
         variant: "default",
       });
       form.reset();
+      queryClient.invalidateQueries({
+        queryKey: [
+          "detailed-records-admin",
+          "recordsPageEmployee-Admin",
+          "recordsDetailed-TS-Emp",
+          "employeeRecordsPage-Emp",
+        ],
+      });
       router.push("/timesheet?tab=records");
     },
     onError: (error) => {
@@ -91,6 +110,23 @@ const TimeSheetForm = () => {
     });
   };
   const date = new Date(Date.now());
+
+  if (projectsLoading) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
+        <p className="text-black/80 text-2xl">Loading Employees Data</p>
+      </div>
+    );
+  }
+  if (projectsError) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+        <p className="text-black/80 text-2xl">Error Loading Data</p>
+      </div>
+    );
+  }
+  console.log(form.getValues());
 
   return (
     <Form {...form}>
@@ -121,35 +157,44 @@ const TimeSheetForm = () => {
                           },
                         )}
                       >
-                        {PROJECT_MAPPER[form.getValues().project] || "Project"}
+                        {(form.getValues().project &&
+                          projects!.find(
+                            (project) =>
+                              project.id === form.getValues().project,
+                          )!.name) ||
+                          "Project"}
                         <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
                       <ScrollArea className="w-[200px] h-[150px]">
-                        {PROJECT.options.map((project) => (
-                          <DropdownMenuItem
-                            key={project.value}
-                            className={cn(
-                              "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
-                              {
-                                "bg-zinc-100":
-                                  project.value === form.getValues().project,
-                              },
-                            )}
-                            onClick={() => field.onChange(project.value)}
-                          >
-                            <Check
+                        {projects!
+                          .filter(
+                            (proj) => proj.status !== ProjectStatus.inactive,
+                          )
+                          .map((project) => (
+                            <DropdownMenuItem
+                              key={project.id}
                               className={cn(
-                                "mr-2 h-4 w-4",
-                                project.value === form.getValues().project
-                                  ? "opacity-100"
-                                  : "opacity-0",
+                                "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
+                                {
+                                  "bg-zinc-100":
+                                    project.id === form.getValues().project,
+                                },
                               )}
-                            />
-                            {project.label}
-                          </DropdownMenuItem>
-                        ))}
+                              onClick={() => field.onChange(project.id)}
+                            >
+                              <Check
+                                className={cn(
+                                  "mr-2 h-4 w-4",
+                                  project.id === form.getValues().project
+                                    ? "opacity-100"
+                                    : "opacity-0",
+                                )}
+                              />
+                              {project.name}
+                            </DropdownMenuItem>
+                          ))}
                       </ScrollArea>
                     </DropdownMenuContent>
                   </DropdownMenu>

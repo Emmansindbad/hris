@@ -64,43 +64,30 @@ const Dashboard = () => {
     data: projectGroups,
     isLoading: projGroupsLoading,
     isError: projGroupsError,
-    fetchStatus: projGroupsFetchStatus,
   } = useQuery({
     queryKey: ["recordsByProject-Admin"],
     queryFn: async () => getRecordsByProject() as Promise<GroupByProject[]>,
-    staleTime: 0,
+    refetchInterval: 1000,
   });
 
   const {
     data: activityGroups,
     isLoading: actGroupsLoading,
     isError: actGroupsError,
-    fetchStatus: actGroupsFetchStatus,
   } = useQuery({
     queryKey: ["recordsByActivity-Admin"],
     queryFn: async () => getRecordsByActivity() as Promise<GroupByActivity[]>,
-    staleTime: 0,
+    refetchInterval: 1000,
   });
 
   const {
     data: projects,
     isLoading: projectsLoading,
     isError: projectsError,
-    fetchStatus: projectsFetchStatus,
   } = useQuery({
     queryKey: ["projects-Admin"],
     queryFn: async () => getProjects() as Promise<Project[]>,
-    staleTime: 0,
-  });
-
-  const projectsCharts = projects!.map((project, index) => {
-    const key = project.abbreviation || "non";
-    return {
-      [key]: {
-        label: project.name,
-        color: `hsl(var(--chart-${index}))`,
-      },
-    };
+    refetchInterval: 1000,
   });
 
   const chartProjects = React.useMemo(() => {

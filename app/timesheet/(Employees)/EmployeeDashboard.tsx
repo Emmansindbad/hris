@@ -63,7 +63,7 @@ const Dashboard = () => {
   } = useQuery({
     queryKey: ["allProjects-dashboard"],
     queryFn: async () => getProjects() as Promise<Project[]>,
-    staleTime: 0,
+    refetchInterval: 1000,
   });
 
   const {
@@ -76,7 +76,7 @@ const Dashboard = () => {
       getRecordsByProjectEmployee({
         employeeId: "clzhawwl70001yjlfiha5y2ph",
       }) as Promise<GroupByProject[]>,
-    staleTime: 0,
+    refetchInterval: 1000,
   });
 
   const {
@@ -89,7 +89,7 @@ const Dashboard = () => {
       getRecordsByActivityEmployee({
         employeeId: "clzhawwl70001yjlfiha5y2ph",
       }) as Promise<GroupByActivity[]>,
-    staleTime: 0,
+    refetchInterval: 1000,
   });
 
   useEffect(() => {

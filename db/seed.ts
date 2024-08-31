@@ -21,202 +21,258 @@ async function projectsSeed() {
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Seed Round Preparation",
+        abbreviation: ProjectsAbbr.seed,
       },
       {
         name: "BF1.1 P2 CMA Requirements",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "CMA Requirements",
+        abbreviation: ProjectsAbbr.cmareq,
       },
       {
         name: "BC2.1 P2. WhatsApp Daily Bot",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "WhatsApp Daily Bot",
+        abbreviation: ProjectsAbbr.wdb,
       },
       {
         name: "BC2.2 P4 Makken Saudi Fintech",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Makken Saudi Fintech",
+        abbreviation: ProjectsAbbr.msf,
       },
       {
         name: "BI3.2 P2 Brand Book/Library",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Brand Book/Library",
+        abbreviation: ProjectsAbbr.bl,
       },
       {
         name: "BI3.2 P4 [CMA Compliance] Convert Sindbad to LLC",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Convert Sindbad to LLC",
+        abbreviation: ProjectsAbbr.csllc,
       },
       {
         name: "BI3.2 P7 [Incubators] Code",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Code",
+        abbreviation: ProjectsAbbr.code,
       },
       {
         name: "BI3.2 P8 [Incubators] Monsha'at",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Monsha'at",
+        abbreviation: ProjectsAbbr.monshaat,
       },
       {
         name: "BI3.2 P9 [Incubators] Tomoh",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Tomoh",
+        abbreviation: ProjectsAbbr.tomoh,
       },
       {
         name: "BI3.2 P10 [Incubators] NTDP",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "NTDP",
+        abbreviation: ProjectsAbbr.ntdp,
       },
       {
         name: "BI3.2 P10 [Incubators] Saudi FinTech",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Saudi FinTech",
+        abbreviation: ProjectsAbbr.sft,
       },
       {
         name: "BI3.2 P11 [Incubators] Microsoft Startup Hub",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Microsoft Startup Hub",
+        abbreviation: ProjectsAbbr.msh,
       },
       {
         name: "BI3.2 P11 [Incubators] HRDF",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "HRDF",
+        abbreviation: ProjectsAbbr.hrdf,
       },
       {
         name: "BI3.2 P21 [Incubators] Leap 2024",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Leap 2024",
+        abbreviation: ProjectsAbbr.leap2024,
       },
       {
         name: "BI3.2 P20 Website Update & Pricing/Payment Gateway",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Website Update & Pricing/Payment Gateway",
+        abbreviation: ProjectsAbbr.wupg,
       },
       {
         name: "BI3.2 P23 [Conference] Dubai FinTech Summit 2024",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Dubai FinTech Summit 2024",
+        abbreviation: ProjectsAbbr.dfs2024,
       },
       {
         name: "OO4.1 P4 [CMA Compliance] Update Terms & Conditions",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Update Terms & Conditions",
+        abbreviation: ProjectsAbbr.utc,
       },
       {
         name: "BO4.2 P5 Internship FinTech 2024",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Internship FinTech 2024",
+        abbreviation: ProjectsAbbr.if2024,
       },
       {
         name: "TO4.1 P1 Whales Bot Daily",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Whales Bot Daily",
+        abbreviation: ProjectsAbbr.wbd,
       },
       {
         name: "TO4.1 P2 Bears Bot Minute",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Bears Bot Minute",
+        abbreviation: ProjectsAbbr.bbm,
       },
       {
         name: "TO4.2 P1 Develop Riyadh Capital Bot",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Develop Riyadh Capital Bot",
+        abbreviation: ProjectsAbbr.drcb,
       },
       {
         name: "TO4.2 P2 Bot Application Development",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Bot Application Development",
+        abbreviation: ProjectsAbbr.bad,
       },
       {
         name: "OC2.2 SEO O.1 Posting Blogs",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Posting Blogs",
+        abbreviation: ProjectsAbbr.pb,
       },
       {
         name: "OC2.2 SM O.3 Respond to User",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Respond to User",
+        abbreviation: ProjectsAbbr.ruc,
       },
       {
         name: "OC2.2 SM O.2 Design Content for Social Media",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Design Content for Social Media",
+        abbreviation: ProjectsAbbr.dcsm,
       },
       {
         name: "OC2.2 SM O.1 Posting Social Media Content",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Posting Social Media Content",
+        abbreviation: ProjectsAbbr.psmc,
       },
       {
         name: "OC2.2 TSCU O.1 Technical Support & Contact Us",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Technical Support & Contact Us",
+        abbreviation: ProjectsAbbr.tscu,
       },
       {
         name: "OO4.1 IW O.1 Website Technical Maintenance",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Website Technical Maintenance",
+        abbreviation: ProjectsAbbr.wtm,
       },
       {
         name: "OI3.1 MDA O1 Azure Cloud Maintenance",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Azure Cloud Maintenance",
+        abbreviation: ProjectsAbbr.acm,
       },
       {
         name: "OC2.2 SEO O.2 Website SEO",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Website SEO",
+        abbreviation: ProjectsAbbr.webseo,
       },
       {
         name: "OO4.2 Implementing Design System",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "Implementing Design System",
+        abbreviation: ProjectsAbbr.implds,
       },
       {
         name: "BO4.1 P3 HRIS Project",
         startDate: new Date(),
         status: ProjectStatus.progress,
         description: "HRIS Project",
+        abbreviation: ProjectsAbbr.hris,
       },
     ],
   });
 }
 async function employeeSeed() {
+  const alice = await prisma.employee.create({
+    data: {
+      name: "Alice",
+      hiredDate: new Date(),
+      payFrequency: PayRates.Monthly,
+      payRate: 2000,
+      status: EmployeeStatus.Employee,
+      jobTitle: "Software Engineer",
+      department: Department.Development,
+      workEmail: "alice@test.com",
+    },
+  });
+  const bob = await prisma.employee.create({
+    data: {
+      name: "Bob",
+      hiredDate: new Date(),
+      payFrequency: PayRates.Monthly,
+      payRate: 3000,
+      status: EmployeeStatus.Employee,
+      jobTitle: "Software Engineer",
+      department: Department.Development,
+      workEmail: "bob@test.com",
+    },
+  });
   const aliceData = await prisma.employeeInfo.create({
     data: {
+      employeeId: alice.id,
       dateOfBirth: new Date(),
       gender: Gender.Female,
-      employeeId: "clzhawweb0000yjlfyt2zc3cc",
       age: 24,
       email: "alice@gmail.com",
       mobile: "1234567890",
@@ -239,7 +295,7 @@ async function employeeSeed() {
       nationalId: "1234567894",
       dateOfBirth: new Date(),
       gender: Gender.Male,
-      employeeId: "clzhawwl70001yjlfiha5y2ph",
+      employeeId: bob.id,
       age: 28,
       email: "bob@gmail.com",
       mobile: "1234567890",
@@ -256,68 +312,25 @@ async function employeeSeed() {
       country: "United Kingdom",
     },
   });
-  const alice = await prisma.employee.create({
-    data: {
-      name: "Alice",
-      hiredDate: new Date(),
-      payRate: PayRates.Monthly,
-      status: EmployeeStatus.Employee,
-      jobTitle: "Software Engineer",
-      department: Department.Development,
-      workEmail: "alice@test.com",
-    },
-  });
-  const bob = await prisma.employee.create({
-    data: {
-      name: "Bob",
-      hiredDate: new Date(),
-      payRate: PayRates.Monthly,
-      status: EmployeeStatus.Employee,
-      jobTitle: "Software Engineer",
-      department: Department.Development,
-      workEmail: "bob@test.com",
-    },
-  });
 }
 async function timeRecordSeed() {
   const record1 = await prisma.timeRecord.create({
     data: {
-      employeeId: "clzhawweb0000yjlfyt2zc3cc",
+      employeeId: "S0000002",
       date: new Date(),
-      activity: Activity.Developing,
-      project: ProjectsAbbr.monshaat,
+      activity: Activity.developing,
+      projectId: "cm0ihfa5n000vu6y6rnlds0dg",
       hours: 3.5,
       details: "Developing the frontend",
     },
   });
   const record2 = await prisma.timeRecord.create({
     data: {
-      employeeId: "clzhawwl70001yjlfiha5y2ph",
+      employeeId: "S0000001",
       date: new Date(),
       activity: Activity.documentation,
-      project: ProjectsAbbr.monshaat,
+      projectId: "cm0ihfa5n000vu6y6rnlds0dg",
       hours: 2,
-      details: "documenting",
-    },
-  });
-  const record3 = await prisma.timeRecord.create({
-    data: {
-      employeeId: "clzhawweb0000yjlfyt2zc3cc",
-      date: new Date(),
-      activity: Activity.developing,
-      project: ProjectsAbbr.monshaat,
-      hours: 3.5,
-      details: "Developing the backend",
-    },
-  });
-
-  const record4 = await prisma.timeRecord.create({
-    data: {
-      employeeId: "clzhawwl70001yjlfiha5y2ph",
-      date: new Date(),
-      activity: Activity.Documentation,
-      project: ProjectsAbbr.monshaat,
-      hours: 4,
       details: "documenting",
     },
   });
@@ -327,7 +340,7 @@ async function payrollSeed() {
   const projects = await prisma.payRoll.createMany({
     data: [
       {
-        employeeId: "clzhawweb0000yjlfyt2zc3cc",
+        employeeId: "S0000002",
         salary: 5000,
         hours: 160,
         days: 20,
@@ -343,7 +356,7 @@ async function payrollSeed() {
         year: 2024,
       },
       {
-        employeeId: "clzhawwl70001yjlfiha5y2ph",
+        employeeId: "S0000001",
         salary: 5000,
         hours: 160,
         days: 20,
@@ -359,7 +372,7 @@ async function payrollSeed() {
         year: 2024,
       },
       {
-        employeeId: "clzhawweb0000yjlfyt2zc3cc",
+        employeeId: "S0000002",
         salary: 5000,
         hours: 160,
         days: 20,
@@ -375,7 +388,7 @@ async function payrollSeed() {
         year: 2024,
       },
       {
-        employeeId: "clzhawwl70001yjlfiha5y2ph",
+        employeeId: "S0000001",
         salary: 7000,
         hours: 200,
         days: 80,
@@ -391,7 +404,7 @@ async function payrollSeed() {
         year: 2024,
       },
       {
-        employeeId: "clzhawweb0000yjlfyt2zc3cc",
+        employeeId: "S0000002",
         salary: 5000,
         hours: 160,
         days: 20,
@@ -407,7 +420,7 @@ async function payrollSeed() {
         year: 2024,
       },
       {
-        employeeId: "clzhawwl70001yjlfiha5y2ph",
+        employeeId: "S0000001",
         salary: 6000,
         hours: 180,
         days: 30,
@@ -426,7 +439,7 @@ async function payrollSeed() {
   });
 }
 
-payrollSeed()
+timeRecordSeed()
   .then(async () => {
     await prisma.$disconnect();
   })

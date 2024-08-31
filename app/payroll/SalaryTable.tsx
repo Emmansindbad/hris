@@ -11,18 +11,13 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { Employee, EmployeeInfo, PayRoll } from "@prisma/client";
+import { cn } from "@/lib/utils";
 type PayRollRecords = PayRoll & {
   employee: Employee & { EmployeeInfo: EmployeeInfo };
 };
@@ -149,7 +144,7 @@ const SalaryTable = ({
                               Cash Advance: <span>{record.advances || 0}</span>{" "}
                               SAR
                             </ul>
-                            <p className="font-semibold">
+                            <p className="font-semibold text-nowrap">
                               Other Deductions:{" "}
                               <span>{record.otherDeductions || 0}</span> SAR
                             </p>
@@ -161,7 +156,7 @@ const SalaryTable = ({
                             </h2>
                           </div>
                         </div>
-                        <h2 className="text-2xl font-semibold uppercase my-8">
+                        <h2 className="text-2xl font-semibold uppercase my-4 print:mb-0">
                           Net Salary:{" "}
                           {record.salary +
                             (record.gosi || 0) +
@@ -172,11 +167,17 @@ const SalaryTable = ({
                         </h2>
                       </div>
                     </div>
-                    <DialogFooter className="flex w-full">
-                      <Button variant="default" className="w-full">
-                        Print Payslip
-                      </Button>
-                      <Button variant="outline" className="w-full">
+                    <DialogFooter className="flex w-full print:hidden">
+                      <Button
+                        variant="default"
+                        className={cn(
+                          "w-full bg-gradient-to-b from-green-600 to-blue-600",
+                        )}
+                        onClick={() => {
+                          // print dialog
+                          window.print();
+                        }}
+                      >
                         Download Payslip
                       </Button>
                     </DialogFooter>

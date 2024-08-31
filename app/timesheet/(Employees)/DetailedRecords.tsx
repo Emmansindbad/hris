@@ -23,7 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import DetailedRecordsTable from "./DetailedRecordsTable";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { getEmpRecords, getProjects } from "../actions";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -46,7 +46,7 @@ const DetailedRecords = () => {
       getEmpRecords({
         employeeId: "clzhawwl70001yjlfiha5y2ph",
       }) as Promise<EmployeeRecord[]>,
-    staleTime: 0,
+    refetchInterval: 1000,
   });
 
   const {
@@ -56,7 +56,7 @@ const DetailedRecords = () => {
   } = useQuery({
     queryKey: ["projects-all-TS-Emp"],
     queryFn: async () => getProjects() as Promise<Project[]>,
-    staleTime: 0,
+    refetchInterval: 1000,
   });
 
   useEffect(() => {

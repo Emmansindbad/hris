@@ -24,7 +24,7 @@ const Navbar = () => {
 
   if (!user) {
     return (
-      <nav className="sticky z-[100] h-14 inset-x-0 top-0 w-full border-b border-gray-200 backdrop-blur-lg transition-all">
+      <nav className="sticky z-[100] h-14 inset-x-0 top-0 w-full border-b border-gray-200 backdrop-blur-lg transition-all print:hidden">
         <div className="flex h-14 items-center justify-center border-b border-zinc-200 flex-row w-full px-8">
           <div className="flex flex-row gap-4 mr-auto">
             <Link href="/" className="flex z-40 font-semibold text-2xl">
@@ -86,7 +86,7 @@ const Navbar = () => {
   }
 
   return (
-    <nav className="sticky z-[100] h-14 inset-x-0 top-0 w-full border-b border-gray-200 backdrop-blur-lg transition-all">
+    <nav className="sticky z-[100] h-14 inset-x-0 top-0 w-full border-b border-gray-200 backdrop-blur-lg transition-all print:hidden">
       <div className="flex h-14 items-center justify-center border-b border-zinc-200 flex-row w-full px-8">
         <div className="flex flex-row gap-4 mr-auto">
           <Link href="/" className="flex z-40 font-semibold text-2xl">

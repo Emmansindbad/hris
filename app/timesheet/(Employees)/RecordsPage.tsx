@@ -45,7 +45,7 @@ const RecordsPage = () => {
       getRecordsEmployeeGroupByDate({
         employeeId: "clzhawwl70001yjlfiha5y2ph",
       }) as Promise<GroupByEmployee[]>,
-    staleTime: 0,
+    refetchInterval: 1000,
   });
 
   useEffect(() => {

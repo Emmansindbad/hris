@@ -17,7 +17,7 @@ import {
 } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { ChevronsUpDown, Check, Loader2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import {
   DropdownMenu,
@@ -56,7 +56,7 @@ const RecordsPage = () => {
   } = useQuery({
     queryKey: ["recordsPageEmployee-Admin"],
     queryFn: async () => getRecordsByEmployee() as Promise<GroupByEmployee[]>,
-    staleTime: 0,
+    refetchInterval: 1000,
   });
 
   useEffect(() => {

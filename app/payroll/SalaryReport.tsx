@@ -35,15 +35,16 @@ type EmployeeWithInfo = Employee & {
 
 const SalaryReport = () => {
   const admin = useAuthStore((state) => state.user?.isAdmin);
-  const searchParams = useSearchParams();
-
-  const [currYear, setCurrYear] = useState(new Date().getFullYear());
-  const [currMonth, setCurrMonth] = useState(new Date().getMonth());
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
 
-  const { data: payrolls, isLoading: payrollsLoading } = useQuery({
-    queryKey: ["all-payrolls-lists"],
+  const {
+    data: payrolls,
+    isLoading: payrollsLoading,
+    isError: payrollsError,
+  } = useQuery({
+    queryKey: ["all-payrolls-list"],
     queryFn: async () => {
       return admin
         ? (getPayrolls() as Promise<PayRollRecords[]>)
@@ -51,19 +52,23 @@ const SalaryReport = () => {
             employeeId: "clzhawwl70001yjlfiha5y2ph",
           }) as Promise<PayRollRecords[]>);
     },
-    staleTime: 0,
+    refetchInterval: 1000,
   });
 
-  const { data: employees, isLoading: employeesLoading } = useQuery({
-    queryKey: ["all-employees-lists"],
+  const {
+    data: employees,
+    isLoading: employeesLoading,
+    isError: employeesError,
+  } = useQuery({
+    queryKey: ["employees-list"],
     queryFn: async () => {
       return admin
         ? (getEmployees() as Promise<EmployeeWithInfo[]>)
         : (getEmployee({
-            employeeId: "clzhawwl70001yjlfiha5y2ph",
+            employeeId: "S0000001",
           }) as Promise<EmployeeWithInfo>);
     },
-    staleTime: 0,
+    refetchInterval: 1000,
   });
 
   useEffect(() => {
@@ -77,6 +82,27 @@ const SalaryReport = () => {
     router.replace(pathname + "?" + initialParams.toString());
   }, [pathname]);
 
+  const filterRecords = () => {
+    let filteredRecords = payrolls;
+    if (!filteredRecords) return [];
+    if (searchParams.get("emp")) {
+      filteredRecords = filteredRecords.filter(
+        (record) => record.employee.id === searchParams.get("emp"),
+      );
+    }
+    if (searchParams.get("year")) {
+      filteredRecords = filteredRecords.filter(
+        (record) => record.year === parseInt(searchParams.get("year")!),
+      );
+    }
+    if (searchParams.get("month")) {
+      filteredRecords = filteredRecords.filter(
+        (record) => record.month === parseInt(searchParams.get("month")!),
+      );
+    }
+    return filteredRecords;
+  };
+
   const updateSearchParams = (key: string, value: string | null) => {
     const newParams = new URLSearchParams(searchParams);
     if (value) {
@@ -87,11 +113,20 @@ const SalaryReport = () => {
     router.replace(pathname + "?" + newParams.toString());
   };
 
-  if (payrollsLoading) {
+  if (payrollsLoading || employeesLoading) {
+    console.log(payrollsLoading, employeesLoading);
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
         <p className="text-black/80 text-2xl">Loading Data...</p>
+      </div>
+    );
+  }
+
+  if (payrollsError || employeesError) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+        <p className="text-black/80 text-2xl">Error Loading Data</p>
       </div>
     );
   }
@@ -108,7 +143,11 @@ const SalaryReport = () => {
                   role="combobox"
                   className="w-full justify-between"
                 >
-                  {}
+                  {(Array.isArray(employees) &&
+                    searchParams.has("emp") &&
+                    employees.find((emp) => emp.id === searchParams.get("emp"))!
+                      .name) ||
+                    "All Employees"}
                   <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
               </DropdownMenuTrigger>
@@ -118,21 +157,48 @@ const SalaryReport = () => {
                   className={cn(
                     "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
                     {
-                      // "bg-zinc-100": !selectedEmployee,
+                      "bg-zinc-100": !searchParams.has("emp"),
                     },
                   )}
-                  // onClick={() => {
-                  //   setSelectedEmployee(null);
-                  // }}
+                  onClick={() => {
+                    updateSearchParams("emp", null);
+                  }}
                 >
                   <Check
                     className={cn(
                       "mr-2 h-4 w-4",
-                      // !selectedEmployee ? "opacity-100" : "opacity-0",
+                      !searchParams.has("emp") ? "opacity-100" : "opacity-0",
                     )}
                   />
-                  Jaafar Al Muallim
+                  All Employees
                 </DropdownMenuItem>
+                {Array.isArray(employees) &&
+                  employees.map((emp) => {
+                    return (
+                      <DropdownMenuItem
+                        key={emp.id}
+                        className={cn(
+                          "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
+                          {
+                            "bg-zinc-100": searchParams.get("emp") === emp.id,
+                          },
+                        )}
+                        onClick={() => {
+                          updateSearchParams("emp", emp.id);
+                        }}
+                      >
+                        <Check
+                          className={cn(
+                            "mr-2 h-4 w-4",
+                            searchParams.get("emp") === emp.id
+                              ? "opacity-100"
+                              : "opacity-0",
+                          )}
+                        />
+                        {emp.name}
+                      </DropdownMenuItem>
+                    );
+                  })}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -144,7 +210,13 @@ const SalaryReport = () => {
                   role="combobox"
                   className="w-full justify-between"
                 >
-                  {MONTHS.options[new Date().getMonth()].label}
+                  {
+                    MONTHS.options[
+                      searchParams.get("month")
+                        ? parseInt(searchParams.get("month")!) - 1
+                        : new Date().getMonth()
+                    ].label
+                  }
                   <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
               </DropdownMenuTrigger>
@@ -157,17 +229,26 @@ const SalaryReport = () => {
                         "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
                         {
                           "bg-zinc-100":
-                            currMonth === MONTHS_NUM_MAPPER[month.value],
+                            parseInt(
+                              searchParams.get("month") ||
+                                new Date().getFullYear().toString(),
+                            ) === MONTHS_NUM_MAPPER[month.value],
                         },
                       )}
                       onClick={() => {
-                        setCurrMonth(MONTHS_NUM_MAPPER[month.value]);
+                        updateSearchParams(
+                          "month",
+                          MONTHS_NUM_MAPPER[month.value].toString(),
+                        );
                       }}
                     >
                       <Check
                         className={cn(
                           "mr-2 h-4 w-4",
-                          currMonth === MONTHS_NUM_MAPPER[month.value]
+                          parseInt(
+                            searchParams.get("month") ||
+                              new Date().getFullYear().toString(),
+                          ) === MONTHS_NUM_MAPPER[month.value]
                             ? "opacity-100"
                             : "opacity-0",
                         )}
@@ -187,7 +268,7 @@ const SalaryReport = () => {
                   role="combobox"
                   className="w-full justify-between"
                 >
-                  {new Date().getFullYear()}
+                  {searchParams.get("year") || new Date().getFullYear()}
                   <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
               </DropdownMenuTrigger>
@@ -200,17 +281,26 @@ const SalaryReport = () => {
                         className={cn(
                           "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
                           {
-                            "bg-zinc-100": currYear === year,
+                            "bg-zinc-100":
+                              parseInt(
+                                searchParams.get("year") ||
+                                  new Date().getFullYear().toString(),
+                              ) === year,
                           },
                         )}
                         onClick={() => {
-                          setCurrYear(year);
+                          updateSearchParams("year", year.toString());
                         }}
                       >
                         <Check
                           className={cn(
                             "mr-2 h-4 w-4",
-                            currYear === year ? "opacity-100" : "opacity-0",
+                            parseInt(
+                              searchParams.get("year") ||
+                                new Date().getFullYear().toString(),
+                            ) === year
+                              ? "opacity-100"
+                              : "opacity-0",
                           )}
                         />
                         {year}
@@ -223,7 +313,7 @@ const SalaryReport = () => {
           </div>
         </div>
       )}
-      <SalaryTable records={payrolls} />
+      <SalaryTable records={filterRecords()} />
     </MaxWidthWrapper>
   );
 };

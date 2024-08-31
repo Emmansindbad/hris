@@ -65,7 +65,7 @@ const NewPayroll = () => {
     queryFn: async () => {
       return getEmployees() as Promise<EmployeeWithInfo[]>;
     },
-    staleTime: 0,
+    refetchInterval: 1000,
   });
 
   useEffect(() => {
