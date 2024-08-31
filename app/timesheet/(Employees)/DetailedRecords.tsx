@@ -1,10 +1,8 @@
 "use client";
 import { cn } from "@/lib/utils";
 import {
-  PROJECT_MAPPER,
   ACTIVITY_MAPPER,
   SORT_DATES,
-  PROJECT,
   ACTIVITY,
 } from "@/validators/option-validator";
 import {
@@ -16,7 +14,7 @@ import {
 } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { ChevronsUpDown, Check, Loader2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect } from "react";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import {
   DropdownMenu,
@@ -25,7 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import DetailedRecordsTable from "./DetailedRecordsTable";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { getEmpRecords, getProjects } from "../actions";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -37,6 +35,29 @@ const DetailedRecords = () => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+
+  const {
+    data: records,
+    isLoading: recordsLoading,
+    isError: recordsError,
+  } = useQuery({
+    queryKey: ["recordsDetailed-TS-Emp"],
+    queryFn: async () =>
+      getEmpRecords({
+        employeeId: "clzhawwl70001yjlfiha5y2ph",
+      }) as Promise<EmployeeRecord[]>,
+    refetchInterval: 1000,
+  });
+
+  const {
+    data: projects,
+    isLoading: projectsLoading,
+    isError: projectsError,
+  } = useQuery({
+    queryKey: ["projects-all-TS-Emp"],
+    queryFn: async () => getProjects() as Promise<Project[]>,
+    refetchInterval: 1000,
+  });
 
   useEffect(() => {
     const initialParams = new URLSearchParams(searchParams.toString());
@@ -57,27 +78,6 @@ const DetailedRecords = () => {
     }
     router.replace(pathname + "?" + initialParams.toString());
   }, []);
-
-  const queries = useQueries({
-    queries: [
-      {
-        queryKey: ["records"],
-        queryFn: async () =>
-          getEmpRecords({
-            employeeId: "clzhawwl70001yjlfiha5y2ph",
-          }) as Promise<EmployeeRecord[]>,
-      },
-      {
-        queryKey: ["projects-all"],
-        queryFn: async () => getProjects() as Promise<Project[]>,
-      },
-    ],
-  });
-
-  const records = queries[0].data;
-  const projects = queries[1].data;
-  const loading = queries.some((query) => query.isLoading);
-  const error = queries.some((query) => query.isError);
 
   const sortEmployees = ({
     empRecords,
@@ -134,7 +134,7 @@ const DetailedRecords = () => {
     return filteredRecords;
   };
 
-  if (loading) {
+  if (recordsLoading || projectsLoading) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
@@ -143,7 +143,7 @@ const DetailedRecords = () => {
     );
   }
 
-  if (error) {
+  if (recordsError || projectsError) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <p className="text-black/80 text-2xl">Error Loading Data</p>

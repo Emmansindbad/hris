@@ -16,18 +16,20 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import { ACTIVITY, PROJECT } from "@/validators/option-validator";
+import { ACTIVITY } from "@/validators/option-validator";
 import { ACTIVITY_CHART, PROJECT_CHART } from "@/validators/chart-options";
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import {
+  getProjects,
   getRecordsByActivityEmployee,
   getRecordsByProjectEmployee,
 } from "../actions";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { Project } from "@prisma/client";
 
 type GroupByProject = {
-  project: string;
+  projectId: string;
   _sum: { hours: number };
 };
 
@@ -54,49 +56,67 @@ const Dashboard = () => {
   const router = useRouter();
   const pathname = usePathname();
 
-  console.log("Dashboard");
+  const {
+    data: projects,
+    isLoading: projectsLoading,
+    isError: projectsError,
+  } = useQuery({
+    queryKey: ["allProjects-dashboard"],
+    queryFn: async () => getProjects() as Promise<Project[]>,
+    refetchInterval: 1000,
+  });
+
+  const {
+    data: projectGroups,
+    isLoading: recordsByProjectLoading,
+    isError: recordsByProjectError,
+  } = useQuery({
+    queryKey: ["recordsByProject-Emp"],
+    queryFn: async () =>
+      getRecordsByProjectEmployee({
+        employeeId: "clzhawwl70001yjlfiha5y2ph",
+      }) as Promise<GroupByProject[]>,
+    refetchInterval: 1000,
+  });
+
+  const {
+    data: activityGroups,
+    isLoading: recordsByActivityLoading,
+    isError: recordsByActivityError,
+  } = useQuery({
+    queryKey: ["recordsByActivity-Emp"],
+    queryFn: async () =>
+      getRecordsByActivityEmployee({
+        employeeId: "clzhawwl70001yjlfiha5y2ph",
+      }) as Promise<GroupByActivity[]>,
+    refetchInterval: 1000,
+  });
+
   useEffect(() => {
     router.replace(pathname + "?tab=dashboard");
   }, [pathname]);
 
-  const results = useQueries({
-    queries: [
-      {
-        queryKey: ["recordsByProject"],
-        queryFn: async () =>
-          getRecordsByProjectEmployee({
-            employeeId: "clzhawwl70001yjlfiha5y2ph",
-          }) as Promise<GroupByProject[]>,
-      },
-      {
-        queryKey: ["recordsByActivity"],
-        queryFn: async () =>
-          getRecordsByActivityEmployee({
-            employeeId: "clzhawwl70001yjlfiha5y2ph",
-          }) as Promise<GroupByActivity[]>,
-      },
-    ],
-  });
-
-  const projectGroups = results[0].data as GroupByProject[];
-  const activityGroups = results[1].data as GroupByActivity[];
-  const loading = results.some((result) => result.isLoading);
-  const error = results.some((result) => result.isError);
-
   const chartProjects = React.useMemo(() => {
-    return PROJECT.options.map((project) => {
-      return {
-        project: project.label,
-        hours:
-          projectGroups.find((record) => record.project === project.value)?._sum
-            .hours || 0,
-        fill: `var(--color-${project.value})`,
-      };
-    });
+    return (
+      projects &&
+      projects!.map((project, index) => {
+        return {
+          project: project.name,
+          hours:
+            (projectGroups &&
+              projectGroups.find((record) => record.projectId === project.id)
+                ?._sum.hours) ||
+            0,
+          fill: `hsl(var(--chart-${index}))`,
+        };
+      })
+    );
   }, [projectGroups]);
 
   const projectHours = React.useMemo(() => {
-    return chartProjects.reduce((acc, curr) => acc + curr.hours, 0);
+    return (
+      chartProjects && chartProjects.reduce((acc, curr) => acc + curr.hours, 0)
+    );
   }, [chartProjects]);
 
   const chartActivity = React.useMemo(() => {
@@ -104,8 +124,10 @@ const Dashboard = () => {
       return {
         activity: activity.label,
         hours:
-          activityGroups.find((record) => record.activity === activity.value)
-            ?._sum.hours || 0,
+          (
+            activityGroups &&
+            activityGroups.find((record) => record.activity === activity.value)
+          )?._sum.hours || 0,
         fill: `var(--color-${activity.value})`,
       };
     });
@@ -114,7 +136,7 @@ const Dashboard = () => {
     return chartActivity.reduce((acc, curr) => acc + curr.hours, 0);
   }, [chartActivity]);
 
-  if (loading) {
+  if (projectsLoading || recordsByProjectLoading || recordsByActivityLoading) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
@@ -123,7 +145,7 @@ const Dashboard = () => {
     );
   }
 
-  if (error) {
+  if (projectsError || recordsByProjectError || recordsByActivityError) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <p className="text-black/80 text-2xl">Error Loading Data</p>
@@ -170,7 +192,7 @@ const Dashboard = () => {
                             y={viewBox.cy}
                             className="fill-foreground text-3xl font-bold"
                           >
-                            {projectHours.toFixed(2)}
+                            {(projectHours || 0).toFixed(2)}
                           </tspan>
                           <tspan
                             x={viewBox.cx}

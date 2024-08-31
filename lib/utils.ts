@@ -15,6 +15,22 @@ export const formatDate = (date: string) => {
   return d;
 };
 
+export const lastFirst = (name: string) => {
+  const [first, last] = name.split(" ");
+  if (!first) return "";
+  if (!last) return first;
+  return `${last}, ${first}`;
+};
+
+export const convertCurrency = (value: number, country: string) => {
+  if (country === "Saudi Arabia") {
+    return value * 3.75;
+  }
+  if (country === "Philippines") {
+    return value * 56.53;
+  }
+};
+
 export function constructMetadata({
   title = "Library System",
   description = "A library system for managing books and users.",

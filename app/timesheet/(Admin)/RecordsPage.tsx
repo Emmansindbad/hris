@@ -17,7 +17,7 @@ import {
 } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { ChevronsUpDown, Check, Loader2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import {
   DropdownMenu,
@@ -49,6 +49,16 @@ const RecordsPage = () => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
+  const {
+    data: records,
+    isLoading: recordsLoading,
+    isError: recordsError,
+  } = useQuery({
+    queryKey: ["recordsPageEmployee-Admin"],
+    queryFn: async () => getRecordsByEmployee() as Promise<GroupByEmployee[]>,
+    refetchInterval: 1000,
+  });
+
   useEffect(() => {
     const initialParams = new URLSearchParams(searchParams.toString());
     if (
@@ -68,15 +78,6 @@ const RecordsPage = () => {
     }
     router.replace(pathname + "?" + initialParams.toString());
   }, []);
-
-  const {
-    data: records,
-    isLoading: recordsLoading,
-    isError: recordsError,
-  } = useQuery({
-    queryKey: ["recordsByEmployeeXX"],
-    queryFn: async () => getRecordsByEmployee() as Promise<GroupByEmployee[]>,
-  });
 
   const sortEmployees = ({
     empRecords,

@@ -43,13 +43,14 @@ const Page = () => {
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ["employees"],
+    queryKey: ["employeesPage"],
     queryFn: async () => {
       const data = getAllEmployees();
 
       setFilteredEmp(await data);
       return data;
     },
+    refetchInterval: 1000,
   });
 
   const sortEmployees = ({
@@ -114,16 +115,18 @@ const Page = () => {
     setFilteredEmp(filtered);
   }, [selectedDept, searchQuery, sortOption, employees]);
 
-  // const sortedEmployees = useMemo(
-  //   () => sortEmployees({ employees: employees!, option: sortOption }),
-  //   [filteredEmp, sortOption, selectedDept, searchQuery],
-  // );
-
-  if (!employees) {
+  if (isLoading) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
         <p className="text-black/80 text-2xl">Loading Employees Data</p>
+      </div>
+    );
+  }
+  if (isError) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+        <p className="text-black/80 text-2xl">Error Loading Data</p>
       </div>
     );
   }
