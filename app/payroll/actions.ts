@@ -10,6 +10,14 @@ export const getEmployees = async () => {
   return res;
 };
 
+export const getEmployee = async ({ employeeId }: { employeeId: string }) => {
+  const res = await db.employee.findUnique({
+    where: { id: employeeId },
+    include: { EmployeeInfo: true },
+  });
+  return res;
+};
+
 export const getPayrolls = async () => {
   const res = await db.payRoll.findMany({
     include: {

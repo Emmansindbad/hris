@@ -11,10 +11,15 @@ import { cn } from "@/lib/utils";
 import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
 import { MONTHS, MONTHS_NUM_MAPPER } from "@/validators/option-validator";
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Employee, EmployeeInfo, PayRoll } from "@prisma/client";
 import { useQuery } from "@tanstack/react-query";
-import { getPayrollByEmployee, getPayrolls } from "./actions";
+import {
+  getEmployee,
+  getEmployees,
+  getPayrollByEmployee,
+  getPayrolls,
+} from "./actions";
 import { useAuthStore } from "@/store/AuthStore";
 import SalaryTable from "./SalaryTable";
 
@@ -24,8 +29,13 @@ type PayRollRecords = PayRoll & {
   employee: Employee & { EmployeeInfo: EmployeeInfo };
 };
 
+type EmployeeWithInfo = Employee & {
+  EmployeeInfo: EmployeeInfo;
+};
+
 const SalaryReport = () => {
   const admin = useAuthStore((state) => state.user?.isAdmin);
+  const searchParams = useSearchParams();
 
   const [currYear, setCurrYear] = useState(new Date().getFullYear());
   const [currMonth, setCurrMonth] = useState(new Date().getMonth());
@@ -44,9 +54,38 @@ const SalaryReport = () => {
     staleTime: 0,
   });
 
+  const { data: employees, isLoading: employeesLoading } = useQuery({
+    queryKey: ["all-employees-lists"],
+    queryFn: async () => {
+      return admin
+        ? (getEmployees() as Promise<EmployeeWithInfo[]>)
+        : (getEmployee({
+            employeeId: "clzhawwl70001yjlfiha5y2ph",
+          }) as Promise<EmployeeWithInfo>);
+    },
+    staleTime: 0,
+  });
+
   useEffect(() => {
-    router.replace(`${pathname}?tab=report`);
+    const initialParams = new URLSearchParams(searchParams.toString());
+    if (!initialParams.has("tab") || initialParams.get("tab") !== "report") {
+      initialParams.set("tab", "report");
+      initialParams.delete("emp");
+      initialParams.delete("year");
+      initialParams.delete("month");
+    }
+    router.replace(pathname + "?" + initialParams.toString());
   }, [pathname]);
+
+  const updateSearchParams = (key: string, value: string | null) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (value) {
+      newParams.set(key, value);
+    } else {
+      newParams.delete(key);
+    }
+    router.replace(pathname + "?" + newParams.toString());
+  };
 
   if (payrollsLoading) {
     return (
@@ -69,7 +108,7 @@ const SalaryReport = () => {
                   role="combobox"
                   className="w-full justify-between"
                 >
-                  Jaafar Al Muallim
+                  {}
                   <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
               </DropdownMenuTrigger>

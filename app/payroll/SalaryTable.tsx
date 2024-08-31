@@ -6,8 +6,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
 import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import {
   Popover,
   PopoverContent,
@@ -65,58 +74,62 @@ const SalaryTable = ({
                 SAR
               </TableCell>
               <TableCell className="">
-                <Popover>
-                  <PopoverTrigger asChild>
+                <Dialog>
+                  <DialogTrigger asChild>
                     <Button variant="outline">Details</Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-80">
+                  </DialogTrigger>
+                  <DialogContent className="w-full h-[700px] z-[99999999]">
+                    <DialogHeader>
+                      <DialogTitle>
+                        <Image
+                          src={"/sindbad-logo.png"}
+                          alt="Logo"
+                          width={400}
+                          height={400}
+                        />
+                      </DialogTitle>
+                    </DialogHeader>
                     <div className="flex flex-col gap-4 text-center items-center">
-                      <Image
-                        src={"/sindbad-logo.png"}
-                        alt="Logo"
-                        width={400}
-                        height={400}
-                      />
                       <h1 className="text-4xl font-bold uppercase">Payslip</h1>
                       <div className="flex flex-col justify-start items-start self-start w-full gap-2">
-                        <p>
+                        <p className="w-full text-start border-b-2">
                           Payroll Period:{" "}
                           <span>
-                            {record.month} - {record.year}
+                            26/{record.month - 1}/{record.year} - 25/
+                            {record.month}/{record.year}
                           </span>
                         </p>
-                        <p>
+                        <p className="w-full text-start border-b-2">
                           Employee ID: <span>{record.employeeId}</span>
                         </p>
-                        <p>
+                        <p className="w-full text-start border-b-2">
                           Employee Name: <span>{record.employee.name}</span>
                         </p>
-                        <p>
+                        <p className="w-full text-start border-b-2">
                           Position: <span>{record.employee.jobTitle}</span>
                         </p>
-
-                        <h2 className="text-2xl font-semibold">
+                        <h2 className="w-full text-xl font-semibold border-b-2">
                           Total Hours: {record.hours}
                         </h2>
                       </div>
 
                       <div className="flex flex-col justify-start items-start self-start w-full gap-2">
-                        <div className="flex justify-between items-center w-full gap-40">
+                        <div className="flex justify-between items-center w-full gap-8">
                           <div className="flex flex-col justify-start items-start self-start w-full gap-4">
-                            <p>
+                            <p className="text-nowrap">
                               Classification:{" "}
                               <span>{record.employee.payFrequency}</span>
                             </p>
-                            <p>
+                            <p className="text-nowrap">
                               Bank Details:{" "}
                               <span>
                                 {record.employee.EmployeeInfo.bankAccount}
                               </span>
                             </p>
-                            <p>
+                            <p className="text-nowrap">
                               Basic Pay:{" "}
                               <span>
-                                {record.employee.payRate} /{" "}
+                                {record.employee.payRate} SAR /{" "}
                                 {record.employee.payFrequency}
                               </span>
                             </p>
@@ -125,19 +138,20 @@ const SalaryTable = ({
                               <span>
                                 {record.salary +
                                   (record.gosi || 0) +
-                                  (record.overtime || 0)}
+                                  (record.overtime || 0)}{" "}
+                                SAR
                               </span>
                             </p>
                           </div>
                           <div className="flex flex-col justify-start items-start self-start w-full gap-4">
                             <p className="font-semibold">Deductions</p>
-                            <ul className="ml-8 w-full">
-                              Cash Advance: <span>{record.advances || 0}</span>
+                            <ul className="">
+                              Cash Advance: <span>{record.advances || 0}</span>{" "}
+                              SAR
                             </ul>
                             <p className="font-semibold">
                               Other Deductions:{" "}
-                              <span>{record.otherDeductions || 0}</span>
-                              SAR
+                              <span>{record.otherDeductions || 0}</span> SAR
                             </p>
                             <h2 className="">
                               Total Deduction:{" "}
@@ -158,8 +172,16 @@ const SalaryTable = ({
                         </h2>
                       </div>
                     </div>
-                  </PopoverContent>
-                </Popover>
+                    <DialogFooter className="flex w-full">
+                      <Button variant="default" className="w-full">
+                        Print Payslip
+                      </Button>
+                      <Button variant="outline" className="w-full">
+                        Download Payslip
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
               </TableCell>
             </TableRow>
           );

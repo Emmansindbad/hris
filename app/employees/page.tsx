@@ -115,11 +115,6 @@ const Page = () => {
     setFilteredEmp(filtered);
   }, [selectedDept, searchQuery, sortOption, employees]);
 
-  // const sortedEmployees = useMemo(
-  //   () => sortEmployees({ employees: employees!, option: sortOption }),
-  //   [filteredEmp, sortOption, selectedDept, searchQuery],
-  // );
-
   if (!employees) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">

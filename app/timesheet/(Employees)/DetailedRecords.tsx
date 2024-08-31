@@ -36,22 +36,27 @@ const DetailedRecords = () => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const queries = useQueries({
-    queries: [
-      {
-        queryKey: ["recordsDetailed-TS-Emp"],
-        queryFn: async () =>
-          getEmpRecords({
-            employeeId: "clzhawwl70001yjlfiha5y2ph",
-          }) as Promise<EmployeeRecord[]>,
-        staleTime: 0,
-      },
-      {
-        queryKey: ["projects-all-TS-Emp"],
-        queryFn: async () => getProjects() as Promise<Project[]>,
-        staleTime: 0,
-      },
-    ],
+  const {
+    data: records,
+    isLoading: recordsLoading,
+    isError: recordsError,
+  } = useQuery({
+    queryKey: ["recordsDetailed-TS-Emp"],
+    queryFn: async () =>
+      getEmpRecords({
+        employeeId: "clzhawwl70001yjlfiha5y2ph",
+      }) as Promise<EmployeeRecord[]>,
+    staleTime: 0,
+  });
+
+  const {
+    data: projects,
+    isLoading: projectsLoading,
+    isError: projectsError,
+  } = useQuery({
+    queryKey: ["projects-all-TS-Emp"],
+    queryFn: async () => getProjects() as Promise<Project[]>,
+    staleTime: 0,
   });
 
   useEffect(() => {
@@ -73,11 +78,6 @@ const DetailedRecords = () => {
     }
     router.replace(pathname + "?" + initialParams.toString());
   }, []);
-
-  const records = queries[0].data;
-  const projects = queries[1].data;
-  const loading = queries.some((query) => query.isLoading);
-  const error = queries.some((query) => query.isError);
 
   const sortEmployees = ({
     empRecords,
@@ -134,7 +134,7 @@ const DetailedRecords = () => {
     return filteredRecords;
   };
 
-  if (loading) {
+  if (recordsLoading || projectsLoading) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
@@ -143,7 +143,7 @@ const DetailedRecords = () => {
     );
   }
 
-  if (error) {
+  if (recordsError || projectsError) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <p className="text-black/80 text-2xl">Error Loading Data</p>
