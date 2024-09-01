@@ -6,17 +6,22 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { cn, convertCurrency, lastFirst } from "@/lib/utils";
+import { cn, lastFirst } from "@/lib/utils";
 import { MONTHS, MONTHS_NUM_MAPPER } from "@/validators/option-validator";
-import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
+import { Check, ChevronsUpDown } from "lucide-react";
 import { Employee, EmployeeInfo } from "@prisma/client";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { createPayroll, getEmployees } from "./actions";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useMutation } from "@tanstack/react-query";
+import { createPayroll } from "../actions";
+import {
+  redirect,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { PayrollSchema } from "./PayrollRecords";
+import { PayrollSchema } from "../PayrollRecords";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import {
@@ -42,7 +47,7 @@ export type EmployeeWithInfo = Employee & {
   EmployeeInfo: EmployeeInfo;
 };
 
-const NewPayroll = () => {
+const NewPayrollForm = ({ employees }: { employees: EmployeeWithInfo[] }) => {
   const [employee, setEmployee] = useState<EmployeeWithInfo | null>(null);
   const router = useRouter();
   const pathname = usePathname();
@@ -53,19 +58,18 @@ const NewPayroll = () => {
     defaultValues: {
       year: new Date().getFullYear(),
       month: new Date().getMonth() + 1,
+      salary: 0,
+      remaining: 0,
+      days: 30,
+      hours: 240,
+      gosi: 0,
+      overtime: 0,
+      advances: 0,
+      otherDeductions: 0,
+      accumulatedCost: 0,
+      committedEquity: 0,
+      vestedEquity: 0,
     },
-  });
-
-  const {
-    data: employees,
-    isLoading: employeesLoading,
-    isError: employeeError,
-  } = useQuery({
-    queryKey: ["employees-payrolls-admin"],
-    queryFn: async () => {
-      return getEmployees() as Promise<EmployeeWithInfo[]>;
-    },
-    refetchInterval: 1000,
   });
 
   useEffect(() => {
@@ -84,8 +88,24 @@ const NewPayroll = () => {
     mutationFn: async (data: z.infer<typeof PayrollSchema>) => {
       return createPayroll(data);
     },
-    onSuccess: () => {
-      router.push(`${pathname}?tab=payslip`);
+    onSuccess: ({ month, year }) => {
+      toast({
+        title: "Success",
+        description: `Payslip for ${employee!.name} for ${MONTHS.options[month - 1].label}/${year} has been created`,
+        className: "bg-green-600 text-white",
+        duration: 5000,
+      });
+      form.reset();
+      router.push("/");
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description:
+          "An error occurred while creating the payroll, please try again",
+        duration: 5000,
+        variant: "destructive",
+      });
     },
   });
 
@@ -93,30 +113,16 @@ const NewPayroll = () => {
     newPayroll(data);
   };
 
-  const onInvalid = () => {
+  const onInvalid = (error: any) => {
     toast({
       title: "Error",
       description: "Please fill in all required fields",
       duration: 5000,
     });
+    console.log(error);
   };
-
-  if (employeesLoading) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
-        <p className="text-black/80 text-2xl">Loading Payroll Data</p>
-      </div>
-    );
-  }
-
-  if (employeeError) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <p className="text-black/80 text-2xl">Error Loading Employees</p>
-      </div>
-    );
-  }
+  console.log(form.getValues().salary);
+  console.log(form.getValues().employeeId);
 
   return (
     <div className="">
@@ -163,6 +169,12 @@ const NewPayroll = () => {
                                   onClick={() => {
                                     field.onChange(emp.id);
                                     setEmployee(emp);
+                                    form.setValue(
+                                      "salary",
+                                      emp.payFrequency === "Monthly"
+                                        ? emp.payRate
+                                        : emp.payRate * form.getValues().hours,
+                                    );
                                   }}
                                 >
                                   <Check
@@ -378,7 +390,15 @@ const NewPayroll = () => {
                                 placeholder="salary"
                                 className="border bg-transparent text-sm font-medium px-4 py-2"
                                 onChange={field.onChange}
-                                defaultValue={employee ? employee.payRate : 0}
+                                defaultValue={field.value}
+                                value={
+                                  (employee &&
+                                    (employee.payFrequency === "Monthly"
+                                      ? employee.payRate
+                                      : employee.payRate *
+                                        form.getValues().hours)) ||
+                                  0
+                                }
                               />
                             </FormControl>
                             <FormMessage />
@@ -400,7 +420,7 @@ const NewPayroll = () => {
                                 readOnly
                                 type="number"
                                 className="border bg-transparent text-sm font-medium px-4 py-2"
-                                defaultValue={employee ? employee.payRate : 0}
+                                value={employee ? employee.payRate : 0}
                               />
                             </FormControl>
                             <FormMessage />
@@ -425,7 +445,7 @@ const NewPayroll = () => {
                                 placeholder="Days"
                                 onChange={field.onChange}
                                 className="border bg-transparent text-sm font-medium px-4 py-2"
-                                defaultValue={30}
+                                defaultValue={field.value}
                               />
                             </FormControl>
                             <FormMessage />
@@ -446,7 +466,7 @@ const NewPayroll = () => {
                               <Input
                                 type="number"
                                 className="border bg-transparent text-sm font-medium px-4 py-2"
-                                defaultValue={240}
+                                defaultValue={field.value}
                                 onChange={field.onChange}
                                 placeholder="Hours"
                               />
@@ -471,7 +491,7 @@ const NewPayroll = () => {
                               <Input
                                 type="number"
                                 className="w-full border bg-transparent text-sm font-medium px-4 py-2"
-                                defaultValue={0}
+                                defaultValue={field.value}
                                 onChange={field.onChange}
                                 placeholder="GOSI"
                               />
@@ -496,11 +516,7 @@ const NewPayroll = () => {
                                 className="w-full border bg-transparent text-sm font-medium px-4 py-2"
                                 placeholder="Overtime"
                                 onChange={field.onChange}
-                                defaultValue={
-                                  form.getValues().hours > 240
-                                    ? form.getValues().hours - 240 * 3.75 * 1.5
-                                    : 0
-                                }
+                                defaultValue={field.value}
                               />
                             </FormControl>
                             <FormMessage />
@@ -515,12 +531,11 @@ const NewPayroll = () => {
                   <p className="font-medium leading-none text-xl text-green-600">
                     $
                     {form.getValues().salary
-                      ? form.getValues().salary +
-                        form.getValues().remaining +
-                        form.getValues().otherDeductions +
-                        form.getValues().gosi +
-                        form.getValues().overtime +
-                        form.getValues().advances
+                      ? Number(form.getValues().salary || 0) +
+                        Number(form.getValues().remaining || 0) +
+                        Number(form.getValues().otherDeductions || 0) +
+                        Number(form.getValues().gosi || 0) +
+                        Number(form.getValues().overtime || 0)
                       : 0}
                   </p>
                 </CardFooter>
@@ -546,7 +561,7 @@ const NewPayroll = () => {
                               className="w-full border px-4 py-2 bg-transparent text-sm font-medium"
                               placeholder="advances"
                               onChange={field.onChange}
-                              defaultValue={0}
+                              defaultValue={field.value}
                             />
                           </FormControl>
                           <FormMessage />
@@ -569,7 +584,7 @@ const NewPayroll = () => {
                               className="w-full border bg-transparent text-sm font-medium px-4 py-2"
                               placeholder="Remaining"
                               onChange={field.onChange}
-                              defaultValue={0}
+                              defaultValue={field.value}
                             />
                           </FormControl>
                           <FormMessage />
@@ -636,17 +651,10 @@ const NewPayroll = () => {
                             <Input
                               type="number"
                               className="w-full bg-transparent text-sm font-medium px-4"
-                              defaultValue={
-                                employee
-                                  ? convertCurrency(
-                                      form.getValues().accumulatedCost || 0,
-                                      employee.EmployeeInfo.country ||
-                                        "Saudi Arabia",
-                                    )
-                                  : ""
-                              }
+                              defaultValue={field.value}
                               placeholder="Accumulated Cost"
                               onChange={field.onChange}
+                              value={field.value}
                             />
                           </FormControl>
                           <FormMessage />
@@ -667,7 +675,7 @@ const NewPayroll = () => {
                             <Input
                               type="number"
                               className="w-full border bg-transparent text-sm font-medium px-4 py-2"
-                              defaultValue={0}
+                              defaultValue={field.value}
                               placeholder="Committed Equity"
                               onChange={field.onChange}
                             />
@@ -690,7 +698,7 @@ const NewPayroll = () => {
                             <Input
                               type="number"
                               className="w-full border bg-transparent text-sm font-medium px-4 py-2"
-                              defaultValue={0}
+                              defaultValue={field.value}
                               placeholder="Vested Equity"
                               onChange={field.onChange}
                             />
@@ -715,13 +723,13 @@ const NewPayroll = () => {
                           {form.getValues().employeeId &&
                             form.getValues().salary &&
                             (form.getValues().salary +
-                              (form.getValues().overtime || 0) +
-                              (form.getValues().gosi || 0) -
-                              (form.getValues().remaining || 0) -
-                              (form.getValues().advances || 0) -
-                              (form.getValues().otherDeductions || 0)) *
+                              form.getValues().overtime +
+                              form.getValues().gosi -
+                              form.getValues().remaining -
+                              form.getValues().advances -
+                              form.getValues().otherDeductions) *
                               3.75 +
-                              " SAR"}
+                              "SAR"}
                         </p>
                       </div>
                     </div>
@@ -735,11 +743,11 @@ const NewPayroll = () => {
                             form.getValues().salary &&
                             "$" +
                               (form.getValues().salary +
-                                (form.getValues().overtime || 0) +
-                                (form.getValues().gosi || 0) -
-                                (form.getValues().remaining || 0) -
-                                (form.getValues().advances || 0) -
-                                (form.getValues().otherDeductions || 0))}
+                                form.getValues().overtime +
+                                form.getValues().gosi -
+                                form.getValues().remaining -
+                                form.getValues().advances -
+                                form.getValues().otherDeductions)}
                         </p>
                       </div>
                     </div>
@@ -764,4 +772,4 @@ const NewPayroll = () => {
   );
 };
 
-export default NewPayroll;
+export default NewPayrollForm;

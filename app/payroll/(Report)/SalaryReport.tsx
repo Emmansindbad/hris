@@ -10,66 +10,25 @@ import {
 import { cn } from "@/lib/utils";
 import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
 import { MONTHS, MONTHS_NUM_MAPPER } from "@/validators/option-validator";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Employee, EmployeeInfo, PayRoll } from "@prisma/client";
-import { useQuery } from "@tanstack/react-query";
-import {
-  getEmployee,
-  getEmployees,
-  getPayrollByEmployee,
-  getPayrolls,
-} from "./actions";
 import { useAuthStore } from "@/store/AuthStore";
 import SalaryTable from "./SalaryTable";
+import { EmployeeWithInfo, PayRollRecords } from "../models";
 
 export const dynamic = "force-dynamic";
 
-type PayRollRecords = PayRoll & {
-  employee: Employee & { EmployeeInfo: EmployeeInfo };
-};
-
-type EmployeeWithInfo = Employee & {
-  EmployeeInfo: EmployeeInfo;
-};
-
-const SalaryReport = () => {
+const SalaryReport = ({
+  employees,
+  payrolls,
+}: {
+  employees: EmployeeWithInfo[];
+  payrolls: PayRollRecords[];
+}) => {
   const admin = useAuthStore((state) => state.user?.isAdmin);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-
-  const {
-    data: payrolls,
-    isLoading: payrollsLoading,
-    isError: payrollsError,
-  } = useQuery({
-    queryKey: ["all-payrolls-list"],
-    queryFn: async () => {
-      return admin
-        ? (getPayrolls() as Promise<PayRollRecords[]>)
-        : (getPayrollByEmployee({
-            employeeId: "clzhawwl70001yjlfiha5y2ph",
-          }) as Promise<PayRollRecords[]>);
-    },
-    refetchInterval: 1000,
-  });
-
-  const {
-    data: employees,
-    isLoading: employeesLoading,
-    isError: employeesError,
-  } = useQuery({
-    queryKey: ["employees-list"],
-    queryFn: async () => {
-      return admin
-        ? (getEmployees() as Promise<EmployeeWithInfo[]>)
-        : (getEmployee({
-            employeeId: "S0000001",
-          }) as Promise<EmployeeWithInfo>);
-    },
-    refetchInterval: 1000,
-  });
 
   useEffect(() => {
     const initialParams = new URLSearchParams(searchParams.toString());
@@ -100,6 +59,11 @@ const SalaryReport = () => {
         (record) => record.month === parseInt(searchParams.get("month")!),
       );
     }
+    if (!admin) {
+      filteredRecords = filteredRecords.filter(
+        (record) => record.employee.id === "S0000002",
+      );
+    }
     return filteredRecords;
   };
 
@@ -112,24 +76,6 @@ const SalaryReport = () => {
     }
     router.replace(pathname + "?" + newParams.toString());
   };
-
-  if (payrollsLoading || employeesLoading) {
-    console.log(payrollsLoading, employeesLoading);
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
-        <p className="text-black/80 text-2xl">Loading Data...</p>
-      </div>
-    );
-  }
-
-  if (payrollsError || employeesError) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <p className="text-black/80 text-2xl">Error Loading Data</p>
-      </div>
-    );
-  }
 
   return (
     <MaxWidthWrapper className="my-4">

@@ -1,17 +1,13 @@
-"use client";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useSearchParams } from "next/navigation";
-import PaySlip from "./PaySlip";
-import SalaryReport from "./SalaryReport";
-import NewPayroll from "./NewPayroll";
+import PaySlipTab from "./(PaySlip)/PaySlipTab";
+import NewPayrollTab from "./(NewPayroll)/NewPayrollTab";
+import ReportTab from "./(Report)/ReportTab";
 
 const PayrollAdminView = () => {
-  const searchParams = useSearchParams();
-  const tab = searchParams.get("tab");
   return (
     <MaxWidthWrapper className="flex flex-col md:flex-row lg:flex-row gap-1.5 py-4 justify-center items-center my-5">
-      <Tabs defaultValue={tab || "payslip"} className="w-full">
+      <Tabs defaultValue={"payslip"} className="w-full">
         <TabsList className="grid grid-cols-3 w-full">
           <TabsTrigger value="payslip">Pay Slip</TabsTrigger>
           <TabsTrigger value="report">Salary Report</TabsTrigger>
@@ -21,19 +17,19 @@ const PayrollAdminView = () => {
           value="payslip"
           className="flex justify-center items-center w-full"
         >
-          <PaySlip />
+          <PaySlipTab />
         </TabsContent>
         <TabsContent
           value="report"
           className="flex justify-center items-center w-full"
         >
-          <SalaryReport />
+          <ReportTab />
         </TabsContent>
         <TabsContent
           value="new"
           className="flex justify-center items-center w-full"
         >
-          <NewPayroll />
+          <NewPayrollTab />
         </TabsContent>
       </Tabs>
     </MaxWidthWrapper>
