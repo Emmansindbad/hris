@@ -2,19 +2,34 @@ import { z } from "zod";
 
 const PayrollSchema = z.object({
   employeeId: z.string(),
-  salary: z.number(),
-  hours: z.number(),
-  days: z.number(),
-  advances: z.number(),
-  remaining: z.number(),
-  otherDeductions: z.number(),
-  overtime: z.number(),
-  gosi: z.number(),
-  accumulatedCost: z.number(),
-  committedEquity: z.number(),
-  vestedEquity: z.number(),
-  month: z.number(),
-  year: z.number(),
+  salary: z.coerce.number(),
+  hours: z.coerce.number(),
+  days: z.coerce.number(),
+  advances: z.coerce.number(),
+  remaining: z.coerce.number(),
+  otherDeductions: z.coerce.number(),
+  overtime: z.coerce.number(),
+  gosi: z.coerce.number(),
+  accumulatedCost: z.coerce.number(),
+  committedEquity: z.coerce.number(),
+  vestedEquity: z.coerce.number(),
+  month: z.coerce.number(),
+  year: z.coerce.number(),
 });
 
-export { PayrollSchema };
+const ModifyPayrollSchema = z.object({
+  salary: z.coerce.number(),
+  hours: z.coerce.number(),
+  days: z.coerce.number(),
+  advances: z.coerce.number(),
+  remaining: z.coerce.number(),
+  otherDeductions: z.coerce.number(),
+  overtime: z.coerce.number(),
+  gosi: z.coerce.number(),
+  accumulatedCost: z.coerce.number(),
+  committedEquity: z.coerce.number(),
+  vestedEquity: z.coerce.number(),
+  payrollId: z.string(),
+});
+
+export { PayrollSchema, ModifyPayrollSchema };

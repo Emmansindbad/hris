@@ -1,5 +1,7 @@
 "use server";
 import { db } from "@/db";
+import { z } from "zod";
+import { ModifyPayrollSchema, PayrollSchema } from "./PayrollRecords";
 
 export const getEmployees = async () => {
   const res = await db.employee.findMany({
@@ -61,11 +63,15 @@ export const getPayrollByDate = async (month: number, year: number) => {
   return res;
 };
 
-export const createPayroll = async (data: any) => {
+export const createPayroll = async (data: z.infer<typeof PayrollSchema>) => {
   const res = await db.payRoll.create({ data });
   return res;
 };
-export const updatePayroll = async (id: string, data: any) => {
+export const updatePayroll = async (
+  obj: z.infer<typeof ModifyPayrollSchema>
+) => {
+  const { payrollId: id, ...data } = obj;
+  console.log(obj);
   const res = await db.payRoll.update({ where: { id }, data });
   return res;
 };

@@ -8,43 +8,24 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { MONTHS, MONTHS_NUM_MAPPER } from "@/validators/option-validator";
-import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
+import { Check, ChevronsUpDown } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import { getEmployees, getPayrolls } from "./actions";
-import { Employee, EmployeeInfo, PayRoll } from "@prisma/client";
-import { useQuery } from "@tanstack/react-query";
+import { PayRoll } from "@prisma/client";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import PayrollDetails from "./PayrollDetails";
+import { EmployeeWithInfo } from "../models";
 
-export type EmployeeWithInfo = Employee & {
-  EmployeeInfo: EmployeeInfo;
-};
-
-const PaySlip = () => {
+const PaySlip = ({
+  employees,
+  payrolls,
+}: {
+  employees: EmployeeWithInfo[];
+  payrolls: PayRoll[];
+}) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-
-  const {
-    data: employees,
-    isLoading: employeesLoading,
-    isError: employeesError,
-  } = useQuery({
-    queryKey: ["emp-list-admins-payrolls"],
-    queryFn: async () => getEmployees() as Promise<EmployeeWithInfo[]>,
-    refetchInterval: 1000,
-  });
-
-  const {
-    data: payrolls,
-    isLoading: payrollsLoading,
-    isError: payrollsError,
-  } = useQuery({
-    queryKey: ["payrolls-all-list-admins-pays"],
-    queryFn: async () => getPayrolls() as Promise<PayRoll[]>,
-    refetchInterval: 1000,
-  });
 
   useEffect(() => {
     const initialParams = new URLSearchParams(searchParams.toString());
@@ -66,7 +47,9 @@ const PaySlip = () => {
         initialParams.set("year", new Date().getFullYear().toString());
       }
     }
-    router.replace(pathname + "?" + initialParams.toString());
+    router.replace(pathname + "?" + initialParams.toString(), {
+      scroll: false,
+    });
   }, [pathname, employees]);
 
   const updateSearchParams = (key: string, value: string | null) => {
@@ -76,26 +59,8 @@ const PaySlip = () => {
     } else {
       newParams.delete(key);
     }
-    router.replace(pathname + "?" + newParams.toString());
+    router.replace(pathname + "?" + newParams.toString(), { scroll: false });
   };
-
-  if (employeesLoading || payrollsLoading) {
-    console.log(employeesLoading, payrollsLoading);
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
-        <p className="text-black/80 text-2xl">Loading Payroll Data</p>
-      </div>
-    );
-  }
-
-  if (employeesError || payrollsError) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <p className="text-black/80 text-2xl">Error Loading Data</p>
-      </div>
-    );
-  }
 
   return (
     <div className="">
@@ -108,8 +73,10 @@ const PaySlip = () => {
                 role="combobox"
                 className="w-full justify-between"
               >
-                {employees?.find((emp) => emp.id === searchParams.get("emp"))!
-                  .name || "Select Employee"}
+                {(searchParams.get("emp") &&
+                  employees?.find((emp) => emp.id === searchParams.get("emp"))!
+                    .name) ||
+                  "Select Employee"}
                 <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
               </Button>
             </DropdownMenuTrigger>
