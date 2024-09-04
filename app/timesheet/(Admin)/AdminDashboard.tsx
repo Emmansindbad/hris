@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { Loader2, TrendingUp } from "lucide-react";
+import { TrendingUp } from "lucide-react";
 import { Label, Pie, PieChart } from "recharts";
 
 import {
@@ -19,26 +19,10 @@ import {
 } from "@/components/ui/chart";
 import { ACTIVITY } from "@/validators/option-validator";
 import { ACTIVITY_CHART } from "@/validators/chart-options";
-import { useQuery } from "@tanstack/react-query";
-import {
-  getProjects,
-  getRecordsByActivity,
-  getRecordsByProject,
-} from "../actions";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Project } from "@prisma/client";
-
-type GroupByProject = {
-  projectId: string;
-  _sum: { hours: number };
-};
-
-type GroupByActivity = {
-  activity: string;
-  _sum: { hours: number };
-};
-
+import { GroupByActivity, GroupByProject } from "../models";
 const projectChartConfig = {
   hours: {
     label: "Hours",
@@ -52,7 +36,15 @@ const activityChartConfig = {
   ...ACTIVITY_CHART,
 } satisfies ChartConfig;
 
-const Dashboard = () => {
+const Dashboard = ({
+  projectGroups,
+  activityGroups,
+  projects,
+}: {
+  projectGroups: GroupByProject[];
+  activityGroups: GroupByActivity[];
+  projects: Project[];
+}) => {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -60,57 +52,22 @@ const Dashboard = () => {
     router.replace(pathname + "?tab=dashboard");
   }, [pathname]);
 
-  const {
-    data: projectGroups,
-    isLoading: projGroupsLoading,
-    isError: projGroupsError,
-  } = useQuery({
-    queryKey: ["recordsByProject-Admin"],
-    queryFn: async () => getRecordsByProject() as Promise<GroupByProject[]>,
-    refetchInterval: 1000,
-  });
-
-  const {
-    data: activityGroups,
-    isLoading: actGroupsLoading,
-    isError: actGroupsError,
-  } = useQuery({
-    queryKey: ["recordsByActivity-Admin"],
-    queryFn: async () => getRecordsByActivity() as Promise<GroupByActivity[]>,
-    refetchInterval: 1000,
-  });
-
-  const {
-    data: projects,
-    isLoading: projectsLoading,
-    isError: projectsError,
-  } = useQuery({
-    queryKey: ["projects-Admin"],
-    queryFn: async () => getProjects() as Promise<Project[]>,
-    refetchInterval: 1000,
-  });
-
   const chartProjects = React.useMemo(() => {
-    return (
-      projects &&
-      projects!.map((project, index) => {
-        return {
-          project: project.name,
-          hours:
-            (projectGroups &&
-              projectGroups.find((record) => record.projectId === project.id)
-                ?._sum.hours) ||
-            0,
-          fill: `hsl(var(--chart-${index}))`,
-        };
-      })
-    );
+    return projects.map((project, index) => {
+      return {
+        project: project.name,
+        hours:
+          (projectGroups &&
+            projectGroups.find((record) => record.projectId === project.id)
+              ?._sum.hours) ||
+          0,
+        fill: `hsl(var(--chart-${index}))`,
+      };
+    });
   }, [projectGroups]);
 
   const projectHours = React.useMemo(() => {
-    return (
-      chartProjects && chartProjects.reduce((acc, curr) => acc + curr.hours, 0)
-    );
+    return chartProjects.reduce((acc, curr) => acc + curr.hours, 0);
   }, [chartProjects]);
 
   const chartActivity = React.useMemo(() => {
@@ -130,23 +87,6 @@ const Dashboard = () => {
   const activityHours = React.useMemo(() => {
     return chartActivity.reduce((acc, curr) => acc + curr.hours, 0);
   }, [chartActivity]);
-
-  if (projGroupsLoading || actGroupsLoading || projectsLoading) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
-        <p className="text-black/80 text-2xl">Loading Employees Data</p>
-      </div>
-    );
-  }
-
-  if (projGroupsError || actGroupsError || projectsError) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <p className="text-black/80 text-2xl">Error Loading Data</p>
-      </div>
-    );
-  }
 
   return (
     <div className="grid grid-cols-2 gap-24">

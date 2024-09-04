@@ -26,10 +26,9 @@ import {
 } from "@/components/ui/form";
 import { useMutation } from "@tanstack/react-query";
 import { updatePayroll } from "../actions";
-import { queryClient } from "@/components/Provider";
 import { EmployeeWithInfo } from "../models";
 import { Loader2 } from "lucide-react";
-import { MONTHS, MONTHS_MAPPER } from "@/validators/option-validator";
+import { MONTHS } from "@/validators/option-validator";
 
 const PayrollDetails = ({
   employee,

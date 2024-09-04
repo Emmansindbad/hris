@@ -1,13 +1,16 @@
-"use client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import TimeSheetForm from "./TimeSheetForm";
-import RecordsPage from "./(Employees)/RecordsPage";
-import DetailedRecords from "./(Employees)/DetailedRecords";
-import Dashboard from "./(Employees)/EmployeeDashboard";
+import RecordsTab from "./(Admin)/RecordsTab";
+import DetailedRecordsTab from "./(Admin)/DetailedRecordsTab";
+import EmployeeDashboardTab from "./(Employees)/DashboardTab";
+import NewTimesheetTab from "./NewTimeSheetTab";
 
-const RecordsViewEmployee = () => {
+const TimesheetEmployeeView = async ({
+  searchParams,
+}: {
+  searchParams?: { [key: string]: string | undefined };
+}) => {
   return (
-    <Tabs defaultValue="records-view" className="w-full">
+    <Tabs defaultValue={searchParams?.tab ?? "records-view"} className="w-full">
       <TabsList className="grid grid-cols-4 w-full">
         <TabsTrigger value="records-view">Timesheet Records</TabsTrigger>
         <TabsTrigger value="detailed-records">Detailed Records</TabsTrigger>
@@ -18,28 +21,28 @@ const RecordsViewEmployee = () => {
         value="records-view"
         className="flex justify-center items-center w-full"
       >
-        <RecordsPage />
+        <RecordsTab />
       </TabsContent>
       <TabsContent
         value="detailed-records"
         className="flex justify-center items-center w-full"
       >
-        <DetailedRecords />
+        <DetailedRecordsTab />
       </TabsContent>
       <TabsContent
         value="dashboard"
         className="flex justify-center items-center w-full"
       >
-        <Dashboard />
+        <EmployeeDashboardTab />
       </TabsContent>
       <TabsContent
         value="form"
         className="flex justify-center items-center w-full"
       >
-        <TimeSheetForm />
+        <NewTimesheetTab />
       </TabsContent>
     </Tabs>
   );
 };
 
-export default RecordsViewEmployee;
+export default TimesheetEmployeeView;

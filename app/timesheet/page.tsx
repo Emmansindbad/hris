@@ -1,19 +1,14 @@
-"use client";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
-import RecordsViewAdmin from "./RecordsViewAdmin";
-import RecordsViewEmployee from "./RecordsViewEmployee";
-import { useAuthStore } from "@/store/AuthStore";
-import Error from "./error";
+import TimesheetView from "./TimesheetView";
 
-const Page = () => {
-  const user = useAuthStore((state) => state.user);
-  if (!user) {
-    return <Error />;
-  }
+const Page = async ({
+  searchParams,
+}: {
+  searchParams?: { [key: string]: string | undefined };
+}) => {
   return (
     <MaxWidthWrapper className="flex flex-col md:flex-row lg:flex-row gap-1.5 py-4 justify-center items-center my-5">
-      {user.isAdmin && <RecordsViewAdmin />}
-      {!user.isAdmin && <RecordsViewEmployee />}
+      <TimesheetView searchParams={searchParams} />
     </MaxWidthWrapper>
   );
 };

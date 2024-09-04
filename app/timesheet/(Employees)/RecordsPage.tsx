@@ -30,23 +30,10 @@ type GroupByEmployee = {
 
 type TimeCategories = "satisfactory" | "unsatisfactory" | "excellent";
 
-const RecordsPage = () => {
+const RecordsPage = ({ records }: { records: GroupByEmployee[] }) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-
-  const {
-    data: records,
-    isLoading: recordsByEmployeeLoading,
-    isError: recordsByEmployeeError,
-  } = useQuery({
-    queryKey: ["employeeRecordsPage-Emp"],
-    queryFn: async () =>
-      getRecordsEmployeeGroupByDate({
-        employeeId: "clzhawwl70001yjlfiha5y2ph",
-      }) as Promise<GroupByEmployee[]>,
-    refetchInterval: 1000,
-  });
 
   useEffect(() => {
     const initialParams = new URLSearchParams(searchParams.toString());
@@ -121,7 +108,7 @@ const RecordsPage = () => {
         option: SORT_DATES.options.find(
           (option) => option.value === searchParams.get("sort"),
         )!,
-      });
+      })!;
     }
     return filteredRecords;
   };
@@ -135,23 +122,6 @@ const RecordsPage = () => {
     }
     router.replace(pathname + "?" + newParams.toString());
   };
-
-  if (recordsByEmployeeLoading) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
-        <p className="text-black/80 text-2xl">Loading Employees Data</p>
-      </div>
-    );
-  }
-
-  if (recordsByEmployeeError) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <p className="text-black/80 text-2xl">Error Loading Data</p>
-      </div>
-    );
-  }
 
   return (
     <MaxWidthWrapper>

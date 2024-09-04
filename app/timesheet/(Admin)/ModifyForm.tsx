@@ -5,6 +5,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ProjectStatus } from "@prisma/client";
 import {
   Form,
   FormControl,
@@ -18,12 +19,10 @@ import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, ChevronsUpDown } from "lucide-react";
 import {
-  PROJECT_MAPPER,
   ACTIVITY_MAPPER,
   ACTIVITY,
   HOURS,
   MINUTES,
-  PROJECT,
 } from "@/validators/option-validator";
 
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -38,15 +37,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Project } from "@prisma/client";
 
 const ModifyForm = ({
   currRecord,
   onSubmit,
   onInvalid,
+  projects,
 }: {
   currRecord: z.infer<typeof AppliedRecord>;
   onSubmit: (data: z.infer<typeof AppliedRecord>) => void;
   onInvalid: (errors: any) => void;
+  projects: Project[];
 }) => {
   const form = useForm<z.infer<typeof AppliedRecord>>({
     resolver: zodResolver(AppliedRecord),
@@ -76,7 +78,7 @@ const ModifyForm = ({
               control={form.control}
               name="project"
               render={({ field }) => (
-                <FormItem className="flex flex-row gap-2 items-center justify-center w-72">
+                <FormItem className="flex flex-row gap-2 items-center justify-center w-72 z-[99999]">
                   <FormLabel className="w-24 font-semibold">Project</FormLabel>
                   <FormControl>
                     <DropdownMenu>
@@ -91,36 +93,44 @@ const ModifyForm = ({
                             },
                           )}
                         >
-                          {PROJECT_MAPPER[form.getValues().project] ||
+                          {(form.getValues().project &&
+                            projects!.find(
+                              (project) =>
+                                project.id === form.getValues().project,
+                            )!.name) ||
                             "Project"}
                           <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent className="z-[9999]">
                         <ScrollArea className="w-[200px] h-[150px]">
-                          {PROJECT.options.map((project) => (
-                            <DropdownMenuItem
-                              key={project.value}
-                              className={cn(
-                                "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
-                                {
-                                  "bg-zinc-100":
-                                    project.value === form.getValues().project,
-                                },
-                              )}
-                              onClick={() => field.onChange(project.value)}
-                            >
-                              <Check
+                          {projects!
+                            .filter(
+                              (proj) => proj.status !== ProjectStatus.inactive,
+                            )
+                            .map((project) => (
+                              <DropdownMenuItem
+                                key={project.id}
                                 className={cn(
-                                  "mr-2 h-4 w-4",
-                                  project.value === form.getValues().project
-                                    ? "opacity-100"
-                                    : "opacity-0",
+                                  "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
+                                  {
+                                    "bg-zinc-100":
+                                      project.id === form.getValues().project,
+                                  },
                                 )}
-                              />
-                              {project.label}
-                            </DropdownMenuItem>
-                          ))}
+                                onClick={() => field.onChange(project.id)}
+                              >
+                                <Check
+                                  className={cn(
+                                    "mr-2 h-4 w-4",
+                                    project.id === form.getValues().project
+                                      ? "opacity-100"
+                                      : "opacity-0",
+                                  )}
+                                />
+                                {project.name}
+                              </DropdownMenuItem>
+                            ))}
                         </ScrollArea>
                       </DropdownMenuContent>
                     </DropdownMenu>

@@ -8,14 +8,7 @@ import {
   SORT_DATES,
   ACTIVITY,
 } from "@/validators/option-validator";
-import {
-  Employee,
-  EmployeeInfo,
-  TimeRecord,
-  Department,
-  Activity,
-  Project,
-} from "@prisma/client";
+import { Department, Activity, Project } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { ChevronsUpDown, Check, Loader2 } from "lucide-react";
 import { useEffect, useMemo } from "react";
@@ -27,18 +20,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import DetailedRecordsTable from "./DetailedRecordsTable";
-import { useQueries, useQuery } from "@tanstack/react-query";
-import { getProjects, getRecords } from "../actions";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ScrollArea } from "@/components/ui/scroll-area";
-type EmployeeRecord = TimeRecord & {
-  employee: Employee & { EmployeeInfo: EmployeeInfo };
-};
-
-type SimplifiedEmployee = {
-  id: string;
-  name: string;
-};
+import { EmployeeRecord, SimplifiedEmployee } from "../models";
 
 const csvConfig = mkConfig({
   useKeysAsHeaders: true,
@@ -48,30 +32,35 @@ const csvConfig = mkConfig({
   showTitle: true,
 });
 
-const DetailedRecords = () => {
+const DetailedRecords = ({
+  records,
+  projects,
+}: {
+  records: EmployeeRecord[];
+  projects: Project[];
+}) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-
-  const {
-    data: records,
-    isLoading,
-    isError,
-  } = useQuery({
-    queryKey: ["detailed-records-admin"],
-    queryFn: async () => getRecords() as Promise<EmployeeRecord[]>,
-    refetchInterval: 1000,
-  });
-
-  const {
-    data: projects,
-    isLoading: projLoading,
-    isError: projError,
-  } = useQuery({
-    queryKey: ["projects-all-detailed-admin"],
-    queryFn: async () => getProjects() as Promise<Project[]>,
-    refetchInterval: 1000,
-  });
+  useEffect(() => {
+    const initialParams = new URLSearchParams(searchParams.toString());
+    if (
+      !initialParams.has("tab") ||
+      initialParams.get("tab") !== "detailed-records"
+    ) {
+      initialParams.delete("tab");
+      initialParams.delete("sort");
+      initialParams.delete("emp");
+      initialParams.delete("dept");
+      initialParams.delete("proj");
+      initialParams.delete("act");
+      initialParams.set("tab", "detailed-records");
+    }
+    if (!initialParams.has("sort")) {
+      initialParams.set("sort", "descending");
+    }
+    router.replace(pathname + "?" + initialParams.toString());
+  }, []);
 
   const sortEmployees = ({
     empRecords,
@@ -106,23 +95,6 @@ const DetailedRecords = () => {
     return Array.from(emps.values());
   }, [records]);
 
-  if (isLoading || projLoading) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
-        <p className="text-black/80 text-2xl">Loading Employees Data</p>
-      </div>
-    );
-  }
-
-  if (isError || projError) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <p className="text-black/80 text-2xl">Error Loading Data</p>
-      </div>
-    );
-  }
-
   const formatMinutes = (minutes: number) => {
     return ":" + minutes.toString().padStart(2, "0");
   };
@@ -156,7 +128,7 @@ const DetailedRecords = () => {
         option: SORT_DATES.options.find(
           (option) => option.value === searchParams.get("sort"),
         )!,
-      });
+      })!;
     }
     return filteredRecords;
   };

@@ -23,41 +23,22 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import DetailedRecordsTable from "./DetailedRecordsTable";
-import { useQuery } from "@tanstack/react-query";
-import { getEmpRecords, getProjects } from "../actions";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ScrollArea } from "@/components/ui/scroll-area";
 type EmployeeRecord = TimeRecord & {
   employee: Employee & { EmployeeInfo: EmployeeInfo };
 };
 
-const DetailedRecords = () => {
+const DetailedRecords = ({
+  records,
+  projects,
+}: {
+  records: EmployeeRecord[];
+  projects: Project[];
+}) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-
-  const {
-    data: records,
-    isLoading: recordsLoading,
-    isError: recordsError,
-  } = useQuery({
-    queryKey: ["recordsDetailed-TS-Emp"],
-    queryFn: async () =>
-      getEmpRecords({
-        employeeId: "clzhawwl70001yjlfiha5y2ph",
-      }) as Promise<EmployeeRecord[]>,
-    refetchInterval: 1000,
-  });
-
-  const {
-    data: projects,
-    isLoading: projectsLoading,
-    isError: projectsError,
-  } = useQuery({
-    queryKey: ["projects-all-TS-Emp"],
-    queryFn: async () => getProjects() as Promise<Project[]>,
-    refetchInterval: 1000,
-  });
 
   useEffect(() => {
     const initialParams = new URLSearchParams(searchParams.toString());
@@ -129,27 +110,10 @@ const DetailedRecords = () => {
         option: SORT_DATES.options.find(
           (option) => option.value === searchParams.get("sort"),
         )!,
-      });
+      })!;
     }
     return filteredRecords;
   };
-
-  if (recordsLoading || projectsLoading) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
-        <p className="text-black/80 text-2xl">Loading Employees Data</p>
-      </div>
-    );
-  }
-
-  if (recordsError || projectsError) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <p className="text-black/80 text-2xl">Error Loading Data</p>
-      </div>
-    );
-  }
 
   if (!records) {
     return (

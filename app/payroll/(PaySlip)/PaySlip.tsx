@@ -223,7 +223,7 @@ const PaySlip = ({
               payroll.year.toString() === searchParams.get("year"),
           )!
         }
-      ></PayrollDetails>
+      />
     </div>
   );
 };

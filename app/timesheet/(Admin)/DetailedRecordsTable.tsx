@@ -1,5 +1,5 @@
 "use client";
-import { toast, useToast } from "@/components/ui/use-toast";
+import { toast } from "@/components/ui/use-toast";
 import {} from "@/validators/option-validator";
 import { useRouter } from "next/navigation";
 import { modifyRecord } from "../actions";
@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { PROJECT_MAPPER, ACTIVITY_MAPPER } from "@/validators/option-validator";
+import { ACTIVITY_MAPPER } from "@/validators/option-validator";
 
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
@@ -159,6 +159,7 @@ const DetailedRecordsTable = ({
                   </DialogTrigger>
                   <ModifyForm
                     key={record.id}
+                    projects={projects}
                     currRecord={currentRecord}
                     onSubmit={onSubmit}
                     onInvalid={onInvalid}

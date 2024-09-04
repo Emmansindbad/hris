@@ -27,18 +27,18 @@ import {
   MINUTES,
 } from "@/validators/option-validator";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
+import { Check, ChevronsUpDown } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { addRecord, getProjects } from "./actions";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { addRecord } from "./actions";
+import { useMutation } from "@tanstack/react-query";
 import { RecordSchema } from "./record";
 import { useEffect } from "react";
 import { queryClient } from "@/components/Provider";
 import { Project } from "@prisma/client";
 
-const TimeSheetForm = () => {
+const TimeSheetForm = ({ projects }: { projects: Project[] }) => {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -52,16 +52,6 @@ const TimeSheetForm = () => {
       employeeId: "S0000002",
       date: new Date(),
     },
-  });
-
-  const {
-    data: projects,
-    isLoading: projectsLoading,
-    isError: projectsError,
-  } = useQuery({
-    queryKey: ["project-list"],
-    queryFn: async () => getProjects() as Promise<Project[]>,
-    refetchInterval: 1000,
   });
 
   const { toast } = useToast();
@@ -110,23 +100,6 @@ const TimeSheetForm = () => {
     });
   };
   const date = new Date(Date.now());
-
-  if (projectsLoading) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
-        <p className="text-black/80 text-2xl">Loading Employees Data</p>
-      </div>
-    );
-  }
-  if (projectsError) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <p className="text-black/80 text-2xl">Error Loading Data</p>
-      </div>
-    );
-  }
-  console.log(form.getValues());
 
   return (
     <Form {...form}>

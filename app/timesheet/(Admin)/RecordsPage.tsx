@@ -9,12 +9,7 @@ import {
   TIME_CATEGORIES,
   TIME_CATEGORIES_MAPPER,
 } from "@/validators/option-validator";
-import {
-  Employee,
-  EmployeeInfo,
-  Department,
-  EmployeeStatus,
-} from "@prisma/client";
+import { Department, EmployeeStatus } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { ChevronsUpDown, Check, Loader2 } from "lucide-react";
 import { useEffect, useMemo } from "react";
@@ -26,38 +21,15 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import RecordsTable from "./RecordsTable";
-import { getRecordsByEmployee } from "../actions";
-import { useQuery } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-
-type GroupByEmployee = {
-  id: string;
-  employee: Employee & { EmployeeInfo: EmployeeInfo };
-  hours: number;
-  date: Date;
-};
-
-type SimplifiedEmployee = {
-  id: string;
-  name: string;
-};
+import { GroupByEmployee, SimplifiedEmployee } from "../models";
 
 type TimeCategories = "satisfactory" | "unsatisfactory" | "excellent";
 
-const RecordsPage = () => {
+const RecordsPage = ({ records }: { records: GroupByEmployee[] }) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-
-  const {
-    data: records,
-    isLoading: recordsLoading,
-    isError: recordsError,
-  } = useQuery({
-    queryKey: ["recordsPageEmployee-Admin"],
-    queryFn: async () => getRecordsByEmployee() as Promise<GroupByEmployee[]>,
-    refetchInterval: 1000,
-  });
 
   useEffect(() => {
     const initialParams = new URLSearchParams(searchParams.toString());
@@ -86,7 +58,7 @@ const RecordsPage = () => {
     empRecords: GroupByEmployee[] | undefined;
     option: { label: string; value: string };
   }) => {
-    if (!empRecords) return;
+    if (!empRecords) return [];
     let sorted = empRecords;
     if (!sorted) return;
     switch (option.value) {
@@ -160,7 +132,7 @@ const RecordsPage = () => {
         option: SORT_DATES.options.find(
           (option) => option.value === searchParams.get("sort"),
         )!,
-      });
+      })!;
     }
     return filteredRecords;
   };
@@ -175,27 +147,10 @@ const RecordsPage = () => {
     router.replace(pathname + "?" + newParams.toString());
   };
 
-  if (recordsLoading) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
-        <p className="text-black/80 text-2xl">Loading Employees Data</p>
-      </div>
-    );
-  }
-
   if (!records) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <p className="text-black/80 text-2xl">No Data Found</p>
-      </div>
-    );
-  }
-
-  if (recordsError) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <p className="text-black/80 text-2xl">Error Loading Data</p>
       </div>
     );
   }

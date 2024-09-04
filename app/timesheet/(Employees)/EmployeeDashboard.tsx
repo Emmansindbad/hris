@@ -52,45 +52,17 @@ const activityChartConfig = {
   ...ACTIVITY_CHART,
 } satisfies ChartConfig;
 
-const Dashboard = () => {
+const Dashboard = ({
+  projectGroups,
+  activityGroups,
+  projects,
+}: {
+  projectGroups: GroupByProject[];
+  activityGroups: GroupByActivity[];
+  projects: Project[];
+}) => {
   const router = useRouter();
   const pathname = usePathname();
-
-  const {
-    data: projects,
-    isLoading: projectsLoading,
-    isError: projectsError,
-  } = useQuery({
-    queryKey: ["allProjects-dashboard"],
-    queryFn: async () => getProjects() as Promise<Project[]>,
-    refetchInterval: 1000,
-  });
-
-  const {
-    data: projectGroups,
-    isLoading: recordsByProjectLoading,
-    isError: recordsByProjectError,
-  } = useQuery({
-    queryKey: ["recordsByProject-Emp"],
-    queryFn: async () =>
-      getRecordsByProjectEmployee({
-        employeeId: "clzhawwl70001yjlfiha5y2ph",
-      }) as Promise<GroupByProject[]>,
-    refetchInterval: 1000,
-  });
-
-  const {
-    data: activityGroups,
-    isLoading: recordsByActivityLoading,
-    isError: recordsByActivityError,
-  } = useQuery({
-    queryKey: ["recordsByActivity-Emp"],
-    queryFn: async () =>
-      getRecordsByActivityEmployee({
-        employeeId: "clzhawwl70001yjlfiha5y2ph",
-      }) as Promise<GroupByActivity[]>,
-    refetchInterval: 1000,
-  });
 
   useEffect(() => {
     router.replace(pathname + "?tab=dashboard");
