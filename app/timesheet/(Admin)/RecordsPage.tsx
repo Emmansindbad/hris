@@ -1,4 +1,17 @@
 "use client";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import {
   DEPARTMENT,
@@ -159,67 +172,69 @@ const RecordsPage = ({ records }: { records: GroupByEmployee[] }) => {
     <MaxWidthWrapper>
       <div className="flex flex-col md:flex-row lg:flex-row gap-1.5 justify-center items-start my-6">
         <div className="relative flex flex-col gap-3">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
+          <Popover>
+            <PopoverTrigger asChild>
               <Button
                 variant="outline"
                 role="combobox"
-                className="w-full justify-between"
+                className={cn(
+                  "w-[200px] justify-between",
+                  !searchParams.get("emp") && "text-muted-foreground",
+                )}
               >
                 {records.find(
                   (record) => record.employee.id === searchParams.get("emp"),
                 )?.employee.name || "All Employees"}
-                <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
+                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuItem
-                key={"all"}
-                className={cn(
-                  "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
-                  {
-                    "bg-zinc-100": !searchParams.get("emp"),
-                  },
-                )}
-                onClick={() => {
-                  updateSearchParams("emp", null);
-                }}
-              >
-                <Check
-                  className={cn(
-                    "mr-2 h-4 w-4",
-                    !searchParams.get("emp") ? "opacity-100" : "opacity-0",
-                  )}
-                />
-                All Employees
-              </DropdownMenuItem>
-
-              {employees.map((employee) => (
-                <DropdownMenuItem
-                  key={employee.id}
-                  className={cn(
-                    "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100 justify-start",
-                    {
-                      "bg-zinc-100": searchParams.get("emp") === employee.id,
-                    },
-                  )}
-                  onClick={() => {
-                    updateSearchParams("emp", employee.id);
-                  }}
-                >
-                  <Check
-                    className={cn(
-                      "mr-2 h-4 w-4",
-                      searchParams.get("emp") === employee.id
-                        ? "opacity-100"
-                        : "opacity-0",
-                    )}
-                  />
-                  {employee.name}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+            </PopoverTrigger>
+            <PopoverContent className="w-[200px] p-0">
+              <Command>
+                <CommandInput placeholder="Search language..." />
+                <CommandList>
+                  <CommandEmpty>All Employees</CommandEmpty>
+                  <CommandGroup>
+                    <CommandItem
+                      value="All Employees"
+                      key="all"
+                      onSelect={() => {
+                        updateSearchParams("emp", null);
+                      }}
+                    >
+                      <Check
+                        className={cn(
+                          "mr-2 h-4 w-4",
+                          !searchParams.get("emp")
+                            ? "opacity-100"
+                            : "opacity-0",
+                        )}
+                      />
+                      All Employees
+                    </CommandItem>
+                    {employees.map((emp) => (
+                      <CommandItem
+                        value={emp.name}
+                        key={emp.id}
+                        onSelect={() => {
+                          updateSearchParams("emp", emp.id);
+                        }}
+                      >
+                        <Check
+                          className={cn(
+                            "mr-2 h-4 w-4",
+                            emp.id === searchParams.get("emp")
+                              ? "opacity-100"
+                              : "opacity-0",
+                          )}
+                        />
+                        {emp.name}
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </PopoverContent>
+          </Popover>
         </div>
         <div className="relative flex flex-col gap-3">
           <DropdownMenu>

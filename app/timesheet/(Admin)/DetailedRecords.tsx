@@ -10,7 +10,7 @@ import {
 } from "@/validators/option-validator";
 import { Department, Activity, Project } from "@prisma/client";
 import { Button } from "@/components/ui/button";
-import { ChevronsUpDown, Check, Loader2 } from "lucide-react";
+import { ChevronsUpDown, Check } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import {
@@ -21,8 +21,20 @@ import {
 } from "@/components/ui/dropdown-menu";
 import DetailedRecordsTable from "./DetailedRecordsTable";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { EmployeeRecord, SimplifiedEmployee } from "../models";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 
 const csvConfig = mkConfig({
   useKeysAsHeaders: true,
@@ -42,6 +54,7 @@ const DetailedRecords = ({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+
   useEffect(() => {
     const initialParams = new URLSearchParams(searchParams.toString());
     if (
@@ -196,67 +209,139 @@ const DetailedRecords = ({
     <MaxWidthWrapper>
       <div className="flex flex-col md:flex-row lg:flex-row gap-1.5 justify-center items-start my-4">
         <div className="relative flex flex-col gap-3">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
+          <Popover>
+            <PopoverTrigger asChild>
               <Button
                 variant="outline"
                 role="combobox"
-                className="w-full justify-between"
+                className={cn(
+                  "w-[200px] justify-between",
+                  !searchParams.get("emp") && "text-muted-foreground",
+                )}
               >
                 {records.find(
                   (record) => record.employee.id === searchParams.get("emp"),
                 )?.employee.name || "All Employees"}
-                <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
+                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuItem
-                key={"all"}
+            </PopoverTrigger>
+            <PopoverContent className="w-[200px] p-0">
+              <Command>
+                <CommandInput placeholder="Search language..." />
+                <CommandList>
+                  <CommandEmpty>All Employees</CommandEmpty>
+                  <CommandGroup>
+                    <CommandItem
+                      value="All Employees"
+                      key="all"
+                      onSelect={() => {
+                        updateSearchParams("emp", null);
+                      }}
+                    >
+                      <Check
+                        className={cn(
+                          "mr-2 h-4 w-4",
+                          !searchParams.get("emp")
+                            ? "opacity-100"
+                            : "opacity-0",
+                        )}
+                      />
+                      All Employees
+                    </CommandItem>
+                    {employees.map((emp) => (
+                      <CommandItem
+                        value={emp.name}
+                        key={emp.id}
+                        onSelect={() => {
+                          updateSearchParams("emp", emp.id);
+                        }}
+                      >
+                        <Check
+                          className={cn(
+                            "mr-2 h-4 w-4",
+                            emp.id === searchParams.get("emp")
+                              ? "opacity-100"
+                              : "opacity-0",
+                          )}
+                        />
+                        {emp.name}
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </PopoverContent>
+          </Popover>
+        </div>
+        <div className="relative flex flex-col gap-3">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                role="combobox"
                 className={cn(
-                  "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
-                  {
-                    "bg-zinc-100": !searchParams.get("emp"),
-                  },
+                  "w-[200px] justify-between overflow-ellipsis",
+                  !searchParams.get("proj") && "text-muted-foreground",
                 )}
-                onClick={() => {
-                  updateSearchParams("emp", null);
-                }}
               >
-                <Check
-                  className={cn(
-                    "mr-2 h-4 w-4",
-                    !searchParams.get("emp") ? "opacity-100" : "opacity-0",
-                  )}
-                />
-                All Employees
-              </DropdownMenuItem>
-
-              {employees.map((employee) => (
-                <DropdownMenuItem
-                  key={employee.id}
-                  className={cn(
-                    "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100 justify-start",
-                    {
-                      "bg-zinc-100": searchParams.get("emp") === employee.id,
-                    },
-                  )}
-                  onClick={() => {
-                    updateSearchParams("emp", employee.id);
-                  }}
-                >
-                  <Check
-                    className={cn(
-                      "mr-2 h-4 w-4",
-                      searchParams.get("emp") === employee.id
-                        ? "opacity-100"
-                        : "opacity-0",
-                    )}
-                  />
-                  {employee.name}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+                {projects.find((proj) => proj.id === searchParams.get("proj"))
+                  ?.name?.length! > 20
+                  ? projects
+                      .find((proj) => proj.id === searchParams.get("proj"))
+                      ?.name.substring(0, 20) + "..."
+                  : projects.find(
+                      (proj) => proj.id === searchParams.get("proj"),
+                    )?.name || "All Projects"}
+                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-[200px] p-0">
+              <Command>
+                <CommandInput placeholder="Search language..." />
+                <CommandList>
+                  <CommandEmpty>All Projects</CommandEmpty>
+                  <CommandGroup>
+                    <CommandItem
+                      value="All Projects"
+                      key="all"
+                      onSelect={() => {
+                        updateSearchParams("proj", null);
+                      }}
+                    >
+                      <Check
+                        className={cn(
+                          "mr-2 h-4 w-4",
+                          !searchParams.get("proj")
+                            ? "opacity-100"
+                            : "opacity-0",
+                        )}
+                      />
+                      All Projects
+                    </CommandItem>
+                    {projects.map((project) => (
+                      <CommandItem
+                        value={project.name}
+                        key={project.id}
+                        onSelect={() => {
+                          updateSearchParams("proj", project.id);
+                        }}
+                      >
+                        <Check
+                          className={cn(
+                            "mr-2 h-4 w-4",
+                            project.id === searchParams.get("proj")
+                              ? "opacity-100"
+                              : "opacity-0",
+                          )}
+                        />
+                        {project.name}
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </PopoverContent>
+          </Popover>
         </div>
         <div className="relative flex flex-col gap-3">
           <DropdownMenu>
@@ -360,75 +445,6 @@ const DetailedRecords = ({
                   {DEPARTMENT_MAPPER[department.value as Department]}
                 </DropdownMenuItem>
               ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-        <div className="relative flex flex-col gap-3">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                role="combobox"
-                className="w-full justify-between"
-              >
-                {searchParams.get("proj")
-                  ? projects!
-                      .find(
-                        (project) => project.id === searchParams.get("proj"),
-                      )
-                      ?.name.substring(0, 25) + "..."
-                  : "All Projects"}
-                <ChevronsUpDown className="ml-4 h-4 w-4 shrink-0 opacity-50" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <ScrollArea className="w-[200px] h-[180px]">
-                <DropdownMenuItem
-                  key={"all"}
-                  className={cn(
-                    "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100",
-                    {
-                      "bg-zinc-100": !searchParams.get("proj"),
-                    },
-                  )}
-                  onClick={() => {
-                    updateSearchParams("proj", null);
-                  }}
-                >
-                  <Check
-                    className={cn(
-                      "mr-2 h-4 w-4",
-                      !searchParams.get("proj") ? "opacity-100" : "opacity-0",
-                    )}
-                  />
-                  All Projects
-                </DropdownMenuItem>
-
-                {projects!.map((project) => (
-                  <DropdownMenuItem
-                    key={project.id}
-                    className={cn(
-                      "flex text-sm gap-1 items-center p-1.5 cursor-default hover:bg-zinc-100 justify-start",
-                      {
-                        "bg-zinc-100": project.id === searchParams.get("proj"),
-                      },
-                    )}
-                    onClick={() => {
-                      updateSearchParams("proj", project.id);
-                    }}
-                  >
-                    <Check
-                      className={cn(
-                        "mr-2 h-4 w-4",
-                        searchParams.get("proj") === project.id
-                          ? "opacity-100"
-                          : "opacity-0",
-                      )}
-                    />
-                    {project.name}
-                  </DropdownMenuItem>
-                ))}
-              </ScrollArea>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

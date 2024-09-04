@@ -12,15 +12,7 @@ import { useRouter } from "next/navigation";
 
 const Navbar = () => {
   const { user, login, logout } = useAuthStore();
-
-  // type User = {
-  //   email: string;
-  //   isAdmin: boolean;
-  //   id: string;
-  //   name: string;
-  // };
   const router = useRouter();
-  //TODO: Get callback url from query params
 
   if (!user) {
     return (

@@ -239,6 +239,7 @@ const TimeSheetForm = ({ projects }: { projects: Project[] }) => {
             render={({ field }) => (
               <FormItem className="flex flex-row gap-2 items-center justify-center w-72">
                 <FormLabel className="w-24 font-semibold">Hours</FormLabel>
+
                 <FormControl>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
