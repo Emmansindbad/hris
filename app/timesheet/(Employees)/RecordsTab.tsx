@@ -5,7 +5,7 @@ import RecordsPage from "./RecordsPage";
 export const dynamic = true;
 const RecordsTab = async () => {
   const records = (await getRecordsEmployeeGroupByDate({
-    employeeId: "clzhawwl70001yjlfiha5y2ph",
+    employeeId: "S0000002",
   })) as GroupByEmployee[];
   return <RecordsPage records={records} />;
 };

@@ -6,7 +6,7 @@ import DetailedRecords from "./DetailedRecords";
 export const dynamic = true;
 const DetailedRecordsTab = async () => {
   const records = (await getEmpRecords({
-    employeeId: "clzhawwl70001yjlfiha5y2ph",
+    employeeId: "S0000002",
   })) as EmployeeRecord[];
   const projects = (await getProjects()) as Project[];
 

@@ -8,7 +8,7 @@ const TimesheetView = async ({
 }: {
   searchParams?: { [key: string]: string | undefined };
 }) => {
-  const user = { isAdmin: true };
+  const user = { isAdmin: false };
   if (!user) {
     return <Error />;
   }

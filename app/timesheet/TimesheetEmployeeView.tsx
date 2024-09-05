@@ -1,8 +1,8 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import RecordsTab from "./(Admin)/RecordsTab";
-import DetailedRecordsTab from "./(Admin)/DetailedRecordsTab";
 import EmployeeDashboardTab from "./(Employees)/DashboardTab";
 import NewTimesheetTab from "./NewTimeSheetTab";
+import RecordsTab from "./(Employees)/RecordsTab";
+import DetailedRecordsTab from "./(Employees)/DetailedRecordsTab";
 
 const TimesheetEmployeeView = async ({
   searchParams,

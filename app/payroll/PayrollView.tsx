@@ -4,7 +4,7 @@ import PayrollEmployeeView from "./PayrollEmployeeView";
 import PayrollAdminView from "./PayrollAdminView";
 
 const PayrollView = () => {
-  const user = { isAdmin: true };
+  const user = { isAdmin: false };
   if (!user) {
     return <Error />;
   }

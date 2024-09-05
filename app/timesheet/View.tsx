@@ -4,7 +4,7 @@ import TimesheetAdminView from "./TimesheetAdminView";
 import TimesheetEmployeeView from "./TimesheetEmployeeView";
 
 const TimesheetView = () => {
-  const user = { isAdmin: true };
+  const user = { isAdmin: false };
   console.log(user);
   if (!user) {
     return <Error />;

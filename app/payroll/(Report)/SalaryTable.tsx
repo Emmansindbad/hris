@@ -1,3 +1,4 @@
+"use client";
 import {
   Table,
   TableBody,
@@ -34,6 +35,12 @@ const SalaryTable = ({
       </div>
     );
   }
+  const handlePrint = () => {
+    const dialog = document.getElementById("dialog");
+    if (dialog) {
+      window.print();
+    }
+  };
 
   return (
     <Table className="font-semibold w-full">
@@ -73,14 +80,17 @@ const SalaryTable = ({
                   <DialogTrigger asChild>
                     <Button variant="outline">Details</Button>
                   </DialogTrigger>
-                  <DialogContent className="w-full h-[700px] z-[99999999]">
+                  <DialogContent
+                    id="dialog"
+                    className="w-full h-[700px] z-[99999999] flex flex-col justify-center items-center border-none shadow-none"
+                  >
                     <DialogHeader>
                       <DialogTitle>
                         <Image
                           src={"/sindbad-logo.png"}
                           alt="Logo"
-                          width={400}
-                          height={400}
+                          width={300}
+                          height={300}
                         />
                       </DialogTitle>
                     </DialogHeader>
@@ -174,8 +184,7 @@ const SalaryTable = ({
                           "w-full bg-gradient-to-b from-green-600 to-blue-600",
                         )}
                         onClick={() => {
-                          // print dialog
-                          window.print();
+                          handlePrint();
                         }}
                       >
                         Download Payslip
