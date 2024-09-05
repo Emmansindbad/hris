@@ -1,5 +1,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import NewPayrollTab from "./(NewPayroll)/NewPayrollTab";
+import PaySlipTab from "./(PaySlip)/PaySlipTab";
+import ReportTab from "./(Report)/ReportTab";
 const TabsPayroll = () => {
   return (
     <Tabs defaultValue={"payslip"} className="w-full">
@@ -18,7 +20,7 @@ const TabsPayroll = () => {
         value="report"
         className="flex justify-center items-center w-full"
       >
-        <SalaryReportTab />
+        <ReportTab />
       </TabsContent>
       <TabsContent
         value="new"

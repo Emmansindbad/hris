@@ -50,7 +50,7 @@ const Dashboard = ({
 
   useEffect(() => {
     router.replace(pathname + "?tab=dashboard");
-  }, [pathname]);
+  }, [router, pathname]);
 
   const chartProjects = React.useMemo(() => {
     return projects.map((project, index) => {
@@ -64,7 +64,7 @@ const Dashboard = ({
         fill: `hsl(var(--chart-${index}))`,
       };
     });
-  }, [projectGroups]);
+  }, [projects, projectGroups]);
 
   const projectHours = React.useMemo(() => {
     return chartProjects.reduce((acc, curr) => acc + curr.hours, 0);

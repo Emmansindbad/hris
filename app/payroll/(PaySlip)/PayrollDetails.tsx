@@ -27,7 +27,6 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { updatePayroll } from "../actions";
 import { EmployeeWithInfo } from "../models";
-import { Loader2 } from "lucide-react";
 import { MONTHS } from "@/validators/option-validator";
 
 const PayrollDetails = ({
@@ -37,23 +36,6 @@ const PayrollDetails = ({
   employee: EmployeeWithInfo;
   payrollRecord: PayRoll;
 }) => {
-  if (!employee) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
-        <p className="text-black/80 text-2xl">Loading Data...</p>
-      </div>
-    );
-  }
-  if (!payrollRecord && employee) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center my-24">
-        <p className="text-black/80 text-2xl">
-          No Record Exists For {employee.name} in this month
-        </p>
-      </div>
-    );
-  }
   const [editMode, setEditMode] = useState(false);
 
   const form = useForm<z.infer<typeof ModifyPayrollSchema>>({

@@ -7,7 +7,7 @@ import {
 } from "@/validators/option-validator";
 import { Employee, EmployeeInfo } from "@prisma/client";
 import { Button } from "@/components/ui/button";
-import { ChevronsUpDown, Check, Loader2 } from "lucide-react";
+import { ChevronsUpDown, Check } from "lucide-react";
 import { useEffect } from "react";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import {
@@ -17,8 +17,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import RecordsTable from "./RecordsTable";
-import { useQuery } from "@tanstack/react-query";
-import { getRecordsEmployeeGroupByDate } from "../actions";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 type GroupByEmployee = {
@@ -53,7 +51,7 @@ const RecordsPage = ({ records }: { records: GroupByEmployee[] }) => {
       initialParams.set("sort", "descending");
     }
     router.replace(pathname + "?" + initialParams.toString());
-  }, []);
+  }, [searchParams, router, pathname]);
 
   const sortEmployees = ({
     empRecords,

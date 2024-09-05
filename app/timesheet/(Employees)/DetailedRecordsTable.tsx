@@ -1,10 +1,4 @@
-import {
-  Employee,
-  EmployeeInfo,
-  EmployeeStatus,
-  Project,
-  TimeRecord,
-} from "@prisma/client";
+import { Employee, EmployeeInfo, Project, TimeRecord } from "@prisma/client";
 
 import {
   Table,
@@ -14,9 +8,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ACTIVITY_MAPPER, PROJECT_MAPPER } from "@/validators/option-validator";
+import { ACTIVITY_MAPPER } from "@/validators/option-validator";
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import {
   Popover,
   PopoverContent,

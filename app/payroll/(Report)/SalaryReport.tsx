@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
+import { Check, ChevronsUpDown } from "lucide-react";
 import { MONTHS, MONTHS_NUM_MAPPER } from "@/validators/option-validator";
 import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -39,7 +39,7 @@ const SalaryReport = ({
       initialParams.delete("month");
     }
     router.replace(pathname + "?" + initialParams.toString());
-  }, [pathname]);
+  }, [router, pathname, searchParams]);
 
   const filterRecords = () => {
     let filteredRecords = payrolls;

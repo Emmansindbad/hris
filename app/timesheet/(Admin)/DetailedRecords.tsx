@@ -73,7 +73,7 @@ const DetailedRecords = ({
       initialParams.set("sort", "descending");
     }
     router.replace(pathname + "?" + initialParams.toString());
-  }, []);
+  }, [router, pathname, searchParams]);
 
   const sortEmployees = ({
     empRecords,

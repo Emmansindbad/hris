@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { Loader2, TrendingUp } from "lucide-react";
+import { TrendingUp } from "lucide-react";
 import { Label, Pie, PieChart } from "recharts";
 import {
   Card,
@@ -18,12 +18,6 @@ import {
 } from "@/components/ui/chart";
 import { ACTIVITY } from "@/validators/option-validator";
 import { ACTIVITY_CHART, PROJECT_CHART } from "@/validators/chart-options";
-import { useQueries, useQuery } from "@tanstack/react-query";
-import {
-  getProjects,
-  getRecordsByActivityEmployee,
-  getRecordsByProjectEmployee,
-} from "../actions";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Project } from "@prisma/client";
@@ -66,7 +60,7 @@ const Dashboard = ({
 
   useEffect(() => {
     router.replace(pathname + "?tab=dashboard");
-  }, [pathname]);
+  }, [router, pathname]);
 
   const chartProjects = React.useMemo(() => {
     return (
@@ -83,7 +77,7 @@ const Dashboard = ({
         };
       })
     );
-  }, [projectGroups]);
+  }, [projects, projectGroups]);
 
   const projectHours = React.useMemo(() => {
     return (
@@ -107,23 +101,6 @@ const Dashboard = ({
   const activityHours = React.useMemo(() => {
     return chartActivity.reduce((acc, curr) => acc + curr.hours, 0);
   }, [chartActivity]);
-
-  if (projectsLoading || recordsByProjectLoading || recordsByActivityLoading) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
-        <p className="text-black/80 text-2xl">Loading Employees Data</p>
-      </div>
-    );
-  }
-
-  if (projectsError || recordsByProjectError || recordsByActivityError) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <p className="text-black/80 text-2xl">Error Loading Data</p>
-      </div>
-    );
-  }
 
   return (
     <div className="grid grid-cols-2 gap-24">

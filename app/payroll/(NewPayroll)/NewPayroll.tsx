@@ -13,12 +13,7 @@ import { Employee, EmployeeInfo } from "@prisma/client";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useMutation } from "@tanstack/react-query";
 import { createPayroll } from "../actions";
-import {
-  redirect,
-  usePathname,
-  useRouter,
-  useSearchParams,
-} from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { PayrollSchema } from "../PayrollRecords";
@@ -81,7 +76,7 @@ const NewPayrollForm = ({ employees }: { employees: EmployeeWithInfo[] }) => {
       initialParams.delete("year");
       router.push(`${pathname}?${initialParams.toString()}`);
     }
-  }, []);
+  }, [searchParams, router, pathname]);
 
   const { mutate: newPayroll } = useMutation({
     mutationKey: ["createPayroll"],
@@ -98,7 +93,7 @@ const NewPayrollForm = ({ employees }: { employees: EmployeeWithInfo[] }) => {
       form.reset();
       router.push("/");
     },
-    onError: (error) => {
+    onError: () => {
       toast({
         title: "Error",
         description:
@@ -410,7 +405,7 @@ const NewPayrollForm = ({ employees }: { employees: EmployeeWithInfo[] }) => {
                       <FormField
                         control={form.control}
                         name="salary"
-                        render={({ field }) => (
+                        render={() => (
                           <FormItem className="flex flex-col items-start justify-center">
                             <FormLabel className="text-sm text-muted-foreground">
                               Rate

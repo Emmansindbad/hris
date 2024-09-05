@@ -50,7 +50,7 @@ const PaySlip = ({
     router.replace(pathname + "?" + initialParams.toString(), {
       scroll: false,
     });
-  }, [pathname, employees]);
+  }, [router, searchParams, pathname, employees]);
 
   const updateSearchParams = (key: string, value: string | null) => {
     const newParams = new URLSearchParams(searchParams);

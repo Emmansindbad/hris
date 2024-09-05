@@ -13,7 +13,7 @@ import {
   Project,
 } from "@prisma/client";
 import { Button } from "@/components/ui/button";
-import { ChevronsUpDown, Check, Loader2 } from "lucide-react";
+import { ChevronsUpDown, Check } from "lucide-react";
 import { useEffect } from "react";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import {
@@ -58,7 +58,7 @@ const DetailedRecords = ({
       initialParams.set("sort", "descending");
     }
     router.replace(pathname + "?" + initialParams.toString());
-  }, []);
+  }, [router, pathname, searchParams]);
 
   const sortEmployees = ({
     empRecords,

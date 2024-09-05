@@ -44,7 +44,7 @@ const TimeSheetForm = ({ projects }: { projects: Project[] }) => {
 
   useEffect(() => {
     router.replace(pathname + "?tab=form");
-  }, []);
+  }, [router, pathname]);
 
   const form = useForm<z.infer<typeof RecordSchema>>({
     resolver: zodResolver(RecordSchema),
@@ -78,7 +78,7 @@ const TimeSheetForm = ({ projects }: { projects: Project[] }) => {
       });
       router.push("/timesheet?tab=records");
     },
-    onError: (error) => {
+    onError: () => {
       toast({
         title: "Error",
         description: "Error while adding record, please try again",

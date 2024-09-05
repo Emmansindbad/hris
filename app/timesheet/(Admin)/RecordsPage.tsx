@@ -24,7 +24,7 @@ import {
 } from "@/validators/option-validator";
 import { Department, EmployeeStatus } from "@prisma/client";
 import { Button } from "@/components/ui/button";
-import { ChevronsUpDown, Check, Loader2 } from "lucide-react";
+import { ChevronsUpDown, Check } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import {
@@ -62,7 +62,7 @@ const RecordsPage = ({ records }: { records: GroupByEmployee[] }) => {
       initialParams.set("sort", "descending");
     }
     router.replace(pathname + "?" + initialParams.toString());
-  }, []);
+  }, [searchParams, router, pathname]);
 
   const sortEmployees = ({
     empRecords,

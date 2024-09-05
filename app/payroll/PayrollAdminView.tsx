@@ -3,6 +3,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PaySlipTab from "./(PaySlip)/PaySlipTab";
 import NewPayrollTab from "./(NewPayroll)/NewPayrollTab";
 import ReportTab from "./(Report)/ReportTab";
+import { Suspense } from "react";
 
 const PayrollAdminView = () => {
   return (
@@ -17,19 +18,25 @@ const PayrollAdminView = () => {
           value="payslip"
           className="flex justify-center items-center w-full"
         >
-          <PaySlipTab />
+          <Suspense fallback={<div>Loading...</div>}>
+            <PaySlipTab />
+          </Suspense>
         </TabsContent>
         <TabsContent
           value="report"
           className="flex justify-center items-center w-full"
         >
-          <ReportTab />
+          <Suspense fallback={<div>Loading...</div>}>
+            <ReportTab />
+          </Suspense>
         </TabsContent>
         <TabsContent
           value="new"
           className="flex justify-center items-center w-full"
         >
-          <NewPayrollTab />
+          <Suspense fallback={<div>Loading...</div>}>
+            <NewPayrollTab />
+          </Suspense>
         </TabsContent>
       </Tabs>
     </MaxWidthWrapper>
