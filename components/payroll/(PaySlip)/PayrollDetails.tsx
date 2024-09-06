@@ -43,7 +43,6 @@ const PayrollDetails = ({
   const form = useForm<z.infer<typeof ModifyPayrollSchema>>({
     resolver: zodResolver(ModifyPayrollSchema),
     defaultValues: {
-      payrollId: payrollRecord?.id,
       salary: payrollRecord?.salary || 0,
       hours: payrollRecord?.hours || 0,
       days: payrollRecord?.days || 0,

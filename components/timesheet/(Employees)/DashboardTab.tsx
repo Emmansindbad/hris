@@ -19,9 +19,9 @@ const EmployeeDashboardTab = async () => {
   const projects = (await getProjects()) as Project[];
   return (
     <Dashboard
-      projectGroups={projectGroups}
-      activityGroups={activityGroups}
-      projects={projects}
+      initialProjectGroups={projectGroups}
+      initialActivityGroups={activityGroups}
+      initialProjects={projects}
     />
   );
 };
