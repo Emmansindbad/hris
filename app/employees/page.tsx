@@ -1,6 +1,6 @@
 import { EmployeeWithInfo } from "@/models/Payroll";
 import { getAllEmployees } from "./actions";
-import EmployeeReport from "./Wrapper";
+import EmployeeReport from "./EmployeeReport";
 import { Suspense } from "react";
 import { Loader2 } from "lucide-react";
 
@@ -15,7 +15,7 @@ const Page = async () => {
         </div>
       }
     >
-      <EmployeeReport records={records} />
+      <EmployeeReport employees={records} />
     </Suspense>
   );
 };

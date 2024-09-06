@@ -1,5 +1,4 @@
 "use client";
-import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -40,9 +39,8 @@ import { useEffect } from "react";
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { EmployeeWithInfo } from "@/models/Payroll";
-import { useAllEmployees } from "@/hooks/useEmployees";
 
-const EmployeeReport = ({ records }: { records: EmployeeWithInfo[] }) => {
+const EmployeeReport = ({ employees }: { employees: EmployeeWithInfo[] }) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -55,11 +53,6 @@ const EmployeeReport = ({ records }: { records: EmployeeWithInfo[] }) => {
     router.replace(pathname + "?" + initialParams.toString());
   }, []);
 
-  const {
-    data: employees,
-    isLoading,
-    isError,
-  } = useAllEmployees({ initialData: records });
   const sortEmployees = ({
     empRecords,
     option,
@@ -125,22 +118,6 @@ const EmployeeReport = ({ records }: { records: EmployeeWithInfo[] }) => {
     }
     router.replace(pathname + "?" + newParams.toString());
   };
-
-  if (isLoading) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <Loader2 className="w-10 h-10 text-black/80 animate-spin" />
-        <p className="text-black/80 text-2xl">Loading Employees Data</p>
-      </div>
-    );
-  }
-  if (isError) {
-    return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <p className="text-black/80 text-2xl">Error Loading Data</p>
-      </div>
-    );
-  }
 
   return (
     <MaxWidthWrapper>
