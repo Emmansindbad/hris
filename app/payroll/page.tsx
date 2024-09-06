@@ -1,11 +1,26 @@
-import { Suspense } from "react";
-import PayrollView from "./PayrollView";
+import PayrollAdminView from "@/components/payroll/PayrollAdminView";
+import PayrollContent from "@/components/payroll/PayrollContent";
+import PayrollEmployeeView from "@/components/payroll/PayrollEmployeeView";
+import PayrollView from "@/components/payroll/PayrollView";
 
-const Page = async () => {
+export const dynamic = "force-dynamic";
+
+const Page = async ({
+  searchParams,
+}: {
+  searchParams?: { [key: string]: string | undefined };
+}) => {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <PayrollView />
-    </Suspense>
+    <PayrollView>
+      {{
+        isAdmin: (
+          <PayrollAdminView searchParams={searchParams}>
+            <PayrollContent />
+          </PayrollAdminView>
+        ),
+        notAdmin: <PayrollEmployeeView />,
+      }}
+    </PayrollView>
   );
 };
 

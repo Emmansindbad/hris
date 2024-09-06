@@ -1,15 +1,30 @@
-import MaxWidthWrapper from "@/components/MaxWidthWrapper";
-import TimesheetView from "./TimesheetView";
+import AdminContent from "@/components/timesheet/AdminContent";
+import EmployeeContent from "@/components/timesheet/EmployeeContent";
+import TimesheetAdminView from "@/components/timesheet/TimesheetAdminView";
+import TimesheetEmployeeView from "@/components/timesheet/TimesheetEmployeeView";
+import TimesheetView from "@/components/timesheet/TimsheetView";
 
-const Page = async ({
+export const dynamic = "force-dynamic";
+const Page = ({
   searchParams,
 }: {
   searchParams?: { [key: string]: string | undefined };
 }) => {
   return (
-    <MaxWidthWrapper className="flex flex-col md:flex-row lg:flex-row gap-1.5 py-4 justify-center items-center my-5">
-      <TimesheetView searchParams={searchParams} />
-    </MaxWidthWrapper>
+    <TimesheetView>
+      {{
+        isAdmin: (
+          <TimesheetAdminView searchParams={searchParams}>
+            <AdminContent />
+          </TimesheetAdminView>
+        ),
+        notAdmin: (
+          <TimesheetEmployeeView searchParams={searchParams}>
+            <EmployeeContent />
+          </TimesheetEmployeeView>
+        ),
+      }}
+    </TimesheetView>
   );
 };
 export default Page;

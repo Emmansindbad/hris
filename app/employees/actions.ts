@@ -3,9 +3,9 @@
 import { db } from "@/db";
 
 const getAllEmployees = async () => {
-  const res = await db.employeeInfo.findMany({
+  const res = await db.employee.findMany({
     include: {
-      employee: true,
+      EmployeeInfo: true,
     },
   });
   return res;

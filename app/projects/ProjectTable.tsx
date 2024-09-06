@@ -74,7 +74,7 @@ const ProjectTable = ({ projects }: { projects: Project[] }) => {
   useEffect(() => {
     const initialParams = new URLSearchParams("project=all&status=all");
     router.replace(pathname + "?" + initialParams.toString());
-  }, [router, pathname]);
+  }, []);
 
   const updateSearchParams = (key: string, value: string | null) => {
     const newParams = new URLSearchParams(searchParams);
