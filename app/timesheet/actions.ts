@@ -2,7 +2,7 @@
 
 import { db } from "@/db";
 import { z } from "zod";
-import { RecordSchema } from "./record";
+import { RecordSchema } from "@/models/Record";
 
 export const getProjects = async () => {
   const res = await db.project.findMany();

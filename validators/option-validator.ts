@@ -267,7 +267,7 @@ export const SORT = {
     { label: "By Name", value: "alphabetically" },
     { label: "By Hirearchy", value: "hierarchy" },
     { label: "By Hired Date", value: "date" },
-  ],
+  ] as const,
 };
 
 export const SORT_DATES = {

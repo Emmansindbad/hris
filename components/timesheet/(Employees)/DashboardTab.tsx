@@ -1,0 +1,28 @@
+import { Project } from "@prisma/client";
+import {
+  getProjects,
+  getRecordsByActivityEmployee,
+  getRecordsByProjectEmployee,
+} from "@/app/timesheet/actions";
+import { GroupByActivity, GroupByProject } from "@/models/Timesheet";
+import Dashboard from "./EmployeeDashboard";
+
+export const dynamic = true;
+const EmployeeDashboardTab = async () => {
+  const projectGroups = (await getRecordsByProjectEmployee({
+    employeeId: "S0000002",
+  })) as GroupByProject[];
+  const activityGroups = (await getRecordsByActivityEmployee({
+    employeeId: "S0000002",
+  })) as GroupByActivity[];
+
+  const projects = (await getProjects()) as Project[];
+  return (
+    <Dashboard
+      projectGroups={projectGroups}
+      activityGroups={activityGroups}
+      projects={projects}
+    />
+  );
+};
+export default EmployeeDashboardTab;
