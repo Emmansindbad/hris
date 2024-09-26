@@ -296,6 +296,19 @@ export const DEPARTMENT_MAPPER = {
   Research: "Research",
 };
 
+export const JOB_STATUS = {
+  name: "jobStatus",
+  options: [
+    { value: "fulltime", label: "Full-Time" },
+    { value: "parttime", label: "Part-Time" },
+    { value: "contractor", label: "Contractor" },
+    { value: "intern", label: "Intern" },
+    { value: "freelancer", label: "Freelancer" },
+    { value: "consultant", label: "Consultant" },
+    { value: "remote", label: "Remote" },
+  ],
+};
+
 export const EMPLOYEE_STATUS = {
   name: "status",
   options: [
@@ -401,7 +414,6 @@ export const NUM_MONTHS_MAPPER = {
   "4": "apr",
   "5": "may",
   "6": "jun",
-  "7": "jul",
   "8": "aug",
   "9": "sep",
   "10": "oct",
@@ -425,3 +437,59 @@ export const PROJECT_STATUS_MAPPER = {
   inactive: "Inactive",
   completed: "Completed",
 } as const;
+
+export const GENDER = {
+  name: "gender",
+  options: [
+    { label: "Male", value: "Male" },
+    { label: "Female", value: "Female" },
+  ],
+};
+
+export const MAJORS = {
+  name: "majors",
+  options: [
+    { label: "Computer Science", value: "CS" },
+    { label: "Software Engineering", value: "SWE" },
+    { label: "Data Science", value: "DS" },
+    { label: "Information Technology", value: "IT" },
+    { label: "Cyber Security", value: "CYS" },
+    { label: "Artificial Intelligence", value: "AI" },
+    { label: "Machine Learning", value: "ML" },
+    { label: "Business Administration", value: "BA" },
+    { label: "Accounting", value: "ACC" },
+    { label: "Finance", value: "FIN" },
+    { label: "Marketing", value: "MKT" },
+    { label: "Human Resources", value: "HR" },
+    { label: "Management", value: "MGT" },
+    { label: "Economics", value: "ECO" },
+    { label: "Mathematics", value: "MATH" },
+    { label: "Physics", value: "PHY" },
+    { label: "Chemistry", value: "CHEM" },
+    { label: "Biology", value: "BIO" },
+    { label: "Medicine", value: "MED" },
+    { label: "Nursing", value: "NUR" },
+    { label: "Pharmacy", value: "PHR" },
+    { label: "Dentistry", value: "DEN" },
+    { label: "Psychology", value: "PSY" },
+    { label: "Sociology", value: "SOC" },
+    { label: "Anthropology", value: "ANT" },
+    { label: "History", value: "HIS" },
+    { label: "Geography", value: "GEO" },
+    { label: "International Relations", value: "IR" },
+    { label: "Philosophy", value: "PHI" },
+    { label: "Religious Studies", value: "RS" },
+    { label: "Language", value: "LNG" },
+  ],
+};
+
+export const DEGREES = {
+  name: "degrees",
+  options: [
+    { label: "High School", value: "HighSchool" },
+    { label: "Diploma", value: "Diploma" },
+    { label: "Bachelor", value: "Bachelors" },
+    { label: "Master", value: "Masters" },
+    { label: "Doctorate", value: "PhD" },
+  ],
+};

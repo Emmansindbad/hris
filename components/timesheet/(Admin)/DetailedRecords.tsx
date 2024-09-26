@@ -227,7 +227,7 @@ const DetailedRecords = ({
             </PopoverTrigger>
             <PopoverContent className="w-[200px] p-0">
               <Command>
-                <CommandInput placeholder="Search language..." />
+                <CommandInput placeholder="Search Employee..." />
                 <CommandList>
                   <CommandEmpty>All Employees</CommandEmpty>
                   <CommandGroup>

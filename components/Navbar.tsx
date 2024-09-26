@@ -33,6 +33,15 @@ const Navbar = () => {
             >
               Home
             </Link>
+            <Link
+              href="/carrers/personal"
+              className={buttonVariants({
+                className: "text-lg font-semibold",
+                variant: "ghost",
+              })}
+            >
+              Carrers
+            </Link>
             <Popover>
               <PopoverTrigger
                 className={buttonVariants({

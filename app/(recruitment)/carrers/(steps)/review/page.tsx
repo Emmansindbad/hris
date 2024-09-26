@@ -1,0 +1,488 @@
+"use client";
+import { notFound } from "next/navigation";
+import { ApplicationType, Department } from "@prisma/client";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import Dropzone, { FileRejection } from "react-dropzone";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { useForm } from "react-hook-form";
+import formSchema from "./reviewSchema";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useToast } from "@/components/ui/use-toast";
+import { useState } from "react";
+import { useUploadThing } from "@/lib/uploadthing";
+import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import {
+  Loader2,
+  MousePointerSquareDashed,
+  File as FileIcon,
+} from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Checkbox } from "@/components/ui/checkbox";
+
+interface PageProps {
+  searchParams: {
+    [key: string]: string | string[] | undefined;
+  };
+}
+
+const JOBS = [
+  {
+    id: "1",
+    title: "Software Engineer",
+    department: Department.Development,
+    type: [
+      ApplicationType.fulltime,
+      ApplicationType.parttime,
+    ] as ApplicationType[],
+    otherInfo:
+      "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Facilis architecto quo exercitationem earum necessitatibus dolorum dolorem, eveniet maxime ex velit ipsum repudiandae molestiae iusto impedit consequatur magnam vel fugiat ducimus.",
+    createdAt: new Date(),
+    description:
+      "We are looking for a software engineer to join our team. You will be responsible for building and maintaining our web applications. You will also be responsible for writing clean, maintainable code and ensuring that your code is well tested.",
+    about:
+      "We are looking for a software engineer to join our team. You will be responsible for building and maintaining our web applications. You will also be responsible for writing clean, maintainable code and ensuring that your code is well tested.",
+  },
+  {
+    id: "2",
+    title: "AI Engineer",
+    department: Department.Marketing,
+    type: [
+      ApplicationType.fulltime,
+      ApplicationType.parttime,
+    ] as ApplicationType[],
+    otherInfo:
+      "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Facilis architecto quo exercitationem earum necessitatibus dolorum dolorem, eveniet maxime ex velit ipsum repudiandae molestiae iusto impedit consequatur magnam vel fugiat ducimus.",
+    createdAt: new Date(),
+    description:
+      "We are looking for a software engineer to join our team. You will be responsible for building and maintaining our web applications. You will also be responsible for writing clean, maintainable code and ensuring that your code is well tested.",
+    about:
+      "We are looking for a software engineer to join our team. You will be responsible for building and maintaining our web applications. You will also be responsible for writing clean, maintainable code and ensuring that your code is well tested.",
+  },
+];
+
+const Page = ({ searchParams }: PageProps) => {
+  const { record, job } = searchParams;
+  const router = useRouter();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+  });
+
+  const { toast } = useToast();
+  const [uploadProgress, setUploadProgress] = useState<number>(0);
+  const { startUpload, isUploading } = useUploadThing("fileUploader", {
+    onClientUploadComplete: ([data]) => {
+      form.setValue("cv", data.url);
+    },
+    onUploadProgress(p) {
+      setUploadProgress(p);
+    },
+  });
+
+  const [isDragOver, setIsDragOver] = useState<boolean>(false);
+
+  const onDropRejected = (rejectedFiles: FileRejection[]) => {
+    const [file] = rejectedFiles;
+    setIsDragOver(false);
+    toast({
+      title: `${file.file.type} هذه الصيغة غير مدعومة`,
+      description: "الرجاء اختيار صورة بصيغة PNG, JPG, JPEG",
+      variant: "destructive",
+    });
+  };
+
+  const onDropAccepted = async (acceptedFiles: File[]) => {
+    startUpload(acceptedFiles);
+    // convert the image to QR and upload it
+    setIsDragOver(false);
+  };
+
+  const { mutate: addCV } = useMutation({
+    mutationKey: ["uploadcv"],
+    mutationFn: async (data: z.infer<typeof formSchema>) => {},
+    onSuccess: async () => {
+      toast({
+        title: "",
+        description: `File uploaded successfully`,
+        className: "bg-green-500",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "An error occurred while uploading the file",
+        variant: "destructive",
+      });
+    },
+  });
+
+  function onSubmit(data: z.infer<typeof formSchema>) {
+    addCV(data);
+  }
+
+  if (
+    !record ||
+    typeof record !== "string" ||
+    !job ||
+    typeof job !== "string"
+  ) {
+    return notFound();
+  }
+
+  return (
+    <div className="flex flex-col gap-2 my-8">
+      <div className="flex flex-col justify-center items-center w-full gap-4">
+        <h2 className="text-2xl self-start">
+          Applying For {JOBS.find((j) => j.id === job)?.title}
+        </h2>
+        <p className="text-md">{JOBS.find((j) => j.id === job)?.about}</p>
+      </div>
+      <Accordion type="single" collapsible>
+        <AccordionItem value="item-1">
+          <AccordionTrigger className="bg-white px-8 rounded-lg">
+            Personal Inforamtion
+          </AccordionTrigger>
+          <AccordionContent>
+            <div className="grid grid-cols-3 justify-center items-center w-full gap-12 my-4">
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">Full Name</Label>
+                <Input
+                  readOnly
+                  value={"John Doe"}
+                  className={cn(
+                    "justify-between bg-white/80 w-full grow p-1 px-2 text-sm rounded-lg shadow-sm",
+                  )}
+                />
+              </div>
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">Gender</Label>
+                <Input
+                  readOnly
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                  value={"Male"}
+                />
+              </div>
+
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">Email</Label>
+                <Input
+                  readOnly
+                  value={"xx@test.com"}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">Phone Number</Label>
+                <Input
+                  readOnly
+                  value={"0540000000"}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">Country</Label>
+                <Input
+                  readOnly
+                  value={"Saudi Arabia"}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">City</Label>
+                <Input
+                  readOnly
+                  value={"Qatif"}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">LinkedIn</Label>
+                <Input
+                  readOnly
+                  value={"https://linkedin/.."}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">Portfolio</Label>
+                <Input
+                  readOnly
+                  value={"https://github.com"}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+
+      <Accordion type="single" collapsible>
+        <AccordionItem value="item-2">
+          <AccordionTrigger className="bg-white px-8 rounded-lg">
+            Education
+          </AccordionTrigger>
+          <AccordionContent>
+            <div className="grid grid-cols-3 justify-center items-center w-full gap-12 my-4">
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">Institution</Label>
+                <Input
+                  readOnly
+                  value={"KFUPM"}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">Major</Label>
+                <Input
+                  readOnly
+                  value={"Software Engineering"}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">Degree</Label>
+                <Input
+                  readOnly
+                  value={"Bachelor"}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">
+                  Graduation Date
+                </Label>
+                <Input
+                  readOnly
+                  value={new Date().toDateString()}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">GPA</Label>
+                <Input
+                  readOnly
+                  value={"3.2 / 4"}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+      <Accordion type="single" collapsible>
+        <AccordionItem value="item-3">
+          <AccordionTrigger className="bg-white px-8 rounded-lg">
+            Experience
+          </AccordionTrigger>
+          <AccordionContent>
+            <div className="grid grid-cols-3 justify-center items-center w-full gap-12 my-4">
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">
+                  Current Job Title
+                </Label>
+                <Input
+                  readOnly
+                  value={"Software Engineer"}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">Company Name</Label>
+                <Input
+                  readOnly
+                  value={"Aramco"}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">
+                  Employment Date
+                </Label>
+                <Input
+                  readOnly
+                  value={new Date().toDateString()}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">Skills</Label>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  className={cn(
+                    "w-full justify-between font-normal h-auto hover:bg-white",
+                  )}
+                >
+                  <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20">
+                    {["React", "JS", "Java", "Firebase", "PostgreSQL"].map(
+                      (skill) => (
+                        <Badge
+                          className="bg-blue-700 flex gap-2 hover:bg-blue-800/90"
+                          key={skill}
+                        >
+                          {skill}
+                        </Badge>
+                      ),
+                    )}
+                  </div>
+                </Button>
+              </div>
+
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">
+                  Certifications
+                </Label>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  className={cn(
+                    "w-full justify-between font-normal h-auto hover:bg-white",
+                  )}
+                >
+                  <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20">
+                    {["AWS", "XX", "Coursera"].map((cert) => (
+                      <Badge
+                        className="bg-blue-700 flex gap-2 hover:bg-blue-800/90"
+                        key={cert}
+                      >
+                        {cert}
+                      </Badge>
+                    ))}
+                  </div>
+                </Button>
+              </div>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+      <Form {...form}>
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="flex flex-col justify-center items-start"
+        >
+          <FormField
+            control={form.control}
+            name="cv"
+            render={({}) => (
+              <FormItem className="flex flex-row justify-start items-center w-96">
+                <FormLabel className="w-48">
+                  CV <sup className="text-red-500">*</sup> & Cover Letter{" "}
+                  <sup className="">[optional]</sup>
+                </FormLabel>
+                <FormControl>
+                  <Dropzone
+                    onDropRejected={onDropRejected}
+                    onDropAccepted={onDropAccepted}
+                    accept={{
+                      "application/pdf": [".pdf"],
+                    }}
+                    onDragEnter={() => setIsDragOver(true)}
+                    onDragLeave={() => setIsDragOver(false)}
+                  >
+                    {({ getRootProps, getInputProps }) => (
+                      <div
+                        className="h-full w-full flex-1 flex flex-col items-center justify-center"
+                        {...getRootProps()}
+                      >
+                        <input {...getInputProps()} />
+                        {isDragOver ? (
+                          <MousePointerSquareDashed className="h-6 w-6 text-zinc-500 mb-2" />
+                        ) : isUploading ? (
+                          <Loader2 className="animate-spin h-6 w-6 text-zinc-500 mb-2" />
+                        ) : (
+                          <FileIcon className="h-6 w-6 text-zinc-500 mb-2" />
+                        )}
+                        <div className="flex flex-col justify-center mb-2 text-sm text-zinc-700">
+                          {isUploading ? (
+                            <div className="flex flex-col items-center">
+                              <p>Uploading...</p>
+                              <Progress
+                                value={uploadProgress}
+                                className="mt-2 w-40 h-2 bg-gray-300"
+                              />
+                            </div>
+                          ) : isDragOver ? (
+                            <p>
+                              <span className="font-semibold">Drop file</span>{" "}
+                              to upload
+                            </p>
+                          ) : null}
+                        </div>
+                        <p className="text-xs text-zinc-500 text-center w-48">
+                          Upload PDF Files
+                        </p>
+                      </div>
+                    )}
+                  </Dropzone>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="cv"
+            render={({}) => (
+              <FormItem className="">
+                <FormControl>
+                  <div className="flex flex-col my-10 gap-4">
+                    <p className="text-md font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                      I hereby consent to the collection and processing of my
+                      personal data as described in the Sindbad.Tech Careers
+                      Page Privacy Policy.  
+                    </p>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox id="terms" />
+                      <label
+                        htmlFor="terms"
+                        className="text-md font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                      >
+                        I have read and understood the terms of this consent
+                        form. 
+                      </label>
+                    </div>
+                  </div>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <Button
+            type="submit"
+            className={cn(
+              "bg-blue-700/80 hover:bg-blue-800/80 text-white rounded-md w-64 text-md self-end",
+              form.formState.isSubmitting && "cursor-not-allowed",
+              form.formState.isSubmitting && "bg-zinc-500",
+            )}
+          >
+            {form.formState.isSubmitting ? "Submitting..." : "Submit"}
+          </Button>
+        </form>
+      </Form>
+    </div>
+  );
+};
+
+export default Page;

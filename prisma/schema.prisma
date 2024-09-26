@@ -13,6 +13,25 @@ datasource db {
     url      = env("DATABASE_URL")
 }
 
+enum Degree {
+    HighSchool
+    Diploma
+    Bachelors
+    Masters
+    PhD
+}
+
+enum ApplicationStatus {
+    Submitted
+    Contacted
+    Interviewed
+    Evaluate
+    Onhold
+    Hired
+    Backup
+    Rejected
+}
+
 enum Activity {
     documentation
     encoding
@@ -126,6 +145,14 @@ enum ProjectStatus {
     completed
 }
 
+enum ApplicationType {
+    remote
+    fulltime
+    parttime
+    internship
+    contract
+}
+
 model Employee {
     id               String             @id @default(dbgenerated("generate_custom_id('S'::text, 1::smallint, 7::smallint)"))
     hiredDate        DateTime
@@ -221,4 +248,98 @@ model EmergencyContact {
     relation   Relation
     employee   Employee @relation(fields: [employeeId], references: [id])
     employeeId String   @unique
+}
+
+model Position {
+    id               String          @id @default(cuid())
+    title            String
+    description      String
+    type             ApplicationType
+    about            String
+    responsibilities String[]
+    requirements     String[]
+    skills           String[]
+    niceToHave       String[]
+    otherInfo        String
+    department       Department
+    applicants       Applicant[]
+    availableSlots   Int
+    createdAt        DateTime        @default(now())
+    updatedAt        DateTime        @updatedAt
+}
+
+// model Applicant {
+//     applicationNumber        String    @id @default(cuid())
+//     fullName                 String?
+//     gender                   Gender?
+//     email                    String?
+//     phoneNumber              String?
+//     country                  String?
+//     city                     String?
+//     linkedIn                 String?
+//     github                   String?
+//     portfolio                String?
+//     degree                   Degree?
+//     institution              String?
+//     major                    String?
+//     graduationDate           DateTime?
+//     gpa                      Float?
+//     currentJobTitle          String?
+//     currentJobCompany        String?
+//     currentJobEmploymentDate DateTime
+//     skills                   String[]
+//     certifications           String[]
+//     position                 Position? @relation(fields: [positionId], references: [id])
+//     positionId               String?
+//     applicationDate          DateTime  @default(now())
+//     cv                       String?
+// }
+
+model PersonalInfo {
+    id          String    @id @default(cuid())
+    fullName    String?
+    gender      Gender?
+    email       String    @unique
+    phoneNumber String?
+    country     String?
+    city        String?
+    linkedIn    String?
+    github      String?
+    portfolio   String?
+    applicant   Applicant @relation(fields: [applicantId], references: [id])
+    applicantId String    @unique
+}
+
+model Education {
+    id             String    @id @default(cuid())
+    degree         Degree?
+    institution    String?
+    major          String?
+    graduationDate DateTime?
+    gpa            Float?
+    applicant      Applicant @relation(fields: [applicantId], references: [id])
+    applicantId    String    @unique
+}
+
+model Qualifications {
+    id                       String    @id @default(cuid())
+    currentJobTitle          String?
+    currentJobCompany        String?
+    currentJobEmploymentDate DateTime
+    skills                   String[]
+    certifications           String[]
+    applicant                Applicant @relation(fields: [applicantId], references: [id])
+    applicantId              String    @unique
+}
+
+model Applicant {
+    id               String          @id @default(cuid())
+    personalInfo     PersonalInfo?
+    education        Education?
+    position         Position?       @relation(fields: [positionId], references: [id])
+    positionId       String?
+    qualification    Qualifications?
+    applicationDate  DateTime        @default(now())
+    cv               String?
+    qualificationsId String?
 }
