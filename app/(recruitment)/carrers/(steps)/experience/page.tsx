@@ -3,7 +3,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { notFound, useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 import { format } from "date-fns";
 import { CalendarIcon, Plus, X } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
@@ -178,16 +178,26 @@ const Page = ({ searchParams }: PageProps) => {
   const form = useForm<z.infer<typeof ExpInfo>>({
     resolver: zodResolver(ExpInfo),
     defaultValues: {
-      currentJobTitle: "",
-      currentJobCompany: "",
-      skills: [],
-      certifications: [],
+      exp: [
+        {
+          currentJobTitle: "",
+          currentJobCompany: "",
+          currentJobEmploymentDate: new Date(),
+          skills: [],
+          certifications: [],
+        },
+      ],
     },
   });
 
   const { toast } = useToast();
 
-  const { mutate: addNewApplicant } = useMutation({
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "exp",
+  });
+
+  const { mutate: addNewExp } = useMutation({
     mutationKey: ["new-applicant"],
     mutationFn: async (data: z.infer<typeof ExpInfo>) => {
       return { id: 1 };
@@ -208,7 +218,7 @@ const Page = ({ searchParams }: PageProps) => {
   });
 
   function onSubmit(data: z.infer<typeof ExpInfo>) {
-    addNewApplicant(data);
+    addNewExp(data);
   }
 
   const onInvalid = (_: any) => {
@@ -227,355 +237,404 @@ const Page = ({ searchParams }: PageProps) => {
         onSubmit={form.handleSubmit(onSubmit, onInvalid)}
         className="flex flex-col justify-center items-center py-8 gap-4"
       >
-        <div className="grid grid-cols-3 justify-center items-center w-full gap-12">
-          <FormField
-            control={form.control}
-            name="currentJobTitle"
-            render={({ field }) => (
-              <FormItem className="flex flex-col justify-center items-start w-72">
-                <FormLabel className="w-32 font-semibold">
-                  Current Job Title
-                </FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder="Software Engineer"
-                    {...field}
-                    className={cn("justify-between bg-white/80 w-full grow", {
-                      "text-muted-foreground": !field.value,
-                    })}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="currentJobCompany"
-            render={({ field }) => (
-              <FormItem className="flex flex-col justify-center items-start w-72">
-                <FormLabel className="w-32 font-semibold">
-                  Company Name
-                </FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder="Aramco"
-                    {...field}
-                    className={cn("justify-between bg-white/80 w-full grow", {
-                      "text-muted-foreground": !field.value,
-                    })}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="currentJobEmploymentDate"
-            render={({ field }) => (
-              <FormItem className="flex flex-col items-start justify-center w-72">
-                <FormLabel className="w-32 font-semibold">
-                  Employment Date
-                </FormLabel>
-                <Popover>
-                  <PopoverTrigger asChild>
+        {fields.map((field, index) => (
+          <div key={field.id} className="w-full">
+            <h2 className="font-semibold text-2xl">
+              Experience {index + 1} <sup>[optional]</sup>
+            </h2>
+            <div className="grid grid-cols-3 justify-center items-center w-full gap-12 my-8">
+              <FormField
+                control={form.control}
+                name={`exp.${index}.currentJobTitle`}
+                render={({ field }) => (
+                  <FormItem className="flex flex-col justify-center items-start w-72">
+                    <FormLabel className="w-32 font-semibold">
+                      Current Job Title
+                    </FormLabel>
                     <FormControl>
-                      <Button
-                        variant={"outline"}
-                        className={cn("w-full justify-between font-normal", {
-                          "text-muted-foreground": !field.value,
-                        })}
-                      >
-                        {field.value ? (
-                          format(field.value, "PPP")
-                        ) : (
-                          <span>Pick a date</span>
+                      <Input
+                        placeholder="Software Engineer"
+                        {...field}
+                        className={cn(
+                          "justify-between bg-white/80 w-full grow",
+                          {
+                            "text-muted-foreground": !field.value,
+                          },
                         )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                      </Button>
+                      />
                     </FormControl>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={field.value}
-                      onSelect={field.onChange}
-                      disabled={(date) =>
-                        date > new Date() || date < new Date("1900-01-01")
-                      }
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="skills"
-            render={({ field }) => (
-              <FormItem className="flex flex-col items-start justify-center w-72">
-                <FormLabel className="w-32 font-semibold">Skills</FormLabel>
-                <FormControl>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        role="combobox"
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name={`exp.${index}.currentJobCompany`}
+                render={({ field }) => (
+                  <FormItem className="flex flex-col justify-center items-start w-72">
+                    <FormLabel className="w-32 font-semibold">
+                      Company Name
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Aramco"
+                        {...field}
                         className={cn(
-                          "w-full justify-between font-normal h-auto hover:bg-white",
+                          "justify-between bg-white/80 w-full grow",
                           {
-                            "text-muted-foreground": field.value.length <= 0,
+                            "text-muted-foreground": !field.value,
                           },
                         )}
-                      >
-                        <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20">
-                          {field.value?.length > 0
-                            ? field.value?.map((skill) => (
-                                <Badge
-                                  className="bg-blue-700 flex gap-2 hover:bg-blue-800/90"
-                                  key={skill}
-                                >
-                                  {skill}
-                                  <X
-                                    size={12}
-                                    onClick={() => {
-                                      field.onChange(
-                                        field.value?.filter(
-                                          (val) => val !== skill,
-                                        ),
-                                      );
-                                    }}
-                                  />
-                                </Badge>
-                              ))
-                            : "Select Skills"}
-                        </div>
-                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[300px] p-0">
-                      <Command>
-                        <div className="flex flex-col gap-2">
-                          <CommandInput
-                            placeholder="Type a skill or search"
-                            onValueChange={(value) => setSkillValue(value)}
-                            value={skillValue}
-                            onKeyUp={(e) => {
-                              if (e.key === "Enter" && skillValue) {
-                                const val = skillValue;
-                                setSkillValue("");
-                                if (!SKILLS.includes(val)) {
-                                  if (!field.value) {
-                                    field.onChange([val]);
-                                    return;
-                                  } else if (field.value?.includes(val)) {
-                                    toast({
-                                      title: "Warning",
-                                      description: "Skill already exists",
-                                      className: "bg-yellow-500",
-                                      duration: 2500,
-                                    });
-                                  } else {
-                                    field.onChange([val, ...field.value]);
-                                  }
-                                }
-                              }
-                            }}
-                          />
-                        </div>
-                        <CommandList className="max-h-[200px] px-2">
-                          <CommandEmpty>
-                            <div className="flex flex-row grow gap-2 flex-wrap">
-                              <div className="flex flex-row gap-2 justify-center items-center">
-                                <Plus size={20} /> Add {skillValue}
-                              </div>
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name={`exp.${index}.currentJobEmploymentDate`}
+                render={({ field }) => (
+                  <FormItem className="flex flex-col items-start justify-center w-72">
+                    <FormLabel className="w-32 font-semibold">
+                      Employment Date
+                    </FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant={"outline"}
+                            className={cn(
+                              "w-full justify-between font-normal",
+                              {
+                                "text-muted-foreground": !field.value,
+                              },
+                            )}
+                          >
+                            {field.value ? (
+                              format(field.value, "PPP")
+                            ) : (
+                              <span>Pick a date</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={field.value}
+                          onSelect={field.onChange}
+                          disabled={(date) =>
+                            date > new Date() || date < new Date("1900-01-01")
+                          }
+                          initialFocus
+                        />
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name={`exp.${index}.skills`}
+                render={({ field }) => (
+                  <FormItem className="flex flex-col items-start justify-center w-72">
+                    <FormLabel className="w-32 font-semibold">Skills</FormLabel>
+                    <FormControl>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            role="combobox"
+                            className={cn(
+                              "w-full justify-between font-normal h-auto hover:bg-white",
+                              {
+                                "text-muted-foreground":
+                                  field.value.length <= 0,
+                              },
+                            )}
+                          >
+                            <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20">
+                              {field.value?.length > 0
+                                ? field.value?.map((skill) => (
+                                    <Badge
+                                      className="bg-blue-700 flex gap-2 hover:bg-blue-800/90"
+                                      key={skill}
+                                    >
+                                      {skill}
+                                      <X
+                                        size={12}
+                                        onClick={() => {
+                                          field.onChange(
+                                            field.value?.filter(
+                                              (val) => val !== skill,
+                                            ),
+                                          );
+                                        }}
+                                      />
+                                    </Badge>
+                                  ))
+                                : "Select Skills"}
                             </div>
-                          </CommandEmpty>
-                          <CommandGroup>
-                            {SKILLS.map((skill) => (
-                              <CommandItem
-                                key={skill}
-                                onSelect={() => {
-                                  console.log("Clicked");
-                                  if (field.value?.includes(skill)) {
-                                    field.onChange(
-                                      field.value?.filter(
-                                        (val) => val !== skill,
-                                      ),
-                                    );
-                                    return;
-                                  }
-                                  if (!field.value) {
-                                    field.onChange([skill]);
-                                    return;
-                                  } else {
-                                    field.onChange([skill, ...field.value]);
+                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-[300px] p-0">
+                          <Command>
+                            <div className="flex flex-col gap-2">
+                              <CommandInput
+                                placeholder="Type a skill or search"
+                                onValueChange={(value) => setSkillValue(value)}
+                                value={skillValue}
+                                onKeyUp={(e) => {
+                                  if (e.key === "Enter" && skillValue) {
+                                    const val = skillValue;
+                                    setSkillValue("");
+                                    if (!SKILLS.includes(val)) {
+                                      if (!field.value) {
+                                        field.onChange([val]);
+                                        return;
+                                      } else if (field.value?.includes(val)) {
+                                        toast({
+                                          title: "Warning",
+                                          description: "Skill already exists",
+                                          className: "bg-yellow-500",
+                                          duration: 2500,
+                                        });
+                                      } else {
+                                        field.onChange([val, ...field.value]);
+                                      }
+                                    }
                                   }
                                 }}
-                              >
-                                <Check
-                                  className={cn(
-                                    "mr-2 h-4 w-4",
-                                    field.value?.includes(skill)
-                                      ? "opacity-100"
-                                      : "opacity-0",
-                                  )}
-                                />
-                                {skill}
-                              </CommandItem>
-                            ))}
-                          </CommandGroup>
-                        </CommandList>
-                      </Command>
-                    </PopoverContent>
-                  </Popover>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="certifications"
-            render={({ field }) => (
-              <FormItem className="flex flex-col items-start justify-center w-72">
-                <FormLabel className="w-full font-semibold">
-                  Certifications <sup>[optional]</sup>
-                </FormLabel>
-                <FormControl>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        role="combobox"
-                        className={cn(
-                          "w-full justify-between font-normal h-auto hover:bg-white",
-                          {
-                            "text-muted-foreground":
-                              field.value.length <= 0 || !field.value,
-                          },
-                        )}
-                      >
-                        <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20">
-                          {field.value?.length > 0
-                            ? field.value?.map((cert) => (
-                                <Badge
-                                  className="bg-blue-700 flex gap-2 hover:bg-blue-800/90"
-                                  key={cert}
-                                >
-                                  {cert}
-                                  <X
-                                    size={12}
-                                    onClick={() => {
-                                      field.onChange(
-                                        field.value?.filter(
-                                          (val) => val !== cert,
-                                        ),
-                                      );
-                                    }}
-                                  />
-                                </Badge>
-                              ))
-                            : "Select Certifications"}
-                        </div>
-                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[300px] p-0">
-                      <Command>
-                        <div className="flex flex-col gap-2">
-                          <CommandInput
-                            placeholder="Type a skill or search"
-                            onValueChange={(value) => setCertification(value)}
-                            value={certification}
-                            onKeyUp={(e) => {
-                              if (e.key === "Enter" && certification) {
-                                const val = certification;
-                                setCertification("");
-                                if (!field.value) {
-                                  field.onChange([val]);
-                                  return;
-                                } else if (field.value?.includes(val)) {
-                                  toast({
-                                    title: "Warning",
-                                    description: "Certification already exists",
-                                    className: "bg-yellow-500",
-                                    duration: 2500,
-                                  });
-                                  return;
-                                } else {
-                                  field.onChange([val, ...field.value]);
-                                }
-                              }
-                            }}
-                          />
-                        </div>
-                        <CommandList className="max-h-[200px] px-2">
-                          <CommandEmpty>
-                            <div className="flex flex-row grow gap-2 flex-wrap">
-                              <div className="flex flex-row gap-2 justify-center items-center">
-                                <Plus size={20} /> Add {certification}
-                              </div>
+                              />
                             </div>
-                          </CommandEmpty>
-                          <CommandGroup>
-                            {CERTIFICATIONS.map((skill) => (
-                              <CommandItem
-                                key={skill}
-                                onSelect={() => {
-                                  console.log("Clicked");
-                                  if (field.value?.includes(skill)) {
-                                    field.onChange(
-                                      field.value?.filter(
-                                        (val) => val !== skill,
-                                      ),
-                                    );
-                                    return;
-                                  }
-                                  if (!field.value) {
-                                    field.onChange([skill]);
-                                    return;
-                                  } else {
-                                    field.onChange([skill, ...field.value]);
+                            <CommandList className="max-h-[200px] px-2">
+                              <CommandEmpty>
+                                <div className="flex flex-row grow gap-2 flex-wrap">
+                                  <div className="flex flex-row gap-2 justify-center items-center">
+                                    <Plus size={20} /> Add {skillValue}
+                                  </div>
+                                </div>
+                              </CommandEmpty>
+                              <CommandGroup>
+                                {SKILLS.map((skill) => (
+                                  <CommandItem
+                                    key={skill}
+                                    onSelect={() => {
+                                      console.log("Clicked");
+                                      if (field.value?.includes(skill)) {
+                                        field.onChange(
+                                          field.value?.filter(
+                                            (val) => val !== skill,
+                                          ),
+                                        );
+                                        return;
+                                      }
+                                      if (!field.value) {
+                                        field.onChange([skill]);
+                                        return;
+                                      } else {
+                                        field.onChange([skill, ...field.value]);
+                                      }
+                                    }}
+                                  >
+                                    <Check
+                                      className={cn(
+                                        "mr-2 h-4 w-4",
+                                        field.value?.includes(skill)
+                                          ? "opacity-100"
+                                          : "opacity-0",
+                                      )}
+                                    />
+                                    {skill}
+                                  </CommandItem>
+                                ))}
+                              </CommandGroup>
+                            </CommandList>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name={`exp.${index}.certifications`}
+                render={({ field }) => (
+                  <FormItem className="flex flex-col items-start justify-center w-72">
+                    <FormLabel className="w-full font-semibold">
+                      Certifications <sup>[optional]</sup>
+                    </FormLabel>
+                    <FormControl>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            role="combobox"
+                            className={cn(
+                              "w-full justify-between font-normal h-auto hover:bg-white",
+                              {
+                                "text-muted-foreground":
+                                  field.value.length <= 0 || !field.value,
+                              },
+                            )}
+                          >
+                            <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20">
+                              {field.value?.length > 0
+                                ? field.value?.map((cert) => (
+                                    <Badge
+                                      className="bg-blue-700 flex gap-2 hover:bg-blue-800/90"
+                                      key={cert}
+                                    >
+                                      {cert}
+                                      <X
+                                        size={12}
+                                        onClick={() => {
+                                          field.onChange(
+                                            field.value?.filter(
+                                              (val) => val !== cert,
+                                            ),
+                                          );
+                                        }}
+                                      />
+                                    </Badge>
+                                  ))
+                                : "Select Certifications"}
+                            </div>
+                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-[300px] p-0">
+                          <Command>
+                            <div className="flex flex-col gap-2">
+                              <CommandInput
+                                placeholder="Type a skill or search"
+                                onValueChange={(value) =>
+                                  setCertification(value)
+                                }
+                                value={certification}
+                                onKeyUp={(e) => {
+                                  if (e.key === "Enter" && certification) {
+                                    const val = certification;
+                                    setCertification("");
+                                    if (!field.value) {
+                                      field.onChange([val]);
+                                      return;
+                                    } else if (field.value?.includes(val)) {
+                                      toast({
+                                        title: "Warning",
+                                        description:
+                                          "Certification already exists",
+                                        className: "bg-yellow-500",
+                                        duration: 2500,
+                                      });
+                                      return;
+                                    } else {
+                                      field.onChange([val, ...field.value]);
+                                    }
                                   }
                                 }}
-                              >
-                                <Check
-                                  className={cn(
-                                    "mr-2 h-4 w-4",
-                                    field.value?.includes(skill)
-                                      ? "opacity-100"
-                                      : "opacity-0",
-                                  )}
-                                />
-                                {skill}
-                              </CommandItem>
-                            ))}
-                          </CommandGroup>
-                        </CommandList>
-                      </Command>
-                    </PopoverContent>
-                  </Popover>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+                              />
+                            </div>
+                            <CommandList className="max-h-[200px] px-2">
+                              <CommandEmpty>
+                                <div className="flex flex-row grow gap-2 flex-wrap">
+                                  <div className="flex flex-row gap-2 justify-center items-center">
+                                    <Plus size={20} /> Add {certification}
+                                  </div>
+                                </div>
+                              </CommandEmpty>
+                              <CommandGroup>
+                                {CERTIFICATIONS.map((skill) => (
+                                  <CommandItem
+                                    key={skill}
+                                    onSelect={() => {
+                                      console.log("Clicked");
+                                      if (field.value?.includes(skill)) {
+                                        field.onChange(
+                                          field.value?.filter(
+                                            (val) => val !== skill,
+                                          ),
+                                        );
+                                        return;
+                                      }
+                                      if (!field.value) {
+                                        field.onChange([skill]);
+                                        return;
+                                      } else {
+                                        field.onChange([skill, ...field.value]);
+                                      }
+                                    }}
+                                  >
+                                    <Check
+                                      className={cn(
+                                        "mr-2 h-4 w-4",
+                                        field.value?.includes(skill)
+                                          ? "opacity-100"
+                                          : "opacity-0",
+                                      )}
+                                    />
+                                    {skill}
+                                  </CommandItem>
+                                ))}
+                              </CommandGroup>
+                            </CommandList>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="flex flex-row justify-end w-full">
+              <Button
+                type="button"
+                variant="destructive"
+                className="my-4"
+                onClick={() => remove(index)} // Remove project at index
+              >
+                Remove Experience
+              </Button>
+            </div>
+            <hr className="my-4" />
+          </div>
+        ))}
+        <div className="flex flex-row items-center justify-end w-full gap-8">
+          <Button
+            type="button"
+            variant="outline"
+            className="w-96 my-4 text-md"
+            onClick={() =>
+              append({
+                currentJobTitle: "",
+                currentJobCompany: "",
+                currentJobEmploymentDate: new Date(),
+                skills: [],
+                certifications: [],
+              })
+            }
+          >
+            Add New Experience
+          </Button>
+
+          <Button
+            type="submit"
+            className={buttonVariants({
+              variant: "default",
+              className: "bg-blue-700 text-white w-96 my-4 text-md",
+            })}
+          >
+            Submit
+          </Button>
         </div>
-        <Button
-          type="submit"
-          className={buttonVariants({
-            variant: "default",
-            className: "text-md w-96 my-4 bg-blue-700",
-          })}
-          onClick={() => form.handleSubmit(onSubmit, onInvalid)}
-        >
-          Submit
-        </Button>
       </form>
     </Form>
   );

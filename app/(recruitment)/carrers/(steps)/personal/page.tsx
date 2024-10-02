@@ -1,4 +1,5 @@
 "use client";
+import { queryClient } from "@/components/Provider";
 import { useToast } from "@/components/ui/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -32,6 +33,7 @@ import {
 } from "@/components/ui/command";
 import { Input } from "@/components/ui/input";
 import { COUNTRIES } from "./countries";
+import { Gender } from "@prisma/client";
 import { GENDER } from "@/validators/option-validator";
 
 interface PageProps {

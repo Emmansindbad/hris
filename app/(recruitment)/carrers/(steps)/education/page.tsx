@@ -55,7 +55,7 @@ const Page = ({ searchParams }: PageProps) => {
 
   const { toast } = useToast();
 
-  const { mutate: addNewApplicant } = useMutation({
+  const { mutate: addNewEdu } = useMutation({
     mutationKey: ["new-applicant"],
     mutationFn: async (data: z.infer<typeof EduInfo>) => {
       return { id: 1 };
@@ -76,7 +76,7 @@ const Page = ({ searchParams }: PageProps) => {
   });
 
   function onSubmit(data: z.infer<typeof EduInfo>) {
-    addNewApplicant(data);
+    addNewEdu(data);
   }
 
   const onInvalid = (_: any) => {

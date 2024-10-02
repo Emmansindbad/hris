@@ -37,6 +37,8 @@ import {
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
+import Link from "next/link";
+import { Textarea } from "@/components/ui/textarea";
 
 interface PageProps {
   searchParams: {
@@ -235,9 +237,6 @@ const Page = ({ searchParams }: PageProps) => {
             </div>
           </AccordionContent>
         </AccordionItem>
-      </Accordion>
-
-      <Accordion type="single" collapsible>
         <AccordionItem value="item-2">
           <AccordionTrigger className="bg-white px-8 rounded-lg">
             Education
@@ -289,11 +288,177 @@ const Page = ({ searchParams }: PageProps) => {
             </div>
           </AccordionContent>
         </AccordionItem>
-      </Accordion>
-      <Accordion type="single" collapsible>
         <AccordionItem value="item-3">
           <AccordionTrigger className="bg-white px-8 rounded-lg">
             Experience
+          </AccordionTrigger>
+          <AccordionContent>
+            <div className="grid grid-cols-3 justify-center items-center w-full gap-12 my-4">
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">
+                  Current Job Title
+                </Label>
+                <Input
+                  readOnly
+                  value={"Software Engineer"}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">Company Name</Label>
+                <Input
+                  readOnly
+                  value={"Aramco"}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">
+                  Employment Date
+                </Label>
+                <Input
+                  readOnly
+                  value={new Date().toDateString()}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">Skills</Label>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  className={cn(
+                    "w-full justify-between font-normal h-auto hover:bg-white",
+                  )}
+                >
+                  <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20">
+                    {["React", "JS", "Java", "Firebase", "PostgreSQL"].map(
+                      (skill) => (
+                        <Badge
+                          className="bg-blue-700 flex gap-2 hover:bg-blue-800/90"
+                          key={skill}
+                        >
+                          {skill}
+                        </Badge>
+                      ),
+                    )}
+                  </div>
+                </Button>
+              </div>
+
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">
+                  Certifications
+                </Label>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  className={cn(
+                    "w-full justify-between font-normal h-auto hover:bg-white",
+                  )}
+                >
+                  <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20">
+                    {["AWS", "XX", "Coursera"].map((cert) => (
+                      <Badge
+                        className="bg-blue-700 flex gap-2 hover:bg-blue-800/90"
+                        key={cert}
+                      >
+                        {cert}
+                      </Badge>
+                    ))}
+                  </div>
+                </Button>
+              </div>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="item-4">
+          <AccordionTrigger className="bg-white px-8 rounded-lg">
+            Projects
+          </AccordionTrigger>
+          <AccordionContent>
+            <div className="grid grid-cols-3 justify-center items-center w-full gap-12 my-4">
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">
+                  Current Job Title
+                </Label>
+                <Input
+                  readOnly
+                  value={"Software Engineer"}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">Company Name</Label>
+                <Input
+                  readOnly
+                  value={"Aramco"}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">
+                  Employment Date
+                </Label>
+                <Input
+                  readOnly
+                  value={new Date().toDateString()}
+                  className={cn("justify-between bg-white/80 w-full grow")}
+                />
+              </div>
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">Skills</Label>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  className={cn(
+                    "w-full justify-between font-normal h-auto hover:bg-white",
+                  )}
+                >
+                  <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20">
+                    {["React", "JS", "Java", "Firebase", "PostgreSQL"].map(
+                      (skill) => (
+                        <Badge
+                          className="bg-blue-700 flex gap-2 hover:bg-blue-800/90"
+                          key={skill}
+                        >
+                          {skill}
+                        </Badge>
+                      ),
+                    )}
+                  </div>
+                </Button>
+              </div>
+
+              <div className="flex flex-col justify-center items-start w-72">
+                <Label className="w-32 my-1 font-semibold">
+                  Certifications
+                </Label>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  className={cn(
+                    "w-full justify-between font-normal h-auto hover:bg-white",
+                  )}
+                >
+                  <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20">
+                    {["AWS", "XX", "Coursera"].map((cert) => (
+                      <Badge
+                        className="bg-blue-700 flex gap-2 hover:bg-blue-800/90"
+                        key={cert}
+                      >
+                        {cert}
+                      </Badge>
+                    ))}
+                  </div>
+                </Button>
+              </div>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="item-5">
+          <AccordionTrigger className="bg-white px-8 rounded-lg">
+            Achievements
           </AccordionTrigger>
           <AccordionContent>
             <div className="grid grid-cols-3 justify-center items-center w-full gap-12 my-4">
@@ -381,80 +546,107 @@ const Page = ({ searchParams }: PageProps) => {
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col justify-center items-start"
         >
-          <FormField
-            control={form.control}
-            name="cv"
-            render={({}) => (
-              <FormItem className="flex flex-row justify-start items-center w-96">
-                <FormLabel className="w-48">
-                  CV <sup className="text-red-500">*</sup> & Cover Letter{" "}
-                  <sup className="">[optional]</sup>
-                </FormLabel>
-                <FormControl>
-                  <Dropzone
-                    onDropRejected={onDropRejected}
-                    onDropAccepted={onDropAccepted}
-                    accept={{
-                      "application/pdf": [".pdf"],
-                    }}
-                    onDragEnter={() => setIsDragOver(true)}
-                    onDragLeave={() => setIsDragOver(false)}
-                  >
-                    {({ getRootProps, getInputProps }) => (
-                      <div
-                        className="h-full w-full flex-1 flex flex-col items-center justify-center"
-                        {...getRootProps()}
-                      >
-                        <input {...getInputProps()} />
-                        {isDragOver ? (
-                          <MousePointerSquareDashed className="h-6 w-6 text-zinc-500 mb-2" />
-                        ) : isUploading ? (
-                          <Loader2 className="animate-spin h-6 w-6 text-zinc-500 mb-2" />
-                        ) : (
-                          <FileIcon className="h-6 w-6 text-zinc-500 mb-2" />
-                        )}
-                        <div className="flex flex-col justify-center mb-2 text-sm text-zinc-700">
-                          {isUploading ? (
-                            <div className="flex flex-col items-center">
-                              <p>Uploading...</p>
-                              <Progress
-                                value={uploadProgress}
-                                className="mt-2 w-40 h-2 bg-gray-300"
-                              />
-                            </div>
-                          ) : isDragOver ? (
-                            <p>
-                              <span className="font-semibold">Drop file</span>{" "}
-                              to upload
-                            </p>
-                          ) : null}
+          <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20 my-5 justify-center items-center">
+            <FormField
+              control={form.control}
+              name="cv"
+              render={({}) => (
+                <FormItem className="flex flex-col justify-start items-center w-96">
+                  <FormLabel className="w-48">
+                    CV <sup className="text-red-500">*</sup> & Cover Letter{" "}
+                    <sup className="">[optional]</sup>
+                  </FormLabel>
+                  <FormControl>
+                    <Dropzone
+                      onDropRejected={onDropRejected}
+                      onDropAccepted={onDropAccepted}
+                      accept={{
+                        "application/pdf": [".pdf"],
+                      }}
+                      onDragEnter={() => setIsDragOver(true)}
+                      onDragLeave={() => setIsDragOver(false)}
+                    >
+                      {({ getRootProps, getInputProps }) => (
+                        <div
+                          className="h-full w-full flex-1 flex flex-col items-center justify-center"
+                          {...getRootProps()}
+                        >
+                          <input {...getInputProps()} />
+                          {isDragOver ? (
+                            <MousePointerSquareDashed className="h-6 w-6 text-zinc-500 mb-2" />
+                          ) : isUploading ? (
+                            <Loader2 className="animate-spin h-6 w-6 text-zinc-500 mb-2" />
+                          ) : (
+                            <FileIcon className="h-6 w-6 text-zinc-500 mb-2" />
+                          )}
+                          <div className="flex flex-col justify-center mb-2 text-sm text-zinc-700">
+                            {isUploading ? (
+                              <div className="flex flex-col items-center">
+                                <p>Uploading...</p>
+                                <Progress
+                                  value={uploadProgress}
+                                  className="mt-2 w-40 h-2 bg-gray-300"
+                                />
+                              </div>
+                            ) : isDragOver ? (
+                              <p>
+                                <span className="font-semibold">Drop file</span>{" "}
+                                to upload
+                              </p>
+                            ) : null}
+                          </div>
+                          <p className="text-xs text-zinc-500 text-center w-48">
+                            Upload PDF Files, CV is required
+                          </p>
                         </div>
-                        <p className="text-xs text-zinc-500 text-center w-48">
-                          Upload PDF Files
-                        </p>
-                      </div>
-                    )}
-                  </Dropzone>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
+                      )}
+                    </Dropzone>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="question"
+              render={({ field }) => (
+                <FormItem className="flex flex-col justify-center items-start w-96">
+                  <FormLabel className="w-full">
+                    Where do you see yourself after 5 years from now?
+                  </FormLabel>
+                  <FormControl>
+                    <Textarea
+                      {...field}
+                      className={cn("justify-between bg-white/80 w-full grow")}
+                      placeholder="Enter your answer"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
           <FormField
             control={form.control}
-            name="cv"
-            render={({}) => (
+            name="checkbox"
+            render={({ field }) => (
               <FormItem className="">
                 <FormControl>
                   <div className="flex flex-col my-10 gap-4">
                     <p className="text-md font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
                       I hereby consent to the collection and processing of my
                       personal data as described in the Sindbad.Tech Careers
-                      Page Privacy Policy.  
+                      Page{" "}
+                      <Link
+                        href="https://sindbad.tech/privacy"
+                        className="underline text-blue-600"
+                      >
+                        Privacy Policy
+                      </Link>
+                      .  
                     </p>
                     <div className="flex items-center space-x-2">
-                      <Checkbox id="terms" />
+                      <Checkbox id="terms" onChange={field.onChange} />
                       <label
                         htmlFor="terms"
                         className="text-md font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"

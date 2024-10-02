@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 const STEPS = [
   {
-    name: "Personal Information",
+    name: "Personal",
     description: "Personal information",
     url: "/personal",
   },
@@ -15,9 +15,19 @@ const STEPS = [
     url: "/education",
   },
   {
+    name: "Projects",
+    description: "Projects information",
+    url: "/projects",
+  },
+  {
     name: "Experience",
     description: "Experience information",
     url: "/experience",
+  },
+  {
+    name: "Achievements",
+    description: "Achievements information",
+    url: "/achievements",
   },
   {
     name: "Review",
@@ -59,7 +69,7 @@ const Steps = () => {
               >
                 <span className="h-full mt-0.5 flex min-w-0 flex-col justify-center">
                   <span
-                    className={cn("text-md font-semibold text-zinc-700", {
+                    className={cn("text-sm font-semibold text-zinc-700", {
                       "text-primary": isCompleted,
                       "text-zinc-700": isCurrent,
                     })}
