@@ -33,8 +33,12 @@ import {
 } from "@/components/ui/command";
 import { Input } from "@/components/ui/input";
 import { COUNTRIES } from "./countries";
-import { Gender } from "@prisma/client";
-import { GENDER } from "@/validators/option-validator";
+import {
+  EMPL_TYPE,
+  END_WORK_TIME,
+  GENDER,
+  START_WORK_TIME,
+} from "@/validators/option-validator";
 
 interface PageProps {
   searchParams: {
@@ -65,7 +69,9 @@ const Page = ({ searchParams }: PageProps) => {
       form.reset();
       router.push(`/carrers/education?job=${job}&record=${id}`);
     },
-    onError: () => {
+    onError: (e: any) => {
+      console.log(e);
+      console.log("HERE");
       toast({
         title: "Error",
         description:
@@ -76,10 +82,29 @@ const Page = ({ searchParams }: PageProps) => {
   });
 
   function onSubmit(data: z.infer<typeof PersonalInfo>) {
+    if (data.starWorkTime !== "Any" && data.endWorkTime !== "Any") {
+      const startTime = parseInt(data.starWorkTime.split(":")[0]);
+      const endTime = parseInt(data.endWorkTime.split(":")[0]);
+      console.log(startTime, endTime);
+      if (
+        Math.abs(startTime - endTime) > 8 ||
+        Math.abs(startTime - endTime) < 4
+      ) {
+        toast({
+          title: "Error",
+          description:
+            "Time difference between start and end time must be between 4 and 8 hours.",
+          variant: "destructive",
+        });
+        return;
+      }
+    }
     addNewApplicant(data);
   }
 
-  const onInvalid = (_: any) => {
+  const onInvalid = (e: any) => {
+    console.log(e);
+    console.log(form.getValues());
     toast({
       title: "Error",
       description:
@@ -135,7 +160,7 @@ const Page = ({ searchParams }: PageProps) => {
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[200px] p-0">
+                    <PopoverContent className="w-[200px] p-0 h-48">
                       <Command>
                         <CommandInput placeholder="Search Gender" />
                         <CommandList>
@@ -238,7 +263,7 @@ const Page = ({ searchParams }: PageProps) => {
                         <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[300px] p-0">
+                    <PopoverContent className="w-[300px] p-0 h-48">
                       <Command>
                         <CommandInput placeholder="Search Country" />
                         <CommandList>
@@ -296,7 +321,185 @@ const Page = ({ searchParams }: PageProps) => {
             )}
           />
         </div>
+
         <div className="flex flex-row justify-center items-center w-full gap-20">
+          <FormField
+            control={form.control}
+            name="employmentTypePref"
+            render={({ field }) => (
+              <FormItem className="flex flex-col items-start justify-center w-72">
+                <FormLabel className="w-48 font-semibold">
+                  Employment Prefernces
+                </FormLabel>
+                <FormControl>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        className={cn("w-full justify-between font-normal", {
+                          "text-muted-foreground":
+                            !form.watch("employmentTypePref"),
+                        })}
+                      >
+                        {form.watch("employmentTypePref") ??
+                          "Select EmploymentType"}
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[300px] p-0 h-40">
+                      <Command>
+                        <CommandInput placeholder="Search Employment Types " />
+                        <CommandList>
+                          <CommandEmpty>No Results.</CommandEmpty>
+                          <CommandGroup>
+                            {EMPL_TYPE.options.map((type) => (
+                              <CommandItem
+                                value={type.value}
+                                key={type.value}
+                                onSelect={() => {
+                                  field.onChange(type.value);
+                                }}
+                              >
+                                <Check
+                                  className={cn(
+                                    "mr-2 h-4 w-4",
+                                    type.value ===
+                                      form.watch("employmentTypePref")
+                                      ? "opacity-100"
+                                      : "opacity-0",
+                                  )}
+                                />
+                                {type.label}
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <div className="flex flex-row gap-8">
+            <FormField
+              control={form.control}
+              name="starWorkTime"
+              render={({ field }) => (
+                <FormItem className="flex flex-col items-start justify-center w-32">
+                  <FormLabel className="w-32 font-semibold">
+                    Start Time
+                  </FormLabel>
+                  <FormControl>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          className={cn("w-full justify-between font-normal", {
+                            "text-muted-foreground":
+                              !form.watch("starWorkTime"),
+                          })}
+                        >
+                          {form.watch("starWorkTime") ?? "Start Time"}
+                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-36 p-0 h-48">
+                        <Command>
+                          <CommandInput placeholder="Search Time" />
+                          <CommandList>
+                            <CommandEmpty>No Results.</CommandEmpty>
+                            <CommandGroup>
+                              {START_WORK_TIME.options.map((start) => (
+                                <CommandItem
+                                  value={start.value}
+                                  key={start.value}
+                                  onSelect={() => {
+                                    field.onChange(start.value);
+                                  }}
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      start.value === form.watch("starWorkTime")
+                                        ? "opacity-100"
+                                        : "opacity-0",
+                                    )}
+                                  />
+                                  {start.label}
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="endWorkTime"
+              render={({ field }) => (
+                <FormItem className="flex flex-col items-start justify-center w-32">
+                  <FormLabel className="w-32 font-semibold">End Time</FormLabel>
+                  <FormControl>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          className={cn("w-full justify-between font-normal", {
+                            "text-muted-foreground": !form.watch("endWorkTime"),
+                          })}
+                        >
+                          {form.watch("endWorkTime") ?? "End Time"}
+                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-36 p-0 h-48">
+                        <Command>
+                          <CommandInput placeholder="Search Gender" />
+                          <CommandList>
+                            <CommandEmpty>No Results.</CommandEmpty>
+                            <CommandGroup>
+                              {END_WORK_TIME.options.map((end) => (
+                                <CommandItem
+                                  value={end.value}
+                                  key={end.value}
+                                  onSelect={() => {
+                                    field.onChange(end.value);
+                                  }}
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      end.value === form.watch("endWorkTime")
+                                        ? "opacity-100"
+                                        : "opacity-0",
+                                    )}
+                                  />
+                                  {end.label}
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+        </div>
+        <div className="flex flex-row justify-center items-center gap-20">
           <FormField
             control={form.control}
             name="linkedIn"
@@ -307,6 +510,14 @@ const Page = ({ searchParams }: PageProps) => {
                   <Input
                     placeholder="https://linkedin.com/in/.."
                     {...field}
+                    onChange={(e) => {
+                      if (e.target.value === "") {
+                        field.onChange(undefined);
+                        return;
+                      }
+                      field.onChange(e.target.value);
+                    }}
+                    defaultValue={""}
                     className={cn(
                       "justify-between bg-white/80 w-full grow font-bolder",
                       {
@@ -331,8 +542,15 @@ const Page = ({ searchParams }: PageProps) => {
                   <Input
                     placeholder="https://github.com/..."
                     {...field}
+                    onChange={(e) => {
+                      if (e.target.value === "") {
+                        field.onChange(undefined);
+                        return;
+                      }
+                      field.onChange(e.target.value);
+                    }}
                     className={cn(
-                      "justify-between bg-white/80 w-full text-muted-foreground grow font-bolder",
+                      "justify-between bg-white/80 w-full grow font-bolder",
                       {
                         "text-muted-foreground": !form.watch("portfolio"),
                       },
