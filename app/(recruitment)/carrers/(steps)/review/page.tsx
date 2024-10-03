@@ -1,5 +1,6 @@
 "use client";
 import { notFound } from "next/navigation";
+import { format } from "date-fns";
 import { ApplicationType, Department } from "@prisma/client";
 import {
   Accordion,
@@ -11,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import Dropzone, { FileRejection } from "react-dropzone";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useForm } from "react-hook-form";
 import formSchema from "./reviewSchema";
@@ -34,11 +34,14 @@ import {
   Loader2,
   MousePointerSquareDashed,
   File as FileIcon,
+  CalendarIcon,
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import Link from "next/link";
 import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 
 interface PageProps {
   searchParams: {
@@ -46,6 +49,62 @@ interface PageProps {
   };
 }
 
+const DEMO_ACHIEVEMENTS = {
+  achievements: [
+    {
+      id: "1",
+      title: "First Achievement",
+      description: "This is the first achievement",
+      date: new Date(),
+    },
+    {
+      id: "2",
+      title: "Second Achievement",
+      description: "This is the second achievement",
+      date: new Date(),
+    },
+  ],
+};
+
+const DEMO_EXP = {
+  exp: [
+    {
+      id: "1",
+      currentJobTitle: "Software Engineer",
+      currentJobCompany: "Google",
+      currentJobEmploymentDate: new Date(),
+      skills: ["React", "Node", "Express"],
+      certifications: ["AWS", "GCP"],
+    },
+    {
+      id: "2",
+      currentJobTitle: "Software Engineer",
+      currentJobCompany: "Facebook",
+      currentJobEmploymentDate: new Date(),
+      skills: ["React Native", "Kafka", "Python"],
+      certifications: ["AWS", "ElasticSearch", "Docker"],
+    },
+  ],
+};
+
+const DEMO_PROJECTS = {
+  projects: [
+    {
+      id: "1",
+      title: "Project 1",
+      description: "Description 1",
+      outcome: "Outcome 1",
+      role: "Role 1",
+    },
+    {
+      id: "2",
+      title: "Project 2",
+      description: "Description 2",
+      outcome: "Outcome 2",
+      role: "Role 2",
+    },
+  ],
+};
 const JOBS = [
   {
     id: "1",
@@ -156,7 +215,9 @@ const Page = ({ searchParams }: PageProps) => {
         <h2 className="text-2xl self-start">
           Applying For {JOBS.find((j) => j.id === job)?.title}
         </h2>
-        <p className="text-md">{JOBS.find((j) => j.id === job)?.about}</p>
+        {/*
+            <p className="text-md">{JOBS.find((j) => j.id === job)?.about}</p>
+            */}
       </div>
       <Accordion type="single" collapsible>
         <AccordionItem value="item-1">
@@ -293,83 +354,113 @@ const Page = ({ searchParams }: PageProps) => {
             Experience
           </AccordionTrigger>
           <AccordionContent>
-            <div className="grid grid-cols-3 justify-center items-center w-full gap-12 my-4">
-              <div className="flex flex-col justify-center items-start w-72">
-                <Label className="w-32 my-1 font-semibold">
-                  Current Job Title
-                </Label>
-                <Input
-                  readOnly
-                  value={"Software Engineer"}
-                  className={cn("justify-between bg-white/80 w-full grow")}
-                />
-              </div>
-              <div className="flex flex-col justify-center items-start w-72">
-                <Label className="w-32 my-1 font-semibold">Company Name</Label>
-                <Input
-                  readOnly
-                  value={"Aramco"}
-                  className={cn("justify-between bg-white/80 w-full grow")}
-                />
-              </div>
-              <div className="flex flex-col justify-center items-start w-72">
-                <Label className="w-32 my-1 font-semibold">
-                  Employment Date
-                </Label>
-                <Input
-                  readOnly
-                  value={new Date().toDateString()}
-                  className={cn("justify-between bg-white/80 w-full grow")}
-                />
-              </div>
-              <div className="flex flex-col justify-center items-start w-72">
-                <Label className="w-32 my-1 font-semibold">Skills</Label>
-                <Button
-                  variant="outline"
-                  role="combobox"
-                  className={cn(
-                    "w-full justify-between font-normal h-auto hover:bg-white",
-                  )}
-                >
-                  <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20">
-                    {["React", "JS", "Java", "Firebase", "PostgreSQL"].map(
-                      (skill) => (
-                        <Badge
-                          className="bg-blue-700 flex gap-2 hover:bg-blue-800/90"
-                          key={skill}
-                        >
-                          {skill}
-                        </Badge>
-                      ),
-                    )}
+            {DEMO_EXP.exp.map((field, index) => (
+              <div key={field.id} className="w-full">
+                <h2 className="font-semibold text-2xl my-4">
+                  Experience {index + 1}
+                </h2>
+                <div className="grid grid-cols-3 justify-center items-center w-full gap-12 my-8">
+                  <div className="flex flex-col items-start justify-center w-72">
+                    <Label className="w-32 my-1 font-semibold">
+                      Current Job Title
+                    </Label>
+                    <Input
+                      placeholder="Software Engineer"
+                      readOnly
+                      value={field.currentJobTitle}
+                      className={cn("justify-between bg-white/80 w-full grow")}
+                    />
                   </div>
-                </Button>
-              </div>
-
-              <div className="flex flex-col justify-center items-start w-72">
-                <Label className="w-32 my-1 font-semibold">
-                  Certifications
-                </Label>
-                <Button
-                  variant="outline"
-                  role="combobox"
-                  className={cn(
-                    "w-full justify-between font-normal h-auto hover:bg-white",
-                  )}
-                >
-                  <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20">
-                    {["AWS", "XX", "Coursera"].map((cert) => (
-                      <Badge
-                        className="bg-blue-700 flex gap-2 hover:bg-blue-800/90"
-                        key={cert}
-                      >
-                        {cert}
-                      </Badge>
-                    ))}
+                  <div className="flex flex-col items-start justify-center w-72">
+                    <Label className="w-32 my-1 font-semibold">
+                      Company Name
+                    </Label>
+                    <Input
+                      placeholder="Aramco"
+                      readOnly
+                      value={field.currentJobCompany}
+                      className={cn("justify-between bg-white/80 w-full grow")}
+                    />
                   </div>
-                </Button>
+                  <div className="flex flex-col items-start justify-center w-72">
+                    <Label className="w-32 my-1 font-semibold">
+                      Employment Date
+                    </Label>
+                    <Button
+                      variant={"outline"}
+                      className={cn("w-full justify-between font-normal", {
+                        "text-muted-foreground":
+                          !field.currentJobEmploymentDate,
+                      })}
+                    >
+                      {field.currentJobEmploymentDate ? (
+                        format(field.currentJobEmploymentDate, "PPP")
+                      ) : (
+                        <span>No Date Picked</span>
+                      )}
+                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                    </Button>
+                  </div>
+                  <div className="flex flex-col items-start justify-center w-72">
+                    <Label className="w-32 my-1 font-semibold">Skills</Label>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      className={cn(
+                        "w-full justify-between font-normal h-auto hover:bg-white",
+                        {
+                          "text-muted-foreground": field.skills.length <= 0,
+                        },
+                      )}
+                    >
+                      <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20">
+                        {field.skills?.length > 0
+                          ? field.skills?.map((skill) => (
+                              <Badge
+                                className="bg-blue-700 flex gap-2 hover:bg-blue-800/90"
+                                key={skill}
+                              >
+                                {skill}
+                              </Badge>
+                            ))
+                          : "Select Skills"}
+                      </div>
+                    </Button>
+                  </div>
+                  <div className="flex flex-col items-start justify-center w-72">
+                    <Label className="w-full my-1 font-semibold">
+                      Certifications
+                    </Label>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      className={cn(
+                        "w-full justify-between font-normal h-auto hover:bg-white",
+                        {
+                          "text-muted-foreground":
+                            field.certifications.length <= 0 ||
+                            !field.certifications,
+                        },
+                      )}
+                    >
+                      <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20">
+                        {field.certifications?.length > 0
+                          ? field.certifications?.map((cert) => (
+                              <Badge
+                                className="bg-blue-700 flex gap-2 hover:bg-blue-800/90"
+                                key={cert}
+                              >
+                                {cert}
+                              </Badge>
+                            ))
+                          : "No Certifications"}
+                      </div>
+                    </Button>
+                  </div>
+                </div>
+                {DEMO_EXP.exp.length - 1 !== index && <hr className="my-4" />}
               </div>
-            </div>
+            ))}
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="item-4">
@@ -377,83 +468,66 @@ const Page = ({ searchParams }: PageProps) => {
             Projects
           </AccordionTrigger>
           <AccordionContent>
-            <div className="grid grid-cols-3 justify-center items-center w-full gap-12 my-4">
-              <div className="flex flex-col justify-center items-start w-72">
-                <Label className="w-32 my-1 font-semibold">
-                  Current Job Title
-                </Label>
-                <Input
-                  readOnly
-                  value={"Software Engineer"}
-                  className={cn("justify-between bg-white/80 w-full grow")}
-                />
-              </div>
-              <div className="flex flex-col justify-center items-start w-72">
-                <Label className="w-32 my-1 font-semibold">Company Name</Label>
-                <Input
-                  readOnly
-                  value={"Aramco"}
-                  className={cn("justify-between bg-white/80 w-full grow")}
-                />
-              </div>
-              <div className="flex flex-col justify-center items-start w-72">
-                <Label className="w-32 my-1 font-semibold">
-                  Employment Date
-                </Label>
-                <Input
-                  readOnly
-                  value={new Date().toDateString()}
-                  className={cn("justify-between bg-white/80 w-full grow")}
-                />
-              </div>
-              <div className="flex flex-col justify-center items-start w-72">
-                <Label className="w-32 my-1 font-semibold">Skills</Label>
-                <Button
-                  variant="outline"
-                  role="combobox"
-                  className={cn(
-                    "w-full justify-between font-normal h-auto hover:bg-white",
-                  )}
-                >
-                  <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20">
-                    {["React", "JS", "Java", "Firebase", "PostgreSQL"].map(
-                      (skill) => (
-                        <Badge
-                          className="bg-blue-700 flex gap-2 hover:bg-blue-800/90"
-                          key={skill}
-                        >
-                          {skill}
-                        </Badge>
-                      ),
-                    )}
-                  </div>
-                </Button>
-              </div>
+            {DEMO_PROJECTS.projects.map((field, index) => (
+              <div key={field.id} className="w-full">
+                <h2 className="font-semibold text-2xl my-4">
+                  Project {index + 1}
+                </h2>
 
-              <div className="flex flex-col justify-center items-start w-72">
-                <Label className="w-32 my-1 font-semibold">
-                  Certifications
-                </Label>
-                <Button
-                  variant="outline"
-                  role="combobox"
-                  className={cn(
-                    "w-full justify-between font-normal h-auto hover:bg-white",
-                  )}
-                >
-                  <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20">
-                    {["AWS", "XX", "Coursera"].map((cert) => (
-                      <Badge
-                        className="bg-blue-700 flex gap-2 hover:bg-blue-800/90"
-                        key={cert}
-                      >
-                        {cert}
-                      </Badge>
-                    ))}
+                {/* Title Field */}
+                <div className="flex flex-row justify-center items-center w-full gap-20 my-4">
+                  <div className="flex flex-col justify-center items-start w-72">
+                    <Label className="w-32 my-1 font-semibold">
+                      Project Title
+                    </Label>
+                    <Input
+                      className={cn("justify-between bg-white/80 w-full grow")}
+                      readOnly
+                      value={field.title}
+                      placeholder="Enter project title"
+                    />
                   </div>
-                </Button>
+                  <div className="flex flex-col justify-center items-start w-72">
+                    <Label className="w-32 font-semibold">Role</Label>
+                    <Input
+                      placeholder="Enter your role"
+                      readOnly
+                      value={field.role}
+                      className={cn("justify-between bg-white/80 w-full grow")}
+                    />
+                  </div>
+                </div>
+
+                {/* Description Field */}
+
+                <div className="flex flex-row justify-center items-center w-full gap-20 my-4">
+                  <div className="flex flex-col justify-center items-start w-72">
+                    <Label className="w-32 my-1 font-semibold">
+                      Description
+                    </Label>
+                    <Textarea
+                      value={field.description}
+                      readOnly
+                      className={cn("justify-between bg-white/80 w-full grow")}
+                      placeholder="Enter project description"
+                    />
+                  </div>
+
+                  {/* Outcome Field */}
+                  <div className="flex flex-col justify-center items-start w-72">
+                    <Label className="w-32 my-1 font-semibold">Outcome</Label>
+                    <Textarea
+                      {...field}
+                      className={cn("justify-between bg-white/80 w-full grow")}
+                      placeholder="Enter project outcome"
+                    />
+                  </div>
+                </div>
+                {DEMO_PROJECTS.projects.length - 1 !== index && (
+                  <hr className="my-4" />
+                )}
               </div>
-            </div>
+            ))}
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="item-5">
@@ -461,83 +535,58 @@ const Page = ({ searchParams }: PageProps) => {
             Achievements
           </AccordionTrigger>
           <AccordionContent>
-            <div className="grid grid-cols-3 justify-center items-center w-full gap-12 my-4">
-              <div className="flex flex-col justify-center items-start w-72">
-                <Label className="w-32 my-1 font-semibold">
-                  Current Job Title
-                </Label>
-                <Input
-                  readOnly
-                  value={"Software Engineer"}
-                  className={cn("justify-between bg-white/80 w-full grow")}
-                />
-              </div>
-              <div className="flex flex-col justify-center items-start w-72">
-                <Label className="w-32 my-1 font-semibold">Company Name</Label>
-                <Input
-                  readOnly
-                  value={"Aramco"}
-                  className={cn("justify-between bg-white/80 w-full grow")}
-                />
-              </div>
-              <div className="flex flex-col justify-center items-start w-72">
-                <Label className="w-32 my-1 font-semibold">
-                  Employment Date
-                </Label>
-                <Input
-                  readOnly
-                  value={new Date().toDateString()}
-                  className={cn("justify-between bg-white/80 w-full grow")}
-                />
-              </div>
-              <div className="flex flex-col justify-center items-start w-72">
-                <Label className="w-32 my-1 font-semibold">Skills</Label>
-                <Button
-                  variant="outline"
-                  role="combobox"
-                  className={cn(
-                    "w-full justify-between font-normal h-auto hover:bg-white",
-                  )}
-                >
-                  <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20">
-                    {["React", "JS", "Java", "Firebase", "PostgreSQL"].map(
-                      (skill) => (
-                        <Badge
-                          className="bg-blue-700 flex gap-2 hover:bg-blue-800/90"
-                          key={skill}
-                        >
-                          {skill}
-                        </Badge>
-                      ),
-                    )}
-                  </div>
-                </Button>
-              </div>
+            {DEMO_ACHIEVEMENTS.achievements.map((field, index) => (
+              <div key={field.id} className="w-full">
+                <h2 className="font-semibold text-2xl my-4">
+                  Achievement {index + 1}
+                </h2>
 
-              <div className="flex flex-col justify-center items-start w-72">
-                <Label className="w-32 my-1 font-semibold">
-                  Certifications
-                </Label>
-                <Button
-                  variant="outline"
-                  role="combobox"
-                  className={cn(
-                    "w-full justify-between font-normal h-auto hover:bg-white",
-                  )}
-                >
-                  <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20">
-                    {["AWS", "XX", "Coursera"].map((cert) => (
-                      <Badge
-                        className="bg-blue-700 flex gap-2 hover:bg-blue-800/90"
-                        key={cert}
-                      >
-                        {cert}
-                      </Badge>
-                    ))}
+                {/* Title Field */}
+                <div className="grid grid-cols-3 justify-center items-center w-full gap-12 my-8">
+                  <div className="flex flex-col justify-center items-start w-72">
+                    <Label className="w-32 my-1 font-semibold">Title</Label>
+                    <Input
+                      className={cn("justify-between bg-white/80 w-full grow")}
+                      readOnly
+                      value={field.title}
+                      placeholder="Enter project title"
+                    />
                   </div>
-                </Button>
+
+                  <div className="flex flex-col justify-center items-start w-72">
+                    <Label className="w-32 my-1 font-semibold">Date</Label>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "w-[280px] justify-start text-left font-normal",
+                        !field.date && "text-muted-foreground",
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {field.date ? (
+                        format(field.date, "PPP")
+                      ) : (
+                        <span>No Date Picked</span>
+                      )}
+                    </Button>
+                  </div>
+                  <div className="flex flex-col justify-center items-start w-72">
+                    <Label className="w-32 my-1 font-semibold">
+                      Description
+                    </Label>
+                    <Textarea
+                      readOnly
+                      value={field.description}
+                      className={cn("justify-between bg-white/80 w-full grow")}
+                      placeholder="Enter project description"
+                    />
+                  </div>
+                </div>
+                {DEMO_ACHIEVEMENTS.achievements.length - 1 !== index && (
+                  <hr className="my-4" />
+                )}
               </div>
-            </div>
+            ))}
           </AccordionContent>
         </AccordionItem>
       </Accordion>
@@ -546,11 +595,11 @@ const Page = ({ searchParams }: PageProps) => {
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col justify-center items-start"
         >
-          <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20 my-5 justify-center items-center">
+          <div className="flex flex-row flex-wrap h-auto gap-2 w-full z-20 my-5 justify-between items-center">
             <FormField
               control={form.control}
               name="cv"
-              render={({}) => (
+              render={({ field }) => (
                 <FormItem className="flex flex-col justify-start items-center w-96">
                   <FormLabel className="w-48">
                     CV <sup className="text-red-500">*</sup> & Cover Letter{" "}
@@ -610,7 +659,7 @@ const Page = ({ searchParams }: PageProps) => {
               control={form.control}
               name="question"
               render={({ field }) => (
-                <FormItem className="flex flex-col justify-center items-start w-96">
+                <FormItem className="flex flex-col justify-center items-start w-96 grow">
                   <FormLabel className="w-full">
                     Where do you see yourself after 5 years from now?
                   </FormLabel>
@@ -632,7 +681,7 @@ const Page = ({ searchParams }: PageProps) => {
             render={({ field }) => (
               <FormItem className="">
                 <FormControl>
-                  <div className="flex flex-col my-10 gap-4">
+                  <div className="flex flex-col my-5 gap-4">
                     <p className="text-md font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
                       I hereby consent to the collection and processing of my
                       personal data as described in the Sindbad.Tech Careers
@@ -647,13 +696,13 @@ const Page = ({ searchParams }: PageProps) => {
                     </p>
                     <div className="flex items-center space-x-2">
                       <Checkbox id="terms" onChange={field.onChange} />
-                      <label
+                      <FormLabel
                         htmlFor="terms"
                         className="text-md font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                       >
                         I have read and understood the terms of this consent
                         form. 
-                      </label>
+                      </FormLabel>
                     </div>
                   </div>
                 </FormControl>
