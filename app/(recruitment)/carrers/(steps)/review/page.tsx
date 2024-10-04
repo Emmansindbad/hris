@@ -278,6 +278,18 @@ const Page = ({ searchParams }: PageProps) => {
                   className={cn("justify-between bg-white/80 w-full grow")}
                 />
               </div>
+              <div className="flex flex-col items-start justify-center w-72">
+                <Label className="w-48 my-1 font-semibold">
+                  Employment Prefernces
+                </Label>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  className={cn("w-full justify-between font-normal")}
+                >
+                  Remote, 7 AM - 6 PM
+                </Button>
+              </div>
 
               <div className="flex flex-col justify-center items-start w-72">
                 <Label className="w-32 my-1 font-semibold">LinkedIn</Label>
