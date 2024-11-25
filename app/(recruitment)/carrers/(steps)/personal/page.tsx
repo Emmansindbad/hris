@@ -343,7 +343,7 @@ const Page = ({ searchParams }: PageProps) => {
                         })}
                       >
                         {form.watch("employmentTypePref") ??
-                          "Select EmploymentType"}
+                          "Select Employment Type"}
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
                     </PopoverTrigger>

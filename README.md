@@ -9,11 +9,15 @@
 
 ## Getting Started
 
+Development is in Staging branch, the main branch is for production.
+
 First, setup the development environment and environment variable:
 
 ```bash
 DATABASE_URL=***
 ```
+
+using postgresql as the database, create a database and set the `DATABASE_URL` to the database url, supabase is recommended for development.
 
 if anything is changed in the database migrate using
 
@@ -54,12 +58,13 @@ The employees should input their timesheets on a daily basis.
 
 ## Current Status
 
-Developing the UI for Time & Attendance and populating the database with demo data for testing the feature.
+Time & Attendance, Payroll Management, Employee Information Details UI should be verified and connected with the backend service.
+Recruitment & Onboarding, Compliance & Reporting in development.
 
 ## Workflow
 
-For each feature, create a branch with the name feature-name/flag
-the flag should be either fixbug, add, remove, update
+For each feature, create a branch with the name `feature-name/flag`
+the flag should be either `fixbug`, `add`, `remove`, `update`
 
 After developing the feature, create a PR with to the staging branch and assign a reviewer and write a very brief explanation of the work done.
 

@@ -50,7 +50,7 @@ const PaySlip = ({
         initialParams.get("month") === null ||
         !parseInt(initialParams.get("month")!)
       ) {
-        initialParams.set("month", (new Date().getMonth() + 1).toString());
+        initialParams.set("month", (new Date().getMonth() + 2).toString());
       }
       if (
         initialParams.get("year") === null ||
