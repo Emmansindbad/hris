@@ -5,6 +5,8 @@
 [Getting Started](#getting-started)\
 [Main Features](#main-features)\
 [Current Status](#current-status)\
+[Workflow](#workflow)\
+[References](#references)\
 [Deployment](#deployment)
 
 ## Getting Started
@@ -67,5 +69,10 @@ For each feature, create a branch with the name `feature-name/flag`
 the flag should be either `fixbug`, `add`, `remove`, `update`
 
 After developing the feature, create a PR with to the staging branch and assign a reviewer and write a very brief explanation of the work done.
+
+## References
+
+- [React Query](https://tanstack.com/query/latest/docs/framework/react/react-native)
+- [Shadcn UI](https://ui.shadcn.com/)
 
 ## Deployment
