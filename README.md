@@ -1,78 +1,161 @@
-# SindbadTech HRIS
+# Sindbad HRIS - Human Resource Information System
 
-## TOC
+## 🚀 Quick Start
 
-[Getting Started](#getting-started)\
-[Main Features](#main-features)\
-[Current Status](#current-status)\
-[Workflow](#workflow)\
-[References](#references)\
-[Deployment](#deployment)
-
-## Getting Started
-
-Development is in Staging branch, the main branch is for production.
-
-First, setup the development environment and environment variable:
-
+### 1. Clone Repository
 ```bash
-DATABASE_URL=***
+git clone https://github.com/developmentsindbadtech/sindbadtech-hris.git
+cd sindbadtech-hris
 ```
 
-using postgresql as the database, create a database and set the `DATABASE_URL` to the database url, supabase is recommended for development.
-
-if anything is changed in the database migrate using
-
+### 2. Install Dependencies
 ```bash
-npx prisma db migrate
-# or
-pnpm dlx prisma db migrate
+npm install
 ```
 
-to avoid breaking the development environment, make default values or nullable attributes if anything is changed in the prisma schema
+### 3. Setup Database
+
+#### Option A: Neon.tech (Cloud - Recommended)
+1. Go to https://neon.tech and sign up
+2. Create a project and copy connection string
+3. Create `.env.local`:
+```env
+DATABASE_URL="your-neon-connection-string"
+NODE_ENV=development
+```
+
+#### Option B: Local PostgreSQL
+1. Install PostgreSQL
+2. Create database:
+```bash
+createdb hris
+```
+3. Create `.env.local`:
+```env
+DATABASE_URL="postgresql://user:password@localhost:5432/hris"
+NODE_ENV=development
+```
+
+### 4. Run Migrations & Seed
+```bash
+npx prisma migrate deploy
+npm run seed
+```
+
+### 5. Start Development Server
+```bash
+npm run dev
+```
+
+Open http://localhost:3000
 
 ---
 
-Second, run the development server:
+## 📦 Features
+
+- ✅ Employee Management
+- ✅ Timesheet Tracking
+- ✅ Payroll Management
+- ✅ Project Management
+- ✅ Reports & Analytics
+
+---
+
+## ☁️ Free Deployment
+
+### Deploy to Vercel (Recommended)
+
+1. Push to GitHub
+2. Go to https://vercel.com
+3. Import your repository
+4. Add environment variable: `DATABASE_URL`
+5. Deploy!
+
+Your app will be live at `https://your-app.vercel.app`
+
+### Deploy to Google Cloud
+
+See `GCP_DEPLOYMENT.md` for complete instructions.
+
+---
+
+## 🔧 Development
 
 ```bash
+# Install dependencies
+npm install
+
+# Run development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# Build for production
+npm run build
+
+# Start production server
+npm start
+
+# Run database seed
+npm run seed
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-## Main Features
+## 📚 Documentation
 
-- Time & Attendance
-- Payroll Management
-- Employee Information Details
-- Recruitment & Onboarding
-- Compliance & Reporting
+- `GCP_DEPLOYMENT.md` - Google Cloud deployment guide
+- `FREE_WEB_DEPLOYMENT.md` - Free web hosting options
+- `DEPLOY_NOW.md` - Quick deployment guide
+- `PERFORMANCE_OPTIMIZATIONS.md` - Performance improvements
+- `prisma/schema.prisma` - Database schema
 
-It should contain and admin editable dashboard for HR, and view only dashboard for employees.
-The employees should input their timesheets on a daily basis.
+---
 
-## Current Status
+## 🛠️ Tech Stack
 
-Time & Attendance, Payroll Management, Employee Information Details UI should be verified and connected with the backend service.
-Recruitment & Onboarding, Compliance & Reporting in development.
+- **Framework**: Next.js 14
+- **Database**: PostgreSQL + Prisma
+- **UI**: Tailwind CSS + Radix UI
+- **State**: Zustand
+- **Data Fetching**: React Query
+- **Deployment**: Vercel / Google Cloud
 
-## Workflow
+---
 
-For each feature, create a branch with the name `feature-name/flag`
-the flag should be either `fixbug`, `add`, `remove`, `update`
+## 📝 Environment Variables
 
-After developing the feature, create a PR with to the staging branch and assign a reviewer and write a very brief explanation of the work done.
+Required in `.env.local`:
 
-## References
+```env
+DATABASE_URL="postgresql://..."
+NODE_ENV=development
+UPLOADTHING_SECRET=
+UPLOADTHING_APP_ID=
+```
 
-- [React Query](https://tanstack.com/query/latest/docs/framework/react/react-native)
-- [Shadcn UI](https://ui.shadcn.com/)
+---
 
-## Deployment
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit changes (`git commit -m 'Add feature'`)
+4. Push to branch (`git push origin feature/AmazingFeature`)
+5. Open Pull Request
+
+---
+
+## 📄 License
+
+Private - Sindbad Tech
+
+---
+
+## 🆘 Support
+
+For issues and questions:
+- Create an issue on GitHub
+- Contact: development team
+
+---
+
+**Made with ❤️ by Sindbad Tech**
