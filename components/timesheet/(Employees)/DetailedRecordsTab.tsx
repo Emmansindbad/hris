@@ -1,5 +1,5 @@
 import { Project } from "@prisma/client";
-import { getEmpRecords, getProjects } from "@/app/timesheet/actions";
+import { getEmpRecords, getProjects } from "@/app/(default)/timesheet/actions";
 import { EmployeeRecord } from "@/models/Timesheet";
 import DetailedRecords from "./DetailedRecords";
 import { Loader2 } from "lucide-react";

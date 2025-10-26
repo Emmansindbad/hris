@@ -24,24 +24,6 @@ const Navbar = () => {
             </Link>
           </div>
           <div className="h-full flex items-center">
-            <Link
-              href="/"
-              className={buttonVariants({
-                className: "text-lg font-semibold",
-                variant: "ghost",
-              })}
-            >
-              Home
-            </Link>
-            <Link
-              href="/carrers/personal"
-              className={buttonVariants({
-                className: "text-lg font-semibold",
-                variant: "ghost",
-              })}
-            >
-              Carrers
-            </Link>
             <Popover>
               <PopoverTrigger
                 className={buttonVariants({
@@ -134,37 +116,6 @@ const Navbar = () => {
           >
             Payroll Management
           </Link>
-          {user.isAdmin && (
-            <Link
-              href="/recruitment"
-              className={buttonVariants({
-                className: "text-lg font-semibold",
-                variant: "ghost",
-              })}
-            >
-              Recruitment & Onboarding
-            </Link>
-          )}
-          <Link
-            href="/compliance"
-            className={buttonVariants({
-              className: "text-lg font-semibold",
-              variant: "ghost",
-            })}
-          >
-            Compliance & Reporting
-          </Link>
-          {user.isAdmin && (
-            <Link
-              href="/projects"
-              className={buttonVariants({
-                className: "text-lg font-semibold",
-                variant: "ghost",
-              })}
-            >
-              Projects
-            </Link>
-          )}
           <Link
             href="/"
             onClick={() => {

@@ -164,15 +164,6 @@ interface PageProps {
 const Page = ({ searchParams }: PageProps) => {
   const { job, record } = searchParams;
   const router = useRouter();
-
-  if (
-    !job ||
-    typeof job !== "string" ||
-    !record ||
-    typeof record !== "string"
-  ) {
-    return notFound();
-  }
   const [skillValue, setSkillValue] = useState("");
   const [certification, setCertification] = useState("");
   const form = useForm<z.infer<typeof ExpInfo>>({
@@ -230,6 +221,15 @@ const Page = ({ searchParams }: PageProps) => {
     });
   };
   const applicationDate = new Date(Date.now());
+
+  if (
+    !job ||
+    typeof job !== "string" ||
+    !record ||
+    typeof record !== "string"
+  ) {
+    notFound();
+  }
 
   return (
     <Form {...form}>

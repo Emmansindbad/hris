@@ -1,4 +1,4 @@
-import { getRecordsEmployeeGroupByDate } from "@/app/timesheet/actions";
+import { getRecordsEmployeeGroupByDate } from "@/app/(default)/timesheet/actions";
 import { GroupByEmployee } from "@/models/Timesheet";
 import RecordsPage from "./RecordsPage";
 import { Suspense } from "react";

@@ -4,7 +4,7 @@ import {
   getRecordsByActivity,
   getRecordsByProjectEmployee,
   getRecordsByActivityEmployee,
-} from "@/app/timesheet/actions";
+} from "@/app/(default)/timesheet/actions";
 import { GroupByActivity, GroupByProject } from "@/models/Timesheet";
 
 const useProjectGroups = ({
@@ -15,10 +15,10 @@ const useProjectGroups = ({
   const { data, isLoading, isError } = useQuery({
     queryKey: ["projects-groups"],
     queryFn: getRecordsByProject,
-    refetchInterval: 1000,
+    refetchInterval: false,
     initialData,
-    gcTime: 0,
-    staleTime: 0,
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    gcTime: 10 * 60 * 1000, // Keep in cache for 10 minutes
   });
   return { data, isLoading, isError };
 };
@@ -31,11 +31,10 @@ const useActivityGroups = ({
   const { data, isLoading, isError } = useQuery({
     queryKey: ["activity-groups"],
     queryFn: async () => getRecordsByActivity() as Promise<GroupByActivity[]>,
-    refetchInterval: 1000,
+    refetchInterval: false,
     initialData,
-
-    gcTime: 0,
-    staleTime: 0,
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    gcTime: 10 * 60 * 1000, // Keep in cache for 10 minutes
   });
   return { data, isLoading, isError };
 };
@@ -47,16 +46,15 @@ const useProjectsEmployee = ({
   initialData: GroupByProject[];
 }) => {
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["projects-employee"],
+    queryKey: ["projects-employee", employeeId],
     queryFn: async () =>
       getRecordsByProjectEmployee({
         employeeId: employeeId,
       }) as Promise<GroupByProject[]>,
-
-    refetchInterval: 1000,
+    refetchInterval: false,
     initialData,
-    gcTime: 0,
-    staleTime: 0,
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    gcTime: 10 * 60 * 1000, // Keep in cache for 10 minutes
   });
   return { data, isLoading, isError };
 };
@@ -69,15 +67,15 @@ const useActivityEmployee = ({
   initialData: GroupByActivity[];
 }) => {
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["activity-employee"],
+    queryKey: ["activity-employee", employeeId],
     queryFn: async () =>
       getRecordsByActivityEmployee({
         employeeId: employeeId,
       }) as Promise<GroupByActivity[]>,
-    refetchInterval: 1000,
+    refetchInterval: false,
     initialData,
-    gcTime: 0,
-    staleTime: 0,
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    gcTime: 10 * 60 * 1000, // Keep in cache for 10 minutes
   });
   return { data, isLoading, isError };
 };

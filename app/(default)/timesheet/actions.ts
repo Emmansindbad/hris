@@ -5,8 +5,13 @@ import { z } from "zod";
 import { RecordSchema } from "@/models/Record";
 
 export const getProjects = async () => {
-  const res = await db.project.findMany();
-  return res;
+  try {
+    const res = await db.project.findMany();
+    return res;
+  } catch (error) {
+    console.log("Database not connected, returning empty array");
+    return [];
+  }
 };
 
 export const addRecord = async ({
@@ -14,7 +19,8 @@ export const addRecord = async ({
 }: {
   record: z.infer<typeof RecordSchema>;
 }) => {
-  const res = db.timeRecord.create({
+  try {
+    const res = db.timeRecord.create({
     data: {
       employeeId: record.employeeId,
       projectId: record.project,
@@ -38,6 +44,10 @@ export const addRecord = async ({
     },
   });
   return res;
+  } catch (error) {
+    console.log("Database not connected");
+    throw error;
+  }
 };
 
 export const modifyRecord = async ({
@@ -45,106 +55,141 @@ export const modifyRecord = async ({
 }: {
   record: z.infer<typeof RecordSchema> & { id: string };
 }) => {
-  const res = await db.timeRecord.update({
-    where: { id: record.id },
-    data: {
-      projectId: record.project,
-      activity: record.activity,
-      hours: parseInt(record.hours) + parseInt(record.minutes!) / 60,
-      date: record.date!,
-      details: record.details!,
-    },
-  });
-  return res;
+  try {
+    const res = await db.timeRecord.update({
+      where: { id: record.id },
+      data: {
+        projectId: record.project,
+        activity: record.activity,
+        hours: parseInt(record.hours) + parseInt(record.minutes!) / 60,
+        date: record.date!,
+        details: record.details!,
+      },
+    });
+    return res;
+  } catch (error) {
+    console.log("Database not connected");
+    throw error;
+  }
 };
 
 export const getRecords = async () => {
-  const res = await db.timeRecord.findMany({
-    include: {
-      employee: {
-        include: {
-          EmployeeInfo: true,
+  try {
+    const res = await db.timeRecord.findMany({
+      include: {
+        employee: {
+          include: {
+            EmployeeInfo: true,
+          },
         },
       },
-    },
-  });
-  return res;
+    });
+    return res;
+  } catch (error) {
+    console.log("Database not connected, returning empty array");
+    return [];
+  }
 };
 
 export const getRecord = async ({ id }: { id: string }) => {
-  const res = await db.timeRecord.findUnique({
-    where: { id: id },
-    include: {
-      employee: {
-        include: {
-          EmployeeInfo: true,
+  try {
+    const res = await db.timeRecord.findUnique({
+      where: { id: id },
+      include: {
+        employee: {
+          include: {
+            EmployeeInfo: true,
+          },
         },
       },
-    },
-  });
-  return res;
+    });
+    return res;
+  } catch (error) {
+    console.log("Database not connected, returning null");
+    return null;
+  }
 };
 
 export const getEmpRecords = async ({ employeeId }: { employeeId: string }) => {
-  const res = await db.timeRecord.findMany({
-    where: { employeeId: employeeId },
-    include: {
-      employee: {
-        include: {
-          EmployeeInfo: true,
+  try {
+    const res = await db.timeRecord.findMany({
+      where: { employeeId: employeeId },
+      include: {
+        employee: {
+          include: {
+            EmployeeInfo: true,
+          },
         },
       },
-    },
-  });
-  return res;
+    });
+    return res;
+  } catch (error) {
+    console.log("Database not connected, returning empty array");
+    return [];
+  }
 };
 
 export const getRecordsByEmployee = async () => {
-  const res = await db.timeRecord.groupBy({
-    by: ["employeeId", "date"],
-    _sum: {
-      hours: true,
-    },
-  });
-  const employees = await db.employee.findMany({
-    include: {
-      EmployeeInfo: true,
-    },
-  });
+  try {
+    const res = await db.timeRecord.groupBy({
+      by: ["employeeId", "date"],
+      _sum: {
+        hours: true,
+      },
+    });
+    const employees = await db.employee.findMany({
+      include: {
+        EmployeeInfo: true,
+      },
+    });
 
-  const summary = res.map((record) => {
-    const employee = employees.find(
-      (employee) => employee.id === record.employeeId
-    );
-    return {
-      id: `${record.employeeId}${record.date.toISOString()}`,
-      employee: employee,
-      hours: record._sum.hours,
-      date: record.date,
-    };
-  });
+    const summary = res.map((record) => {
+      const employee = employees.find(
+        (employee) => employee.id === record.employeeId
+      );
+      return {
+        id: `${record.employeeId}${record.date.toISOString()}`,
+        employee: employee,
+        hours: record._sum.hours,
+        date: record.date,
+      };
+    });
 
-  return summary;
+    return summary;
+  } catch (error) {
+    console.log("Database not connected, returning empty array");
+    return [];
+  }
 };
 
 export const getRecordsByProject = async () => {
-  const res = await db.timeRecord.groupBy({
-    by: ["projectId"],
-    _sum: {
-      hours: true,
-    },
-  });
-  return res;
+  try {
+    const res = await db.timeRecord.groupBy({
+      by: ["projectId"],
+      _sum: {
+        hours: true,
+      },
+    });
+    return res;
+  } catch (error) {
+    console.log("Database not connected, returning empty array");
+    return [];
+  }
 };
 
 export const getRecordsByActivity = async () => {
-  const res = await db.timeRecord.groupBy({
-    by: ["activity"],
-    _sum: {
-      hours: true,
-    },
-  });
-  return res;
+  try {
+    const res = await db.timeRecord.groupBy({
+      by: ["activity"],
+      _sum: {
+        hours: true,
+      },
+    });
+    return res;
+  } catch (error) {
+    console.log("Database not connected, returning empty array");
+    return [];
+  }
 };
 
 // EMPLOYEES ACTIONS
@@ -154,14 +199,19 @@ export const getEmployeeRecords = async ({
 }: {
   employeeId: string;
 }) => {
-  const res = await db.employee.findUnique({
-    where: { id: employeeId },
-    include: {
-      TimeRecord: true,
-      EmployeeInfo: true,
-    },
-  });
-  return res;
+  try {
+    const res = await db.employee.findUnique({
+      where: { id: employeeId },
+      include: {
+        TimeRecord: true,
+        EmployeeInfo: true,
+      },
+    });
+    return res;
+  } catch (error) {
+    console.log("Database not connected, returning null");
+    return null;
+  }
 };
 
 export const getRecordsEmployeeGroupByDate = async ({
@@ -169,34 +219,39 @@ export const getRecordsEmployeeGroupByDate = async ({
 }: {
   employeeId: string;
 }) => {
-  const res = await db.timeRecord.groupBy({
-    by: ["employeeId", "date"],
-    where: {
-      employeeId: employeeId,
-    },
-    _sum: {
-      hours: true,
-    },
-  });
-  const employee = await db.employee.findUnique({
-    include: {
-      EmployeeInfo: true,
-    },
-    where: {
-      id: employeeId,
-    },
-  });
+  try {
+    const res = await db.timeRecord.groupBy({
+      by: ["employeeId", "date"],
+      where: {
+        employeeId: employeeId,
+      },
+      _sum: {
+        hours: true,
+      },
+    });
+    const employee = await db.employee.findUnique({
+      include: {
+        EmployeeInfo: true,
+      },
+      where: {
+        id: employeeId,
+      },
+    });
 
-  const summary = res.map((record) => {
-    return {
-      id: `${record.employeeId}${record.date.toISOString()}`,
-      employee: employee,
-      hours: record._sum.hours,
-      date: record.date,
-    };
-  });
+    const summary = res.map((record) => {
+      return {
+        id: `${record.employeeId}${record.date.toISOString()}`,
+        employee: employee,
+        hours: record._sum.hours,
+        date: record.date,
+      };
+    });
 
-  return summary;
+    return summary;
+  } catch (error) {
+    console.log("Database not connected, returning empty array");
+    return [];
+  }
 };
 
 export const getRecordsByProjectEmployee = async ({
@@ -204,16 +259,21 @@ export const getRecordsByProjectEmployee = async ({
 }: {
   employeeId: string;
 }) => {
-  const res = await db.timeRecord.groupBy({
-    by: ["projectId"],
-    where: {
-      employeeId: employeeId,
-    },
-    _sum: {
-      hours: true,
-    },
-  });
-  return res;
+  try {
+    const res = await db.timeRecord.groupBy({
+      by: ["projectId"],
+      where: {
+        employeeId: employeeId,
+      },
+      _sum: {
+        hours: true,
+      },
+    });
+    return res;
+  } catch (error) {
+    console.log("Database not connected, returning empty array");
+    return [];
+  }
 };
 
 export const getRecordsByActivityEmployee = async ({
@@ -221,14 +281,19 @@ export const getRecordsByActivityEmployee = async ({
 }: {
   employeeId: string;
 }) => {
-  const res = await db.timeRecord.groupBy({
-    by: ["activity"],
-    where: {
-      employeeId: employeeId,
-    },
-    _sum: {
-      hours: true,
-    },
-  });
-  return res;
+  try {
+    const res = await db.timeRecord.groupBy({
+      by: ["activity"],
+      where: {
+        employeeId: employeeId,
+      },
+      _sum: {
+        hours: true,
+      },
+    });
+    return res;
+  } catch (error) {
+    console.log("Database not connected, returning empty array");
+    return [];
+  }
 };

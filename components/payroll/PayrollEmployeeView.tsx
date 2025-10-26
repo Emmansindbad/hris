@@ -1,6 +1,6 @@
 import MaxWidthWrapper from "@/components/MaxWidthWrapper";
 import SalaryReport from "./(Report)/SalaryReport";
-import { getEmployees, getPayrolls } from "@/app/payroll/actions";
+import { getEmployees, getPayrolls } from "@/app/(default)/payroll/actions";
 import { EmployeeWithInfo, PayRollRecords } from "@/models/Payroll";
 
 const PayrollEmployeeView = async () => {

@@ -36,10 +36,7 @@ interface PageProps {
 const Page = ({ searchParams }: PageProps) => {
   const { job } = searchParams;
   const router = useRouter();
-
-  if (!job || typeof job !== "string") {
-    return notFound();
-  }
+  
   const form = useForm<z.infer<typeof AchievementsInfo>>({
     resolver: zodResolver(AchievementsInfo),
     defaultValues: {
@@ -93,6 +90,10 @@ const Page = ({ searchParams }: PageProps) => {
     });
   };
   const applicationDate = new Date(Date.now());
+
+  if (!job || typeof job !== "string") {
+    notFound();
+  }
 
   return (
     <Form {...form}>

@@ -24,10 +24,11 @@ const DetailedRecordsTable = ({
   records: EmployeeRecord[] | undefined;
   projects: Project[];
 }) => {
-  if (!records) {
+  if (!records || records.length === 0) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <p className="text-black/80 text-2xl">No Data Found</p>
+        <p className="text-black/60 text-lg">Database not connected or no records available</p>
       </div>
     );
   }

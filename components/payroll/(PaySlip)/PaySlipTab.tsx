@@ -1,7 +1,7 @@
 import { PayRoll } from "@prisma/client";
 import PaySlip from "./PaySlip";
 import { EmployeeWithInfo } from "@/models/Payroll";
-import { getEmployees, getPayrolls } from "@/app/payroll/actions";
+import { getEmployees, getPayrolls } from "@/app/(default)/payroll/actions";
 import { Suspense } from "react";
 import { Loader2 } from "lucide-react";
 

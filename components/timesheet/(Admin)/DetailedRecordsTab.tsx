@@ -1,5 +1,5 @@
 import { Project } from "@prisma/client";
-import { getProjects, getRecords } from "@/app/timesheet/actions";
+import { getProjects, getRecords } from "@/app/(default)/timesheet/actions";
 import { EmployeeRecord } from "@/models/Timesheet";
 import DetailedRecords from "./DetailedRecords";
 import { Suspense } from "react";

@@ -3,7 +3,7 @@ import {
   getProjects,
   getRecordsByActivity,
   getRecordsByProject,
-} from "@/app/timesheet/actions";
+} from "@/app/(default)/timesheet/actions";
 import { GroupByActivity, GroupByProject } from "@/models/Timesheet";
 import Dashboard from "./AdminDashboard";
 import { Suspense } from "react";

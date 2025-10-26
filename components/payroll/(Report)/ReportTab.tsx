@@ -1,4 +1,4 @@
-import { getEmployees, getPayrolls } from "@/app/payroll/actions";
+import { getEmployees, getPayrolls } from "@/app/(default)/payroll/actions";
 import SalaryReport from "./SalaryReport";
 import { EmployeeWithInfo, PayRollRecords } from "@/models/Payroll";
 import { Loader2 } from "lucide-react";

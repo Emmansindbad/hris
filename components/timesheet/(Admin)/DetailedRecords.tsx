@@ -156,53 +156,57 @@ const DetailedRecords = ({
     router.replace(pathname + "?" + newParams.toString());
   };
 
-  if (!records) {
+  if (!records || records.length === 0) {
     return (
-      <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
-        <p className="text-black/80 text-2xl">No Data Found</p>
-      </div>
+      <MaxWidthWrapper>
+        <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
+          <p className="text-black/80 text-2xl">No Data Found</p>
+          <p className="text-black/60 text-lg">Database not connected or no records available</p>
+        </div>
+      </MaxWidthWrapper>
     );
   }
 
-  const csvRecords = records
-    .sort((a, b) => b.date.getTime() - a.date.getTime())
-    .map((record) => {
-      return {
-        ID: record.id,
-        StartTime: record.startTime
-          ? record.startTime
-              .toISOString()
-              .replace("T", " ")
-              .replace("Z", "")
-              .replace(/\.[0-9]{3}/, "")
-          : "",
-        EndTime: record.endTime
-          .toISOString()
-          .replace("T", " ")
-          .replace("Z", "")
-          .replace(/\.[0-9]{3}/, ""),
-        Email: record.employee.EmployeeInfo.email,
-        Employee: record.employee.name,
-        Work_Type:
-          projects!.find((project) => project.id === record.projectId)?.name ||
-          "Non-Project",
-        // Department: DEPARTMENT_MAPPER[record.employee.department],
-        Project: projects!.find((project) => project.id === record.projectId)
-          ?.name,
-        Activity: ACTIVITY_MAPPER[record.activity],
-        Hours: Math.floor(record.hours),
-        // Pad the minutes to show as .00
-        Minutes: formatMinutes(
-          Math.floor((record.hours - Math.floor(record.hours)) * 60),
-        ),
-        Task_Owner: projects!.find((project) => project.id === record.projectId)
-          ?.name
-          ? record.employee.name
-          : "",
-
-        Description: record.details,
-      };
-    });
+  const csvRecords = records && records.length > 0
+    ? records
+        .sort((a, b) => b.date.getTime() - a.date.getTime())
+        .map((record) => {
+          return {
+            ID: record.id,
+            StartTime: record.startTime
+              ? record.startTime
+                  .toISOString()
+                  .replace("T", " ")
+                  .replace("Z", "")
+                  .replace(/\.[0-9]{3}/, "")
+              : "",
+            EndTime: record.endTime
+              ? record.endTime
+                  .toISOString()
+                  .replace("T", " ")
+                  .replace("Z", "")
+                  .replace(/\.[0-9]{3}/, "")
+              : "",
+            Email: record.employee?.EmployeeInfo?.email || "",
+            Employee: record.employee?.name || "",
+            Work_Type:
+              projects && projects.find((project) => project.id === record.projectId)?.name ||
+              "Non-Project",
+            Project: projects && projects.find((project) => project.id === record.projectId)
+              ?.name || "",
+            Activity: ACTIVITY_MAPPER[record.activity] || "",
+            Hours: Math.floor(record.hours || 0),
+            Minutes: formatMinutes(
+              Math.floor((record.hours - Math.floor(record.hours || 0)) * 60),
+            ),
+            Task_Owner: projects && projects.find((project) => project.id === record.projectId)
+              ?.name
+              ? record.employee?.name || ""
+              : "",
+            Description: record.details || "",
+          };
+        })
+    : [];
   const csv = generateCsv(csvConfig)(csvRecords);
 
   return (

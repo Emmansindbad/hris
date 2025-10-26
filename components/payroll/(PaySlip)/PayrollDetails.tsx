@@ -27,7 +27,7 @@ import { useMutation } from "@tanstack/react-query";
 import { MONTHS } from "@/validators/option-validator";
 import { EmployeeWithInfo } from "@/models/Payroll";
 import { ModifyPayrollSchema } from "@/models/PayrollRecords";
-import { updatePayroll } from "@/app/payroll/actions";
+import { updatePayroll } from "@/app/(default)/payroll/actions";
 import { Loader2 } from "lucide-react";
 import { queryClient } from "@/components/Provider";
 

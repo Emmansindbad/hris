@@ -46,9 +46,6 @@ const Page = ({ searchParams }: PageProps) => {
   const { job } = searchParams;
   const router = useRouter();
 
-  if (!job || typeof job !== "string") {
-    return notFound();
-  }
   const form = useForm<z.infer<typeof EduInfo>>({
     resolver: zodResolver(EduInfo),
   });
@@ -89,6 +86,10 @@ const Page = ({ searchParams }: PageProps) => {
   };
   const applicationDate = new Date(Date.now());
   console.log(form.watch());
+
+  if (!job || typeof job !== "string") {
+    notFound();
+  }
 
   return (
     <Form {...form}>

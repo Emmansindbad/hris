@@ -4,17 +4,17 @@ import {
   getRecords,
   getRecordsByEmployee,
   getRecordsEmployeeGroupByDate,
-} from "@/app/timesheet/actions";
+} from "@/app/(default)/timesheet/actions";
 import { EmployeeRecord, GroupByEmployee } from "@/models/Timesheet";
 
 const useRecords = ({ initialData }: { initialData: GroupByEmployee[] }) => {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["records-admin"],
     queryFn: getRecordsByEmployee,
-    refetchInterval: 1000,
+    refetchInterval: false,
     initialData,
-    gcTime: 0,
-    staleTime: 0,
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    gcTime: 10 * 60 * 1000, // Keep in cache for 10 minutes
   });
   return { data, isLoading, isError };
 };
@@ -23,10 +23,10 @@ const useDetailed = ({ initialData }: { initialData: EmployeeRecord[] }) => {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["detailed-admin"],
     queryFn: async () => getRecords() as Promise<EmployeeRecord[]>,
-    refetchInterval: 1000,
+    refetchInterval: false,
     initialData,
-    gcTime: 0,
-    staleTime: 0,
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    gcTime: 10 * 60 * 1000, // Keep in cache for 10 minutes
   });
   return { data, isLoading, isError };
 };
@@ -39,15 +39,15 @@ const useRecordsByEmployee = ({
   initialData: GroupByEmployee[];
 }) => {
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["records-emp"],
+    queryKey: ["records-emp", employeeId],
     queryFn: async () =>
       getRecordsEmployeeGroupByDate({ employeeId: employeeId }) as Promise<
         GroupByEmployee[]
       >,
-    refetchInterval: 1000,
+    refetchInterval: false,
     initialData,
-    gcTime: 0,
-    staleTime: 0,
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    gcTime: 10 * 60 * 1000, // Keep in cache for 10 minutes
   });
   return { data, isLoading, isError };
 };
@@ -60,13 +60,13 @@ const useDetailedByEmployee = ({
   initialData: EmployeeRecord[];
 }) => {
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["detailed-emp"],
+    queryKey: ["detailed-emp", employeeId],
     queryFn: async () =>
       getEmpRecords({ employeeId: employeeId }) as Promise<EmployeeRecord[]>,
-    refetchInterval: 1000,
+    refetchInterval: false,
     initialData,
-    gcTime: 0,
-    staleTime: 0,
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    gcTime: 10 * 60 * 1000, // Keep in cache for 10 minutes
   });
   return { data, isLoading, isError };
 };

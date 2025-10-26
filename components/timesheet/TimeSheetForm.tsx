@@ -31,7 +31,7 @@ import { Check, ChevronsUpDown } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { addRecord } from "@/app/timesheet/actions";
+import { addRecord } from "@/app/(default)/timesheet/actions";
 import { useMutation } from "@tanstack/react-query";
 import { RecordSchema } from "@/models/Record";
 import { useEffect } from "react";

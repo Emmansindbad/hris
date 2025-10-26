@@ -1,5 +1,5 @@
 import NewPayrollForm from "./NewPayroll";
-import { getEmployees } from "@/app/payroll/actions";
+import { getEmployees } from "@/app/(default)/payroll/actions";
 import { Suspense } from "react";
 import { Loader2 } from "lucide-react";
 import { EmployeeWithInfo } from "@/models/Payroll";

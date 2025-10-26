@@ -1,6 +1,6 @@
 import { Project } from "@prisma/client";
 import TimeSheetForm from "./TimeSheetForm";
-import { getProjects } from "@/app/timesheet/actions";
+import { getProjects } from "@/app/(default)/timesheet/actions";
 import { Suspense } from "react";
 import { Loader2 } from "lucide-react";
 

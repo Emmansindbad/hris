@@ -48,7 +48,7 @@ import {
 } from "@/components/ui/card";
 import { toast } from "@/components/ui/use-toast";
 import { PayrollSchema } from "@/models/PayrollRecords";
-import { createPayroll } from "@/app/payroll/actions";
+import { createPayroll } from "@/app/(default)/payroll/actions";
 import { EmployeeWithInfo } from "@/models/Payroll";
 
 const NewPayrollForm = ({

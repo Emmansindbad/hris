@@ -1,7 +1,7 @@
 "use client";
 import { toast } from "@/components/ui/use-toast";
 import { useRouter } from "next/navigation";
-import { modifyRecord } from "@/app/timesheet/actions";
+import { modifyRecord } from "@/app/(default)/timesheet/actions";
 import { useMutation } from "@tanstack/react-query";
 import {
   Table,
@@ -86,10 +86,11 @@ const DetailedRecordsTable = ({
     });
   };
 
-  if (!records) {
+  if (!records || records.length === 0) {
     return (
       <div className="flex flex-col gap-4 justify-center items-center min-h-[calc(100vh-3.5rem-1px)]">
         <p className="text-black/80 text-2xl">No Data Found</p>
+        <p className="text-black/60 text-lg">Database not connected or no records available</p>
       </div>
     );
   }
@@ -112,25 +113,25 @@ const DetailedRecordsTable = ({
             id: record.id,
             employeeId: record.employeeId,
             date: record.date,
-            hours: Math.floor(record.hours).toString(),
+            hours: Math.floor(record.hours || 0).toString(),
             project: record.projectId,
             minutes: Math.floor(
-              record.hours * 60 - Math.floor(record.hours) * 60,
+              (record.hours || 0) * 60 - Math.floor(record.hours || 0) * 60,
             ).toString(),
             activity: record.activity as Activity,
-            details: record.details,
+            details: record.details || "",
           };
           return (
             <TableRow key={record.id} className="hover:bg-gray-300/70 h-12">
               <TableCell className="w-48">
-                {record.date.toString().substring(0, 15)}
+                {record.date ? record.date.toString().substring(0, 15) : ""}
               </TableCell>
-              <TableCell className="w-36">{record.employee.name}</TableCell>
+              <TableCell className="w-36">{record.employee?.name || ""}</TableCell>
               <TableCell className="w-36">
-                {record.hours.toFixed(1)} hr
+                {(record.hours || 0).toFixed(1)} hr
               </TableCell>
               <TableCell className="w-64">
-                {projects.find((p) => p.id === record.projectId)?.name}
+                {projects?.find((p) => p.id === record.projectId)?.name || ""}
               </TableCell>
               <TableCell className="w-48">
                 {ACTIVITY_MAPPER[record.activity]}
@@ -146,7 +147,7 @@ const DetailedRecordsTable = ({
                     Details
                   </PopoverTrigger>
                   <PopoverContent className="text-start">
-                    {record.details}
+                    {record.details || "No details"}
                   </PopoverContent>
                 </Popover>
               </TableCell>

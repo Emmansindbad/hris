@@ -3,7 +3,7 @@ import {
   getProjects,
   getRecordsByActivityEmployee,
   getRecordsByProjectEmployee,
-} from "@/app/timesheet/actions";
+} from "@/app/(default)/timesheet/actions";
 import { GroupByActivity, GroupByProject } from "@/models/Timesheet";
 import Dashboard from "./EmployeeDashboard";
 

@@ -3,12 +3,17 @@
 import { db } from "@/db";
 
 const getAllEmployees = async () => {
-  const res = await db.employee.findMany({
-    include: {
-      EmployeeInfo: true,
-    },
-  });
-  return res;
+  try {
+    const res = await db.employee.findMany({
+      include: {
+        EmployeeInfo: true,
+      },
+    });
+    return res;
+  } catch (error) {
+    console.log("Database not connected, returning empty array");
+    return [];
+  }
 };
 
 export { getAllEmployees };

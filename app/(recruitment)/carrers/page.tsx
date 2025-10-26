@@ -32,13 +32,16 @@ const JOB = {
   id: "1",
   title: "Software Engineer",
   department: Department.Development,
-  type: [
-    ApplicationType.fulltime,
-    ApplicationType.parttime,
-  ] as ApplicationType[],
+  type: ApplicationType.fulltime,
+  responsibilities: ["Build web applications", "Write clean code", "Test code"],
+  requirements: ["3+ years experience", "React knowledge", "TypeScript proficiency"],
+  skills: ["React", "TypeScript", "Node.js"],
+  niceToHave: ["AWS knowledge", "Docker experience"],
   otherInfo:
     "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Facilis architecto quo exercitationem earum necessitatibus dolorum dolorem, eveniet maxime ex velit ipsum repudiandae molestiae iusto impedit consequatur magnam vel fugiat ducimus.",
   createdAt: new Date(),
+  updatedAt: new Date(),
+  availableSlots: 2,
   description:
     "We are looking for a software engineer to join our team. You will be responsible for building and maintaining our web applications. You will also be responsible for writing clean, maintainable code and ensuring that your code is well tested.",
   about:
@@ -51,13 +54,16 @@ const JOBS = [
     id: "2",
     title: "AI Engineer",
     department: Department.Marketing,
-    type: [
-      ApplicationType.fulltime,
-      ApplicationType.parttime,
-    ] as ApplicationType[],
+    type: ApplicationType.fulltime,
+    responsibilities: ["Build AI models", "Optimize models", "Deploy models"],
+    requirements: ["5+ years experience", "Python knowledge", "Machine Learning expertise"],
+    skills: ["Python", "TensorFlow", "PyTorch"],
+    niceToHave: ["MLOps knowledge", "Docker experience"],
     otherInfo:
       "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Facilis architecto quo exercitationem earum necessitatibus dolorum dolorem, eveniet maxime ex velit ipsum repudiandae molestiae iusto impedit consequatur magnam vel fugiat ducimus.",
     createdAt: new Date(),
+    updatedAt: new Date(),
+    availableSlots: 1,
     description:
       "We are looking for a software engineer to join our team. You will be responsible for building and maintaining our web applications. You will also be responsible for writing clean, maintainable code and ensuring that your code is well tested.",
     about:
@@ -328,13 +334,7 @@ const Page = () => {
                   </h2>
                   <h2 className="flex gap-2 text-lg w-full items-center">
                     <BriefcaseBusiness />
-                    {job.type
-                      .map(
-                        (type) =>
-                          JOB_STATUS.options.find((t) => t.value === type)
-                            ?.label,
-                      )
-                      .join(", ")}
+                    {JOB_STATUS.options.find((t) => t.value === job.type)?.label}
                   </h2>
                   <div className="flex gap-2 text-lg text-muted-foreground w-full items-center">
                     <Calendar />
